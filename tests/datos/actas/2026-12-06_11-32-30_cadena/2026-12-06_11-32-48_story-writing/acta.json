@@ -1,0 +1,418 @@
+{
+  "version": 1,
+  "id": "2026-12-06_11-32-48_story-writing",
+  "ceremonia": "story-writing",
+  "objetivo": "Partir la Feature en user stories con descripción y criterios de aceptación (vuelta 1) o corregir las que quedaron en Refining con lo que les falta para el Definition of Ready (vuelta 2), con el diseño de bajo nivel del TA y la mirada de testeabilidad del QE.",
+  "participantes": {
+    "po": "Product Owner",
+    "ta": "Tech Architect",
+    "qe": "Quality Engineer",
+    "sm": "Scrum Master"
+  },
+  "inicio": "2026-12-06T11:32:48-03:00",
+  "fin": "2026-12-06T11:33:46-03:00",
+  "proveedor": "compatible",
+  "modelo": "gemini-3.5-flash-lite",
+  "limites": {
+    "max_turnos": 20,
+    "max_stories": null,
+    "pasos": {
+      "Revisión": {
+        "max_vueltas": 2
+      }
+    },
+    "max_fallidos_seguidos": 6
+  },
+  "como_termino": "completa",
+  "motivo": null,
+  "turnos_usados": 8,
+  "candidatas": [],
+  "no_tratadas": [],
+  "pasos": [
+    {
+      "numero": "1",
+      "nombre": "Escritura",
+      "tipo": "exposicion",
+      "story": null,
+      "termino_por": "completo",
+      "turnos": [
+        {
+          "numero": 1,
+          "agente": "po",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "He creado 2 user stories para la Feature F-1:\n- **US-1**: Crear tarea personal con vencimiento opcional.\n- **US-2**: Marcar tarea como hecha y reabrirla.\n\n(Sistema: se rechazaron 1 pedidos de crear_story por el máximo de stories nuevas.)",
+          "momento": "2026-12-06T11:32:59-03:00"
+        }
+      ],
+      "estimacion": null
+    },
+    {
+      "numero": "2",
+      "nombre": "Revisión",
+      "tipo": "discusion",
+      "story": null,
+      "termino_por": "sin_aportes",
+      "turnos": [
+        {
+          "numero": 2,
+          "agente": "ta",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Para US-1 y US-2, el diseño de bajo nivel requiere definir los modelos de datos en SQLite (tabla de tareas con id, título, descripción, fecha de vencimiento, estado), las rutas del framework web y la lógica de validación de fechas. Respecto a la pregunta abierta de los fundamentos técnicos, sugiero consultar al PO si las fechas de vencimiento incluyen hora o solo fecha (YYYY-MM-DD), y si se requiere manejo de zonas horarias.",
+          "momento": "2026-12-06T11:33:00-03:00"
+        },
+        {
+          "numero": 3,
+          "agente": "qe",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "US-1 y US-2 están en estado Draft, por lo que todavía no tienen criterios de aceptación detallados en el tablero. Sugiero al PO que incluya explícitamente escenarios con formato \"Dado / Cuando / Entonces\" para los casos de fechas inválidas, vencimientos y transiciones de estado, asegurando que sean completamente testeables con `pytest` y bases de datos en memoria.",
+          "momento": "2026-12-06T11:33:02-03:00"
+        },
+        {
+          "numero": 4,
+          "agente": "po",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Para responder al TA y al QE: las fechas de vencimiento son exclusivamente por día (formato `YYYY-MM-DD`), sin hora ni manejo de zonas horarias complejas. Actualicé los criterios de aceptación de la US-1 para incluir el caso de validación de fecha inválida con formato `YYYY-MM-DD`.",
+          "momento": "2026-12-06T11:33:24-03:00"
+        },
+        {
+          "numero": 5,
+          "agente": "ta",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-06T11:33:25-03:00"
+        },
+        {
+          "numero": 6,
+          "agente": "qe",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-06T11:33:43-03:00"
+        },
+        {
+          "numero": 7,
+          "agente": "po",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-06T11:33:45-03:00"
+        }
+      ],
+      "estimacion": null
+    },
+    {
+      "numero": "3",
+      "nombre": "Cierre",
+      "tipo": "cierre",
+      "story": null,
+      "termino_por": "completo",
+      "turnos": [
+        {
+          "numero": 8,
+          "agente": "sm",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "**Decisiones:**\n- Se crearon las user stories US-1 (Crear tarea personal con vencimiento opcional) y US-2 (Marcar tarea como hecha y reabrirla), ambas en estado Draft y alineadas con la Feature F-1.\n\n**Pendiente:**\n- Revisar y completar los criterios de DoR, estimación (story points) y refinamiento de US-1 y US-2 en la próxima ceremonia de Backlog Refinement.",
+          "momento": "2026-12-06T11:33:46-03:00"
+        }
+      ],
+      "estimacion": null
+    }
+  ],
+  "resultados": [
+    {
+      "story": "US-1",
+      "titulo": "Crear tarea personal con vencimiento opcional",
+      "estado_final": "Draft",
+      "story_points": null,
+      "dor": {},
+      "criterios_faltantes": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "pendiente": null,
+      "prioridad": 3,
+      "motivo_dropped": null
+    },
+    {
+      "story": "US-2",
+      "titulo": "Marcar tarea como hecha y reabrirla",
+      "estado_final": "Draft",
+      "story_points": null,
+      "dor": {},
+      "criterios_faltantes": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "pendiente": null,
+      "prioridad": 3,
+      "motivo_dropped": null
+    }
+  ],
+  "cierre": {
+    "disponible": true,
+    "resumen": "**Decisiones:**\n- Se crearon las user stories US-1 (Crear tarea personal con vencimiento opcional) y US-2 (Marcar tarea como hecha y reabrirla), ambas en estado Draft y alineadas con la Feature F-1.\n\n**Pendiente:**\n- Revisar y completar los criterios de DoR, estimación (story points) y refinamiento de US-1 y US-2 en la próxima ceremonia de Backlog Refinement."
+  },
+  "cambios_tablero": [
+    {
+      "id": 2,
+      "momento": "2026-12-06T11:32:53-03:00",
+      "agente": "po",
+      "rol": "PO",
+      "ceremonia": "2026-12-06_11-32-48_story-writing",
+      "elemento": "US-1",
+      "accion": "crear_story",
+      "cambios": [
+        {
+          "campo": "feature",
+          "antes": null,
+          "despues": "F-1"
+        },
+        {
+          "campo": "titulo",
+          "antes": null,
+          "despues": "Crear tarea personal con vencimiento opcional"
+        },
+        {
+          "campo": "descripcion",
+          "antes": null,
+          "despues": "Como usuario, quiero crear una tarea con un título, una descripción corta y una fecha de vencimiento opcional, para organizar mis pendientes personales."
+        },
+        {
+          "campo": "criterios_aceptacion",
+          "antes": null,
+          "despues": "Escenario: Crear tarea exitosamente\nDado que estoy en la pantalla principal de la lista de tareas\nCuando ingreso un título válido, una descripción corta y selecciono una fecha de vencimiento opcional, y hago clic en crear\nEntonces la tarea queda guardada en el sistema y se muestra en la lista de tareas pendientes\n\nEscenario: Crear tarea sin fecha de vencimiento\nDado que estoy en la pantalla principal de la lista de tareas\nCuando ingreso un título válido y una descripción corta sin fecha de vencimiento, y hago clic en crear\nEntonces la tarea queda guardada en el sistema sin fecha de vencimiento y se muestra en la lista"
+        },
+        {
+          "campo": "estado",
+          "antes": null,
+          "despues": "Draft"
+        },
+        {
+          "campo": "tipo",
+          "antes": null,
+          "despues": "Business"
+        },
+        {
+          "campo": "informacion_sensible",
+          "antes": null,
+          "despues": false
+        },
+        {
+          "campo": "prioridad",
+          "antes": null,
+          "despues": 3
+        },
+        {
+          "campo": "story_points",
+          "antes": null,
+          "despues": null
+        },
+        {
+          "campo": "riesgo",
+          "antes": null,
+          "despues": null
+        },
+        {
+          "campo": "sprint",
+          "antes": null,
+          "despues": null
+        },
+        {
+          "campo": "asignada_a",
+          "antes": null,
+          "despues": null
+        },
+        {
+          "campo": "bloqueada",
+          "antes": null,
+          "despues": false
+        },
+        {
+          "campo": "motivo_bloqueo",
+          "antes": null,
+          "despues": null
+        },
+        {
+          "campo": "excepcion_dor",
+          "antes": null,
+          "despues": false
+        },
+        {
+          "campo": "motivo_excepcion_dor",
+          "antes": null,
+          "despues": null
+        }
+      ],
+      "pedido": {
+        "feature": "F-1",
+        "titulo": "Crear tarea personal con vencimiento opcional",
+        "descripcion": "Como usuario, quiero crear una tarea con un título, una descripción corta y una fecha de vencimiento opcional, para organizar mis pendientes personales.",
+        "criterios_aceptacion": "Escenario: Crear tarea exitosamente\nDado que estoy en la pantalla principal de la lista de tareas\nCuando ingreso un título válido, una descripción corta y selecciono una fecha de vencimiento opcional, y hago clic en crear\nEntonces la tarea queda guardada en el sistema y se muestra en la lista de tareas pendientes\n\nEscenario: Crear tarea sin fecha de vencimiento\nDado que estoy en la pantalla principal de la lista de tareas\nCuando ingreso un título válido y una descripción corta sin fecha de vencimiento, y hago clic en crear\nEntonces la tarea queda guardada en el sistema sin fecha de vencimiento y se muestra en la lista",
+        "tipo": "Business",
+        "informacion_sensible": false
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    },
+    {
+      "id": 3,
+      "momento": "2026-12-06T11:32:54-03:00",
+      "agente": "po",
+      "rol": "PO",
+      "ceremonia": "2026-12-06_11-32-48_story-writing",
+      "elemento": "US-2",
+      "accion": "crear_story",
+      "cambios": [
+        {
+          "campo": "feature",
+          "antes": null,
+          "despues": "F-1"
+        },
+        {
+          "campo": "titulo",
+          "antes": null,
+          "despues": "Marcar tarea como hecha y reabrirla"
+        },
+        {
+          "campo": "descripcion",
+          "antes": null,
+          "despues": "Como usuario, quiero marcar una tarea como hecha y volver a abrirla, para gestionar el progreso de mis pendientes."
+        },
+        {
+          "campo": "criterios_aceptacion",
+          "antes": null,
+          "despues": "Escenario: Marcar tarea como hecha\nDado que tengo una tarea en estado pendiente\nCuando hago clic en la opción para marcar la tarea como hecha\nEntonces la tarea cambia su estado a hecha y se actualiza en la vista\n\nEscenario: Volver a abrir una tarea hecha\nDado que tengo una tarea en estado hecha\nCuando hago clic en la opción para volver a abrir la tarea\nEntonces la tarea regresa al estado pendiente y se actualiza en la vista"
+        },
+        {
+          "campo": "estado",
+          "antes": null,
+          "despues": "Draft"
+        },
+        {
+          "campo": "tipo",
+          "antes": null,
+          "despues": "Business"
+        },
+        {
+          "campo": "informacion_sensible",
+          "antes": null,
+          "despues": false
+        },
+        {
+          "campo": "prioridad",
+          "antes": null,
+          "despues": 3
+        },
+        {
+          "campo": "story_points",
+          "antes": null,
+          "despues": null
+        },
+        {
+          "campo": "riesgo",
+          "antes": null,
+          "despues": null
+        },
+        {
+          "campo": "sprint",
+          "antes": null,
+          "despues": null
+        },
+        {
+          "campo": "asignada_a",
+          "antes": null,
+          "despues": null
+        },
+        {
+          "campo": "bloqueada",
+          "antes": null,
+          "despues": false
+        },
+        {
+          "campo": "motivo_bloqueo",
+          "antes": null,
+          "despues": null
+        },
+        {
+          "campo": "excepcion_dor",
+          "antes": null,
+          "despues": false
+        },
+        {
+          "campo": "motivo_excepcion_dor",
+          "antes": null,
+          "despues": null
+        }
+      ],
+      "pedido": {
+        "feature": "F-1",
+        "titulo": "Marcar tarea como hecha y reabrirla",
+        "descripcion": "Como usuario, quiero marcar una tarea como hecha y volver a abrirla, para gestionar el progreso de mis pendientes.",
+        "criterios_aceptacion": "Escenario: Marcar tarea como hecha\nDado que tengo una tarea en estado pendiente\nCuando hago clic en la opción para marcar la tarea como hecha\nEntonces la tarea cambia su estado a hecha y se actualiza en la vista\n\nEscenario: Volver a abrir una tarea hecha\nDado que tengo una tarea en estado hecha\nCuando hago clic en la opción para volver a abrir la tarea\nEntonces la tarea regresa al estado pendiente y se actualiza en la vista",
+        "tipo": "Business",
+        "informacion_sensible": false
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    },
+    {
+      "id": 4,
+      "momento": "2026-12-06T11:33:06-03:00",
+      "agente": "po",
+      "rol": "PO",
+      "ceremonia": "2026-12-06_11-32-48_story-writing",
+      "elemento": "US-1",
+      "accion": "editar_story",
+      "cambios": [
+        {
+          "campo": "criterios_aceptacion",
+          "antes": "Escenario: Crear tarea exitosamente\nDado que estoy en la pantalla principal de la lista de tareas\nCuando ingreso un título válido, una descripción corta y selecciono una fecha de vencimiento opcional, y hago clic en crear\nEntonces la tarea queda guardada en el sistema y se muestra en la lista de tareas pendientes\n\nEscenario: Crear tarea sin fecha de vencimiento\nDado que estoy en la pantalla principal de la lista de tareas\nCuando ingreso un título válido y una descripción corta sin fecha de vencimiento, y hago clic en crear\nEntonces la tarea queda guardada en el sistema sin fecha de vencimiento y se muestra en la lista",
+          "despues": "Escenario: Crear tarea con fecha válida\nDado que estoy en la pantalla principal de la lista de tareas\nWhen ingreso un título válido, una descripción corta y una fecha de vencimiento en formato YYYY-MM-DD, y hago clic en crear\nEntonces la tarea queda guardada en el sistema y se muestra en la lista de tareas pendientes\n\nEscenario: Intentar crear tarea con fecha inválida\nDado que estoy en la pantalla principal de la lista de tareas\nCuando ingreso un título válido y una fecha de vencimiento con formato incorrecto o inválido, y hago clic en crear\nEntonces el sistema rechaza la creación y muestra un mensaje de error claro sobre la fecha"
+        }
+      ],
+      "pedido": {
+        "story": "US-1",
+        "titulo": null,
+        "descripcion": null,
+        "criterios_aceptacion": "Escenario: Crear tarea con fecha válida\nDado que estoy en la pantalla principal de la lista de tareas\nWhen ingreso un título válido, una descripción corta y una fecha de vencimiento en formato YYYY-MM-DD, y hago clic en crear\nEntonces la tarea queda guardada en el sistema y se muestra en la lista de tareas pendientes\n\nEscenario: Intentar crear tarea con fecha inválida\nDado que estoy en la pantalla principal de la lista de tareas\nCuando ingreso un título válido y una fecha de vencimiento con formato incorrecto o inválido, y hago clic en crear\nEntonces el sistema rechaza la creación y muestra un mensaje de error claro sobre la fecha",
+        "tipo": null,
+        "informacion_sensible": null,
+        "prioridad": null
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    }
+  ],
+  "cadena": "2026-12-06_11-32-30_cadena",
+  "vuelta": 1,
+  "contexto_recortado": [],
+  "documento": null,
+  "compuerta": null,
+  "sprint": null,
+  "rechazos_motor": []
+}

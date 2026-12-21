@@ -1,0 +1,58 @@
+# Términos del dominio de la Feature del experimento que no pueden aparecer en nada de lo que leen
+# los agentes (instrucciones, conocimiento, agendas). Principio IV (sala limpia).
+#
+# Formato: un término por línea, en minúsculas y sin acentos (el test normaliza el texto que revisa),
+# palabra completa. Las líneas que empiezan con # son comentarios. Este archivo lo leen los tests,
+# nunca los agentes.
+#
+# Solo van términos INEQUÍVOCOS del dominio, sin otro uso legítimo en el proceso de Scrum.
+#
+# Palabras de la entrada que se EXCLUYEN a propósito, porque los agentes las usan con otro sentido
+# y el test fallaría sin que haya una pista del dominio:
+#   cita, citas       verbo "citar" (citar una story, citar la Feature)
+#   turno, turnos     turno de una ceremonia (conceptos centrales del motor)
+#   agenda            agenda de la ceremonia (concepto central del motor)
+#   sesion, sesiones  sesión de refinamiento o de planning
+#   reserva, reservas reserva de capacity del sprint
+#   disponibilidad    disponibilidad del equipo y capacity
+#   vacaciones        impacto de las vacaciones del equipo en la capacity
+#   huecos, hueco     "huecos" de información en una story
+#   panel             panel o tablero de seguimiento
+#   modalidad, online, presencial   modalidad de trabajo del equipo, no de la Feature
+#   apertura, cierre  apertura y cierre de una ceremonia (el paso "Cierre")
+#   estado, fecha, hora, duracion, minutos, nombre, email   datos genéricos de cualquier story
+#   cancelada, confirmada, pendiente, realizada   estados genéricos de cualquier proceso
+#   solape            solapamiento de rangos (comparación de corridas)
+#   asistencia, asistir   en el sentido de ayudar
+#   paciencia             no es un derivado del dominio
+psicocms
+psicologa
+psicologas
+psicologo
+psicologos
+psicologia
+psicologias
+psicologico
+psicologicos
+psicologica
+psicologicas
+paciente
+pacientes
+telefono
+telefonos
+telefonico
+telefonicos
+telefonica
+telefonicas
+telefonia
+descanso
+descansos
+descansar
+asistio
+asistieron
+asistido
+asistidos
+asistida
+asistidas
+inasistencia
+inasistencias

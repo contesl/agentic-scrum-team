@@ -1,0 +1,58 @@
+[
+  {
+    "id": "R-1",
+    "ceremonia": "refinement",
+    "story": "US-1",
+    "tipo": "riesgo",
+    "descripcion": "Verificar compatibilidad de esquemas de capacidad existentes en SQL de la versión anterior."
+  },
+  {
+    "id": "R-2",
+    "ceremonia": "refinement",
+    "story": "US-1",
+    "tipo": "action item",
+    "descripcion": "Asegurar la cobertura de pruebas automatizadas E2E con navegador para los cálculos complejos de bloques semanales y márgenes."
+  },
+  {
+    "id": "R-3",
+    "ceremonia": "refinement",
+    "story": "US-3",
+    "tipo": "riesgo",
+    "descripcion": "Validar el rendimiento de la regla de solapamiento con márgenes en consultas masivas de pedidos en SQL."
+  },
+  {
+    "id": "R-4",
+    "ceremonia": "refinement",
+    "story": "US-3",
+    "tipo": "action item",
+    "descripcion": "Validar escenarios de prueba con solapamientos complejos y paginación masiva de pedidos."
+  },
+  {
+    "id": "R-5",
+    "ceremonia": "planning",
+    "story": "US-3",
+    "tipo": "riesgo",
+    "descripcion": "Riesgo de solapamiento y cálculo de bloques con márgenes en US-1 y US-3"
+  },
+  {
+    "id": "R-6",
+    "ceremonia": "planning",
+    "story": "US-3",
+    "tipo": "riesgo",
+    "descripcion": "Riesgo técnico en US-3: validar correctamente las reglas de solapamiento incluyendo el margen activo de la categoria."
+  },
+  {
+    "id": "R-7",
+    "ceremonia": "planning",
+    "story": "US-1",
+    "tipo": "riesgo",
+    "descripcion": "Riesgo de calidad en la validación de pruebas automatizadas para los márgenes y bloques de capacidad."
+  },
+  {
+    "id": "R-8",
+    "ceremonia": "planning",
+    "story": "US-1",
+    "tipo": "riesgo",
+    "descripcion": "Riesgo técnico: asegurar que la integración entre la tabla de capacidad de US-1 y la validación de solapamientos con margen en US-3 funcione correctamente en SQL."
+  }
+]

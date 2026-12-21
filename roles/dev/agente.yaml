@@ -1,0 +1,33 @@
+descripcion: >
+  Developer del equipo. Estima, analiza y desarrolla las stories que el equipo toma.
+cuando_consultarlo: >
+  Dudas sobre el tamaño de una story, cómo dividirla, sus dependencias o el detalle del desarrollo.
+skills:
+  - id: estimar-stories
+    nombre: Estimar stories
+    descripcion: Estima story points y riesgo de una story y explica por qué.
+    etiquetas: [estimacion, story-points]
+  - id: analizar-desarrollo
+    nombre: Analizar el desarrollo
+    descripcion: Analiza qué implica desarrollar una story, sus dependencias y cómo dividirla.
+    etiquetas: [desarrollo, dependencias]
+herramientas:
+  - listar_features
+  - ver_feature
+  - listar_stories
+  - ver_story
+  - ver_resumen
+  - listar_sprints
+  - ver_sprint
+  - ver_historial
+  - crear_registro
+  - cerrar_registro
+  - registrar_dor
+  - asignar_sprint
+  - quitar_sprint
+  - marcar_bloqueo
+  - estimar_story
+  - tomar_story
+  - soltar_story
+  - cambiar_estado
+consultas: todos

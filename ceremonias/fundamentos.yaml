@@ -1,0 +1,60 @@
+# Fundamentos técnicos. Agenda fija que sigue el Scrum Master (principio III).
+# Primera ceremonia de la cadena: el TA escribe el documento de fundamentos técnicos a partir de la
+# Feature y de los requerimientos técnicos dados; el QE y el PO aportan. No cambia el tablero.
+# Solo proceso: nada del dominio de la Feature (sala limpia).
+nombre: fundamentos
+titulo: Fundamentos técnicos
+objetivo: >-
+  Definir los fundamentos técnicos de la Feature: principios técnicos, decisiones y preguntas
+  abiertas, a partir de la Feature y de los requerimientos técnicos dados, y dejarlos en un
+  documento que usan las ceremonias siguientes.
+facilitador: sm
+participantes: [ta, qe, po, sm]
+criterio_entrada:
+  features: true
+criterio_salida: >-
+  El TA escribió el documento de fundamentos técnicos con principios técnicos, decisiones y
+  preguntas abiertas y riesgos. El tablero no cambió.
+contexto: [features, requerimientos]
+max_turnos: 20
+pasos:
+  - nombre: Propuesta técnica
+    tipo: exposicion
+    responsable: ta
+    se_espera: >-
+      Leé la Feature y los requerimientos técnicos del contexto y proponé los principios técnicos,
+      las decisiones y las preguntas abiertas. Lo que no sepas o no esté en los requerimientos
+      registralo como pregunta o riesgo; no lo supongas. No cambies el tablero.
+
+  - nombre: Aportes
+    tipo: discusion
+    responsable: ta
+    participantes: [qe, po, ta]
+    max_vueltas: 1
+    se_espera: >-
+      El QE aporta los estándares de testing que el equipo debería seguir. El PO valida que los
+      requisitos no funcionales tengan sentido para el negocio y señala lo que falta. El TA
+      responde y ajusta su propuesta. Decidan cada pregunta abierta que puedan; la que no, queda
+      abierta con su dueño: asignar un dueño no la cierra.
+      Nadie cambia el tablero. Si no tenés nada que aportar, pasá.
+
+  - nombre: Documento de fundamentos
+    tipo: documento
+    responsable: ta
+    archivo: fundamentos.md
+    se_espera: >-
+      Escribí el documento de fundamentos técnicos completo, en Markdown, con tres secciones:
+      "Principios técnicos", "Decisiones" y "Preguntas abiertas y riesgos". Incluí lo acordado en
+      los aportes. Cada pregunta abierta va en su viñeta, con número y dueño: "- P1: ¿...?
+      (Dueño: PO)", todo en la misma línea. Si la Feature o los requerimientos
+      involucran datos personales, escribí cómo se protegen; el PO marcará como sensibles las
+      stories que los usen. Respondé solo con el documento, sin comentarios antes ni después. No cambies el
+      tablero.
+
+  - nombre: Cierre
+    tipo: cierre
+    responsable: sm
+    se_espera: >-
+      Cerrá la ceremonia: decisiones tomadas y preguntas abiertas que quedan, con su dueño. No digas
+      "ninguna" si el documento tiene preguntas abiertas. Nadie cambia el
+      tablero en esta ceremonia.

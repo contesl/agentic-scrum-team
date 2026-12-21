@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "id": "2026-12-06_12-02-59_prioritization",
+  "ceremonia": "prioritization",
+  "objetivo": "Asignar prioridad a cada story en New y decidir si pasa a Approved o a Removed, partiendo de la prioridad de la Feature y de las dependencias técnicas que señalan el TA y el QE.",
+  "participantes": {
+    "po": "Product Owner",
+    "ta": "Tech Architect",
+    "qe": "Quality Engineer",
+    "sm": "Scrum Master"
+  },
+  "inicio": "2026-12-06T12:02:59-03:00",
+  "fin": "2026-12-06T12:02:59-03:00",
+  "proveedor": "compatible",
+  "modelo": "gemini-3.5-flash-lite",
+  "limites": {
+    "max_turnos": 16,
+    "max_stories": null,
+    "pasos": {
+      "Opiniones": {
+        "max_vueltas": 1
+      }
+    },
+    "max_fallidos_seguidos": 6
+  },
+  "como_termino": "sin_candidatas",
+  "motivo": null,
+  "turnos_usados": 0,
+  "candidatas": [],
+  "no_tratadas": [],
+  "pasos": [],
+  "resultados": [],
+  "cierre": {
+    "disponible": false,
+    "resumen": null
+  },
+  "cambios_tablero": [],
+  "cadena": "2026-12-06_11-51-51_cadena",
+  "vuelta": 2,
+  "contexto_recortado": [],
+  "documento": null,
+  "compuerta": null,
+  "sprint": null,
+  "rechazos_motor": []
+}

@@ -1,0 +1,384 @@
+{
+  "version": 1,
+  "id": "2026-12-09_18-42-45_cadena",
+  "estado": "terminada",
+  "config": {
+    "objetivo": "Preparar un sprint desde una Feature: fundamentos técnicos, stories, prioridad, refinamiento en dos vueltas y Sprint Planning.",
+    "parametros": {
+      "max_stories_nuevas": 6,
+      "integrantes_ejecucion": 4,
+      "puntos_por_integrante": 8,
+      "reserva": 25,
+      "duracion_sprint_dias": 14,
+      "umbral_compuerta": 90,
+      "max_fallidos_seguidos": 6
+    },
+    "eslabones": [
+      {
+        "numero": 0,
+        "ceremonia": "fundamentos",
+        "vuelta": 1,
+        "max_turnos": null,
+        "max_stories": null
+      },
+      {
+        "numero": 1,
+        "ceremonia": "story-writing",
+        "vuelta": 1,
+        "max_turnos": null,
+        "max_stories": null
+      },
+      {
+        "numero": 2,
+        "ceremonia": "prioritization",
+        "vuelta": 1,
+        "max_turnos": null,
+        "max_stories": null
+      },
+      {
+        "numero": 3,
+        "ceremonia": "refinement",
+        "vuelta": 1,
+        "max_turnos": 170,
+        "max_stories": 4
+      },
+      {
+        "numero": 4,
+        "ceremonia": "story-writing",
+        "vuelta": 2,
+        "max_turnos": null,
+        "max_stories": null
+      },
+      {
+        "numero": 5,
+        "ceremonia": "prioritization",
+        "vuelta": 2,
+        "max_turnos": null,
+        "max_stories": null
+      },
+      {
+        "numero": 6,
+        "ceremonia": "refinement",
+        "vuelta": 2,
+        "max_turnos": 170,
+        "max_stories": 4
+      },
+      {
+        "numero": 7,
+        "ceremonia": "planning",
+        "vuelta": 1,
+        "max_turnos": null,
+        "max_stories": null
+      }
+    ],
+    "titulos": {
+      "fundamentos": "Fundamentos técnicos",
+      "story-writing": "Story Writing",
+      "prioritization": "Prioritization",
+      "refinement": "Backlog Refinement",
+      "planning": "Sprint Planning"
+    },
+    "stories": null
+  },
+  "requerimientos": "requerimientos-tecnicos.md",
+  "features": [
+    {
+      "id": "F-1",
+      "titulo": "Disponibilidad y citas en el panel de la psicóloga.",
+      "prioridad": 3
+    }
+  ],
+  "eslabones": [
+    {
+      "numero": 0,
+      "ceremonia": "fundamentos",
+      "vuelta": 1,
+      "titulo": "Fundamentos técnicos",
+      "estado": "terminado",
+      "corridas": [
+        "2026-12-09_18-42-46_fundamentos"
+      ],
+      "como_termino": "completa",
+      "motivo": null,
+      "conteo": {
+        "Draft": 0,
+        "Prioritized": 0,
+        "Refining": 0,
+        "Ready": 0,
+        "Committed": 0,
+        "Building": 0,
+        "To Test": 0,
+        "Testing": 0,
+        "Verified": 0,
+        "Done": 0,
+        "Dropped": 0
+      }
+    },
+    {
+      "numero": 1,
+      "ceremonia": "story-writing",
+      "vuelta": 1,
+      "titulo": "Story Writing #1",
+      "estado": "terminado",
+      "corridas": [
+        "2026-12-09_18-43-05_story-writing"
+      ],
+      "como_termino": "completa",
+      "motivo": null,
+      "conteo": {
+        "Draft": 3,
+        "Prioritized": 0,
+        "Refining": 0,
+        "Ready": 0,
+        "Committed": 0,
+        "Building": 0,
+        "To Test": 0,
+        "Testing": 0,
+        "Verified": 0,
+        "Done": 0,
+        "Dropped": 0
+      }
+    },
+    {
+      "numero": 2,
+      "ceremonia": "prioritization",
+      "vuelta": 1,
+      "titulo": "Prioritization #1",
+      "estado": "terminado",
+      "corridas": [
+        "2026-12-09_18-44-07_prioritization"
+      ],
+      "como_termino": "completa",
+      "motivo": null,
+      "conteo": {
+        "Draft": 0,
+        "Prioritized": 3,
+        "Refining": 0,
+        "Ready": 0,
+        "Committed": 0,
+        "Building": 0,
+        "To Test": 0,
+        "Testing": 0,
+        "Verified": 0,
+        "Done": 0,
+        "Dropped": 0
+      }
+    },
+    {
+      "numero": 3,
+      "ceremonia": "refinement",
+      "vuelta": 1,
+      "titulo": "Backlog Refinement #1",
+      "estado": "terminado",
+      "corridas": [
+        "2026-12-09_18-46-34_refinement"
+      ],
+      "como_termino": "completa",
+      "motivo": null,
+      "conteo": {
+        "Draft": 0,
+        "Prioritized": 0,
+        "Refining": 0,
+        "Ready": 3,
+        "Committed": 0,
+        "Building": 0,
+        "To Test": 0,
+        "Testing": 0,
+        "Verified": 0,
+        "Done": 0,
+        "Dropped": 0
+      }
+    },
+    {
+      "numero": 4,
+      "ceremonia": "story-writing",
+      "vuelta": 2,
+      "titulo": "Story Writing #2",
+      "estado": "terminado",
+      "corridas": [
+        "2026-12-09_18-59-20_story-writing"
+      ],
+      "como_termino": "sin_candidatas",
+      "motivo": null,
+      "conteo": {
+        "Draft": 0,
+        "Prioritized": 0,
+        "Refining": 0,
+        "Ready": 3,
+        "Committed": 0,
+        "Building": 0,
+        "To Test": 0,
+        "Testing": 0,
+        "Verified": 0,
+        "Done": 0,
+        "Dropped": 0
+      }
+    },
+    {
+      "numero": 5,
+      "ceremonia": "prioritization",
+      "vuelta": 2,
+      "titulo": "Prioritization #2",
+      "estado": "terminado",
+      "corridas": [
+        "2026-12-09_18-59-22_prioritization"
+      ],
+      "como_termino": "sin_candidatas",
+      "motivo": null,
+      "conteo": {
+        "Draft": 0,
+        "Prioritized": 0,
+        "Refining": 0,
+        "Ready": 3,
+        "Committed": 0,
+        "Building": 0,
+        "To Test": 0,
+        "Testing": 0,
+        "Verified": 0,
+        "Done": 0,
+        "Dropped": 0
+      }
+    },
+    {
+      "numero": 6,
+      "ceremonia": "refinement",
+      "vuelta": 2,
+      "titulo": "Backlog Refinement #2",
+      "estado": "terminado",
+      "corridas": [
+        "2026-12-09_18-59-23_refinement"
+      ],
+      "como_termino": "sin_candidatas",
+      "motivo": null,
+      "conteo": {
+        "Draft": 0,
+        "Prioritized": 0,
+        "Refining": 0,
+        "Ready": 3,
+        "Committed": 0,
+        "Building": 0,
+        "To Test": 0,
+        "Testing": 0,
+        "Verified": 0,
+        "Done": 0,
+        "Dropped": 0
+      }
+    },
+    {
+      "numero": 7,
+      "ceremonia": "planning",
+      "vuelta": 1,
+      "titulo": "Sprint Planning",
+      "estado": "terminado",
+      "corridas": [
+        "2026-12-09_18-59-24_planning"
+      ],
+      "como_termino": "completa",
+      "motivo": null,
+      "conteo": {
+        "Draft": 0,
+        "Prioritized": 0,
+        "Refining": 0,
+        "Ready": 0,
+        "Committed": 3,
+        "Building": 0,
+        "To Test": 0,
+        "Testing": 0,
+        "Verified": 0,
+        "Done": 0,
+        "Dropped": 0
+      }
+    }
+  ],
+  "tramos": [
+    {
+      "numero": 1,
+      "inicio": "2026-12-09T18:42:45-03:00",
+      "fin": "2026-12-09T19:00:59-03:00",
+      "motivo_fin": "terminada",
+      "proveedor": "compatible",
+      "modelo": "gemini-3.5-flash-lite",
+      "eslabones": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    }
+  ],
+  "compuerta": {
+    "candidatas": 3,
+    "listas": 3,
+    "porcentaje": 100.0,
+    "umbral": 90,
+    "cumplida": true,
+    "faltan": []
+  },
+  "sprint": {
+    "a_crear": {
+      "nombre": "Sprint 1",
+      "inicio": "2026-12-09",
+      "fin": "2026-12-22",
+      "capacity": 24
+    },
+    "id": "S-1",
+    "capacity": 24,
+    "comprometido": 16,
+    "sprint_goal": "Configurar la disponibilidad semanal, gestionar las citas con control de solapamiento y manejar los periodos de vacaciones de la psicóloga.",
+    "stories": [
+      {
+        "story": "US-1",
+        "titulo": "Configurar la disponibilidad semanal",
+        "story_points": 5,
+        "excepcion_dor": false,
+        "motivo_excepcion_dor": null
+      },
+      {
+        "story": "US-3",
+        "titulo": "Gestionar citas y agenda con datos de pacientes",
+        "story_points": 8,
+        "excepcion_dor": false,
+        "motivo_excepcion_dor": null
+      },
+      {
+        "story": "US-2",
+        "titulo": "Gestionar vacaciones y periodos de pausa",
+        "story_points": 3,
+        "excepcion_dor": false,
+        "motivo_excepcion_dor": null
+      }
+    ],
+    "tomas": [
+      {
+        "agente": "dev-ana",
+        "story": "US-1",
+        "aceptada": true,
+        "motivo": null
+      },
+      {
+        "agente": "dev-bruno",
+        "story": "US-3",
+        "aceptada": true,
+        "motivo": null
+      },
+      {
+        "agente": "ta",
+        "story": "US-2",
+        "aceptada": false,
+        "motivo": "ya está en el sprint"
+      }
+    ],
+    "capacity_superada": false,
+    "incumplimientos": []
+  },
+  "pendiente": [],
+  "avisos": [],
+  "codigo": {
+    "commit": "1c4247f4864e895f0e43f59f20c4afc28a41200f",
+    "cambios_sin_commitear": false
+  }
+}

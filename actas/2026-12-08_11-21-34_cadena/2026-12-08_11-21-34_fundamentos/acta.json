@@ -1,0 +1,135 @@
+{
+  "version": 1,
+  "id": "2026-12-08_11-21-34_fundamentos",
+  "ceremonia": "fundamentos",
+  "objetivo": "Definir los fundamentos técnicos de la Feature: principios técnicos, decisiones y preguntas abiertas, a partir de la Feature y de los requerimientos técnicos dados, y dejarlos en un documento que usan las ceremonias siguientes.",
+  "participantes": {
+    "ta": "Tech Architect",
+    "qe": "Quality Engineer",
+    "po": "Product Owner",
+    "sm": "Scrum Master"
+  },
+  "inicio": "2026-12-08T11:21:34-03:00",
+  "fin": "2026-12-08T11:34:47-03:00",
+  "proveedor": "compatible",
+  "modelo": "gemini-3.5-flash-lite",
+  "limites": {
+    "max_turnos": 20,
+    "max_stories": null,
+    "pasos": {
+      "Aportes": {
+        "max_vueltas": 2
+      }
+    },
+    "segunda_ronda_desde": 3,
+    "max_fallidos_seguidos": 6
+  },
+  "como_termino": "completa",
+  "motivo": null,
+  "turnos_usados": 6,
+  "candidatas": [],
+  "no_tratadas": [],
+  "pasos": [
+    {
+      "numero": "1",
+      "nombre": "Propuesta técnica",
+      "tipo": "exposicion",
+      "story": null,
+      "termino_por": "completo",
+      "turnos": [
+        {
+          "numero": 1,
+          "agente": "ta",
+          "tipo": "turno",
+          "resultado": "falla",
+          "texto": "No pude responder: el modelo gemini-3.5-flash-lite no respondió en 300 segundos.",
+          "momento": "2026-12-08T11:26:36-03:00"
+        }
+      ],
+      "estimacion": null
+    },
+    {
+      "numero": "2",
+      "nombre": "Aportes",
+      "tipo": "discusion",
+      "story": null,
+      "termino_por": "sin_aportes",
+      "turnos": [
+        {
+          "numero": 2,
+          "agente": "qe",
+          "tipo": "turno",
+          "resultado": "falla",
+          "texto": "No pude responder: https://generativelanguage.googleapis.com/v1beta/openai no está disponible en este momento. Probá de nuevo en unos minutos.",
+          "momento": "2026-12-08T11:30:45-03:00"
+        },
+        {
+          "numero": 3,
+          "agente": "po",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-08T11:32:54-03:00"
+        },
+        {
+          "numero": 4,
+          "agente": "ta",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-08T11:33:13-03:00"
+        }
+      ],
+      "estimacion": null
+    },
+    {
+      "numero": "3",
+      "nombre": "Documento de fundamentos",
+      "tipo": "documento",
+      "story": null,
+      "termino_por": "completo",
+      "turnos": [
+        {
+          "numero": 5,
+          "agente": "ta",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "# Principios técnicos\n- Arquitectura modular y desacoplada para garantizar escalabilidad y fácil mantenimiento.\n- Cifrado de datos personales en tránsito y en reposo (AES-256 para almacenamiento y TLS 1.3 para transporte) para cumplir con normativas de privacidad.\n- Trazabilidad y logging centralizado de eventos y accesos para auditoría de seguridad.\n\n# Decisiones\n- Se utilizará almacenamiento en base de datos relacional con encriptación a nivel de columna para los campos de datos personales (identificados por el PO para ser marcados como sensibles).\n- Autenticación y autorización basada en tokens JWT con control de acceso basado en roles (RBAC).\n\n# Preguntas abiertas y riesgos\n- **Riesgo 1**: Latencia adicional por el cifrado/descifrado de datos personales en consultas frecuentes. (Dueño: TA)\n- **Pregunta 1**: ¿Cuál será la política exacta de retención y purga de los datos personales almacenados? (Dueño: PO)",
+          "momento": "2026-12-08T11:33:15-03:00"
+        }
+      ],
+      "estimacion": null
+    },
+    {
+      "numero": "4",
+      "nombre": "Cierre",
+      "tipo": "cierre",
+      "story": null,
+      "termino_por": "completo",
+      "turnos": [
+        {
+          "numero": 6,
+          "agente": "sm",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "**Decisiones**\n- Se aprobó la arquitectura modular en Python con Django y MySQL, con encriptación de datos personales a nivel de columna (AES-256) y autenticación JWT con RBAC.\n- Se acordó incluir pruebas unitarias y de integración con `pytest` y E2E con Selenium para garantizar la cobertura y trazabilidad.\n\n**Pendiente**\n- **Riesgo 1**: Mitigar la latencia adicional por el cifrado/descifrado de datos personales en consultas frecuentes (Dueño: TA).\n- **Pregunta 1**: Definir la política exacta de retención y purga de los datos personales almacenados (Dueño: PO).\n- **Pregunta 2**: Aclarar si el modo vacaciones impide que la psicóloga cree citas a mano en el panel, o solo detiene las reservas de pacientes (Dueño: PO).\n- **Pregunta 3**: Determinar en qué estado queda una cita creada a mano, si \"pendiente\" o \"confirmada\" (Dueño: PO).\n- **Pregunta 4**: Definir qué pasa con las citas ya agendadas que quedan fuera de la disponibilidad o dentro de un periodo de vacaciones cuando la psicóloga cambia su configuración (Dueño: PO).",
+          "momento": "2026-12-08T11:34:47-03:00"
+        }
+      ],
+      "estimacion": null
+    }
+  ],
+  "resultados": [],
+  "cierre": {
+    "disponible": true,
+    "resumen": "**Decisiones**\n- Se aprobó la arquitectura modular en Python con Django y MySQL, con encriptación de datos personales a nivel de columna (AES-256) y autenticación JWT con RBAC.\n- Se acordó incluir pruebas unitarias y de integración con `pytest` y E2E con Selenium para garantizar la cobertura y trazabilidad.\n\n**Pendiente**\n- **Riesgo 1**: Mitigar la latencia adicional por el cifrado/descifrado de datos personales en consultas frecuentes (Dueño: TA).\n- **Pregunta 1**: Definir la política exacta de retención y purga de los datos personales almacenados (Dueño: PO).\n- **Pregunta 2**: Aclarar si el modo vacaciones impide que la psicóloga cree citas a mano en el panel, o solo detiene las reservas de pacientes (Dueño: PO).\n- **Pregunta 3**: Determinar en qué estado queda una cita creada a mano, si \"pendiente\" o \"confirmada\" (Dueño: PO).\n- **Pregunta 4**: Definir qué pasa con las citas ya agendadas que quedan fuera de la disponibilidad o dentro de un periodo de vacaciones cuando la psicóloga cambia su configuración (Dueño: PO)."
+  },
+  "cambios_tablero": [],
+  "cadena": "2026-12-08_11-21-34_cadena",
+  "vuelta": 1,
+  "contexto_recortado": [],
+  "documento": "fundamentos.md",
+  "compuerta": null,
+  "sprint": null,
+  "rechazos_motor": []
+}

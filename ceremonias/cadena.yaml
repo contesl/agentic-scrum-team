@@ -1,0 +1,32 @@
+# Cadena de preparación del sprint. Configuración fija (principio III): el orden de los eslabones y
+# los números que afectan el costo de la corrida. La valida el SM al arrancar y el comando antes de
+# pedirla. Solo proceso: nada del dominio de la Feature (sala limpia).
+nombre: cadena
+objetivo: >-
+  Preparar un sprint desde una Feature: fundamentos técnicos, stories, prioridad, refinamiento en
+  dos vueltas y Sprint Planning.
+parametros:
+  max_stories_nuevas: 6        # por corrida de Story Writing
+  integrantes_ejecucion: 4     # Dev Ana, Dev Bruno, QE y TA
+  puntos_por_integrante: 8     # sin historia previa
+  reserva: 25                  # porcentaje, de 20 a 25
+  duracion_sprint_dias: 14
+  umbral_compuerta: 90         # cumplida si el porcentaje en Ready es MAYOR
+  max_fallidos_seguidos: 6     # turnos seguidos sin respuesta o con falla: se corta
+# Presupuesto de turnos del Refinement (spec 006):
+#   por story: Aclaración 10 + estimación 13 + dependencias 5 + DoR 9 + Ready 1 = 38 <= 40
+#   4 stories: 4 x 38 + 16 (preguntas, respuestas, presentación, ajuste y cierre) + 1 (actualizar
+#   fundamentos) = 169 <= 170
+#   Pedidos por cadena con 3 stories: 210 a 300 de 500 por día (medido: 212 a 255, sin contar
+#   reintentos). Con 4 stories, unos 310 a 370 (extrapolado). No incluye un Refinement #2 con
+#   candidatas (nunca se midió).
+#   Story Writing: 1 + 6 + 1 (actualizar fundamentos) + 1 (cierre) = 9 <= 20
+eslabones:
+  - {ceremonia: fundamentos, vuelta: 1}
+  - {ceremonia: story-writing, vuelta: 1}
+  - {ceremonia: prioritization, vuelta: 1}
+  - {ceremonia: refinement, vuelta: 1, max_turnos: 170, max_stories: 4}
+  - {ceremonia: story-writing, vuelta: 2}
+  - {ceremonia: prioritization, vuelta: 2}
+  - {ceremonia: refinement, vuelta: 2, max_turnos: 170, max_stories: 4}
+  - {ceremonia: planning, vuelta: 1}

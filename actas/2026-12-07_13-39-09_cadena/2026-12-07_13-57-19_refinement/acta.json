@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "id": "2026-12-07_13-57-19_refinement",
+  "ceremonia": "refinement",
+  "objetivo": "Llevar las stories candidatas al Definition of Ready: aclarar la story y sus criterios de aceptación, estimarlas en story points, registrar dependencias, riesgos y action items, y pasar a Ready las que cumplen los 10 criterios del DoR.",
+  "participantes": {
+    "po": "Product Owner",
+    "sm": "Scrum Master",
+    "ta": "Tech Architect",
+    "qe": "Quality Engineer",
+    "dev-ana": "Dev Ana",
+    "dev-bruno": "Dev Bruno"
+  },
+  "inicio": "2026-12-07T13:57:19-03:00",
+  "fin": "2026-12-07T13:57:21-03:00",
+  "proveedor": "compatible",
+  "modelo": "gemini-3.5-flash-lite",
+  "limites": {
+    "max_turnos": 160,
+    "max_stories": 4,
+    "por_story_max_turnos": 40,
+    "pasos": {
+      "Ajuste de candidatas": {
+        "max_vueltas": 2
+      },
+      "Aclaración": {
+        "max_vueltas": 2
+      },
+      "Dependencias, riesgos y action items": {
+        "max_vueltas": 1
+      },
+      "Definition of Ready": {
+        "max_vueltas": 1
+      }
+    },
+    "segunda_ronda_desde": 1,
+    "max_fallidos_seguidos": 6
+  },
+  "como_termino": "sin_candidatas",
+  "motivo": null,
+  "turnos_usados": 0,
+  "candidatas": [],
+  "no_tratadas": [],
+  "pasos": [],
+  "resultados": [],
+  "cierre": {
+    "disponible": false,
+    "resumen": null
+  },
+  "cambios_tablero": [],
+  "cadena": "2026-12-07_13-39-09_cadena",
+  "vuelta": 2,
+  "contexto_recortado": [],
+  "documento": null,
+  "compuerta": null,
+  "sprint": null,
+  "rechazos_motor": []
+}

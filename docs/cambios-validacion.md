@@ -1,0 +1,56 @@
+# Registro de cambios de la validación de agentes
+
+Cada cambio de instrucciones, agenda o código de la spec 005 lleva su fila: el archivo tocado, la debilidad de `docs/debilidades-agentes.md` que ataca, la métrica que lo comprueba y el commit.
+Se completa a medida que se corrige; una fila por cambio.
+
+| Archivo | Debilidad | Métrica | Commit |
+|---|---|---|---|
+| `agente/entorno.py`, `.env.example` (`MAX_CARACTERES_CONTEXTO` 24000, `MAX_ENTRADAS_HISTORIAL` 6) | D13 | M5 | 94bc38c |
+| `agente/herramientas.py`, `agente/__main__.py` (`ver_story` con las últimas N entradas de historial y `historial_nota`) | D13 | M5 | 94bc38c |
+| `ceremonia/contexto.py` (orden de recorte features, requerimientos, fundamentos; marcas sin ruta; bloque `cerradas`) | D13, D18 | M5 | 94bc38c |
+| `ceremonia/agenda.py` (contexto `cerradas` válido solo con un paso `por_story`) | D18 | M5 | 94bc38c |
+| `ceremonia/agenda.py`, `ceremonia/motor.py` (`segunda_ronda_desde` en la agenda, validado, y guardado en `limites` del acta) | D12 | M6 | 872abdb |
+| `ceremonia/motor.py` (`abre_segunda_ronda` según `segunda_ronda_desde`; la discusión nombra al más bajo y al más alto) | D12 | M6 | d2062eb |
+| `ceremonia/motor.py` (bloque `cerradas` desde los resultados de la corrida) | D13, D18 | M5 | d2062eb |
+| `ceremonia/motor.py`, `ceremonia/contexto.py` (pasos `documento` finales reservados frente al timebox; `fundamentos` siempre en su turno) | D8 | M7 | d2062eb |
+| `ceremonias/refinement.yaml`, `ceremonias/cadena.yaml` (`segunda_ronda_desde: 1`, contexto `cerradas`, Refinement con 160 turnos) | D12 | M6 | d2062eb |
+| `ceremonia/cadena.py` (todo eslabón que produce `fundamentos.md` reemplaza la copia de la cadena) | D8 | M7 | 98bc437 |
+| `roles/po/instrucciones.md` (leer antes de escribir, registrar lo decidido, no pisar criterios, datos personales) | D1, D2, D11, D15, D17 | M1, revisión | d7695c9, ecb98e8 |
+| `roles/qe/instrucciones.md` (story nombrada, casos límite o de error, un registro por hecho) | D3, D4, D9, D16, D19 | M2, M4, revisión | d7695c9 |
+| `roles/ta/instrucciones.md` (no suponer, cerrar preguntas, actualizar fundamentos, datos personales, un registro por hecho) | D6, D7, D8, D17, D19 | M4, M7, revisión | d7695c9, ecb98e8 |
+| `roles/dev/instrucciones.md` (DoR verificado y hablado antes de registrar) | D5, D10 | M3 | d7695c9, ecb98e8 |
+| `roles/sm/instrucciones.md` (DoR verificado y hablado; no cerrar con preguntas abiertas) | D5, D7, D10 | M3, M7 | d7695c9, ecb98e8 |
+| `ceremonias/refinement.yaml` (casos límite y story actualizada, DoR verificado, un registro por hecho, paso Actualizar fundamentos) | D2, D4, D5, D8, D9, D10, D15, D16, D19 | M1, M2, M3, M4, M7 | ecb98e8 |
+| `ceremonias/fundamentos.yaml` (preguntas con decisión o dueño, datos personales) | D7, D17 | M7, revisión | ecb98e8 |
+| `ceremonias/planning.yaml` (un registro por hecho, sin repetir) | D19 | M4 | ecb98e8 |
+| `ceremonias/story-writing.yaml` (leer antes de escribir, datos personales, paso Actualizar fundamentos) | D1, D8, D17 | M1, M7, revisión | ecb98e8 |
+| `ceremonia/acta_cadena.py` (campo `codigo` y su línea en `resumen.md`) | ninguna | revisión | 66b5471 |
+| `ceremonia/cadena.py`, `ceremonia/facilitador.py` (`leer_codigo` al iniciar la cadena) | ninguna | revisión | 66b5471 |
+| `ceremonia/motor.py`, `ceremonia/contexto.py` (el cierre de una agenda que escribe los fundamentos los recibe, en su versión más reciente) | D7 | M7 | cac63cb |
+| `validacion/__init__.py` (instrumentación: paquete de la medición) | ninguna | revisión | 4325614 |
+| `validacion/lector.py` (instrumentación: lee las actas) | ninguna | revisión | 4325614 |
+| `validacion/metricas.py` (instrumentación: calcula M1 a M7) | ninguna | revisión | 4325614 |
+| `validacion/informe.py` (instrumentación: informe y comparación) | ninguna | revisión | 4325614 |
+| `equipo/__main__.py` (instrumentación: comando `medir`) | ninguna | revisión | 4325614 |
+| `scripts/correr_experimento.py` (instrumentación: corre el experimento y lo mide) | ninguna | revisión | 66b5471 |
+| `pyproject.toml` (configuración: solo registra la marca `modelo_real`) | ninguna | revisión | 4325614 |
+| `validacion/metricas.py` (instrumentación, spec 006: M4b, pares candidatos a duplicado) | ninguna | revisión | 7e43b18 |
+| `validacion/informe.py` (instrumentación, spec 006: metas informativas, que se leen a mano) | ninguna | revisión | 7e43b18 |
+| `validacion/lector.py` (instrumentación, spec 006: lee los logs de los agentes para M3b) | ninguna | revisión | 7e43b18 |
+| `validacion/metricas.py` (instrumentación, spec 006: M3b, DoR verificado y hablado) | ninguna | revisión | 7e43b18 |
+| `validacion/lector.py` (instrumentación, spec 006: lee los fundamentos de cada eslabón para M8) | ninguna | revisión | 7e43b18 |
+| `validacion/metricas.py` (instrumentación, spec 006: M8, preguntas del PO sin decidir) | ninguna | revisión | 7e43b18 |
+| `ceremonias/refinement.yaml` (spec 006: revisión del DoR, criterio 9 y registro separados, con reparto fijo) | D5, D10 | M3b | 015a443 |
+| `roles/dev/instrucciones.md`, `roles/dev/conocimiento/refinement-dev.md` (hablar antes de registrar, verificar, no cumplido) | D5, D10 | M3b | 015a443 |
+| `roles/sm/instrucciones.md`, `roles/sm/conocimiento/refinement-sm.md` (el SM registra solo el 10) | D5, D10 | M3b | 015a443 |
+| `roles/po/conocimiento/refinement-po.md` (el PO habla los criterios 1, 2, 3 y 9) | D5, D10 | M3b | 015a443 |
+| `roles/ta/conocimiento/refinement-ta.md`, `roles/qe/conocimiento/refinement-qe.md` (nombre del paso de registro) | D5, D10 | M3b | 015a443 |
+| `ceremonias/refinement.yaml`, `ceremonias/fundamentos.yaml`, `ceremonias/cadena.yaml` (spec 006: sin el SM en tres pasos, una vuelta de Aportes, tope 170) | D5, D20 | M3b, M8 | 015a443 |
+| `ceremonias/refinement.yaml`, `ceremonias/planning.yaml` (spec 006: preguntas con dueño y registro de respuestas) | D20 | M8 | 015a443 |
+| `ceremonias/fundamentos.yaml`, `ceremonias/story-writing.yaml` (spec 006: preguntas numeradas; un dueño no las cierra) | D20 | M8 | 015a443 |
+| `roles/sm/instrucciones.md`, `roles/sm/conocimiento/refinement-sm.md`, `roles/sm/conocimiento/planning-sm.md` (traer las preguntas) | D20 | M8 | 015a443 |
+| `roles/po/instrucciones.md`, `roles/po/conocimiento/refinement-po.md`, `roles/po/conocimiento/planning-po.md` (contestar o posponer con razón) | D20 | M8 | 015a443 |
+| `roles/ta/instrucciones.md`, `roles/ta/conocimiento/refinement-ta.md`, `roles/ta/conocimiento/planning-ta.md`, `roles/ta/conocimiento/fundamentos-ta.md` (numerar y registrar respuestas) | D20 | M8 | 015a443 |
+| `ceremonias/planning.yaml`, `roles/sm/conocimiento/planning-sm.md`, `roles/sm/conocimiento/refinement-sm.md` (el SM copia solo las preguntas abiertas, con su número original; nada de "Decisiones"; se comprueba leyendo el paso 1 del acta de Planning, con M8 de apoyo) | D21 | revisión, M8 | pendiente |
+
+Las filas con debilidad "ninguna" no atacan una debilidad: son instrumentación para comparar versiones o configuración.

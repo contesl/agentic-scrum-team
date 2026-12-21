@@ -1,0 +1,255 @@
+{
+  "version": 1,
+  "nuevas": [
+    "2026-12-07_13-39-09_cadena",
+    "2026-12-08_11-21-34_cadena"
+  ],
+  "base": [
+    "2026-12-06_11-51-51_cadena"
+  ],
+  "limitaciones": [
+    "una sola corrida de la versión base"
+  ],
+  "cadenas": {
+    "2026-12-07_13-39-09_cadena": {
+      "estado": "terminada",
+      "codigo": {
+        "commit": "184cce3bdaa6aed0ec824731d5513a573589f620",
+        "cambios_sin_commitear": false
+      },
+      "stories": 3
+    },
+    "2026-12-08_11-21-34_cadena": {
+      "estado": "terminada",
+      "codigo": {
+        "commit": "184cce3bdaa6aed0ec824731d5513a573589f620",
+        "cambios_sin_commitear": false
+      },
+      "stories": 3
+    },
+    "2026-12-06_11-51-51_cadena": {
+      "estado": "terminada",
+      "codigo": null,
+      "stories": 3
+    }
+  },
+  "metricas": [
+    {
+      "id": "M1",
+      "nombre": "Decisiones registradas en el tablero",
+      "meta": {
+        "tipo": "fija",
+        "valor": 1.0,
+        "sentido": "mayor"
+      },
+      "base": {
+        "minimo": 0.0,
+        "maximo": 0.0,
+        "promedio": 0.0,
+        "valores": [
+          0.0
+        ],
+        "por_story": 0.0
+      },
+      "nueva": {
+        "minimo": 1.0,
+        "maximo": 1.0,
+        "promedio": 1.0,
+        "valores": [
+          1.0,
+          1.0
+        ],
+        "por_story": 0.3333333333333333
+      },
+      "diferencia": 1.0,
+      "conclusion": "mejoró",
+      "cumple_meta": true
+    },
+    {
+      "id": "M2",
+      "nombre": "Criterios de aceptación con caso de error o límite",
+      "meta": {
+        "tipo": "relativa",
+        "valor": null,
+        "sentido": "mayor"
+      },
+      "base": {
+        "minimo": 0.3333333333333333,
+        "maximo": 0.3333333333333333,
+        "promedio": 0.3333333333333333,
+        "valores": [
+          0.3333333333333333
+        ],
+        "por_story": 0.1111111111111111
+      },
+      "nueva": {
+        "minimo": 1.0,
+        "maximo": 1.0,
+        "promedio": 1.0,
+        "valores": [
+          1.0,
+          1.0
+        ],
+        "por_story": 0.3333333333333333
+      },
+      "diferencia": 0.6666666666666667,
+      "conclusion": "mejoró",
+      "cumple_meta": null
+    },
+    {
+      "id": "M3",
+      "nombre": "DoR con variedad",
+      "meta": {
+        "tipo": "relativa",
+        "valor": null,
+        "sentido": "mayor"
+      },
+      "base": {
+        "minimo": 0.9666666666666667,
+        "maximo": 0.9666666666666667,
+        "promedio": 0.9666666666666667,
+        "valores": [
+          0.9666666666666667
+        ],
+        "por_story": 0.32222222222222224
+      },
+      "nueva": {
+        "minimo": 0.9666666666666667,
+        "maximo": 1.0,
+        "promedio": 0.9833333333333334,
+        "valores": [
+          1.0,
+          0.9666666666666667
+        ],
+        "por_story": 0.3277777777777778
+      },
+      "diferencia": 0.01666666666666672,
+      "conclusion": "no se distingue",
+      "cumple_meta": null
+    },
+    {
+      "id": "M4",
+      "nombre": "Registros duplicados",
+      "meta": {
+        "tipo": "relativa",
+        "valor": null,
+        "sentido": "menor"
+      },
+      "base": {
+        "minimo": 0,
+        "maximo": 0,
+        "promedio": 0.0,
+        "valores": [
+          0
+        ],
+        "por_story": 0.0
+      },
+      "nueva": {
+        "minimo": 0,
+        "maximo": 0,
+        "promedio": 0.0,
+        "valores": [
+          0,
+          0
+        ],
+        "por_story": 0.0
+      },
+      "diferencia": 0.0,
+      "conclusion": "no se distingue",
+      "cumple_meta": null
+    },
+    {
+      "id": "M5",
+      "nombre": "Contexto recortado",
+      "meta": {
+        "tipo": "fija",
+        "valor": 0,
+        "sentido": "menor"
+      },
+      "base": {
+        "minimo": 6,
+        "maximo": 6,
+        "promedio": 6.0,
+        "valores": [
+          6
+        ],
+        "por_story": 2.0
+      },
+      "nueva": {
+        "minimo": 0,
+        "maximo": 0,
+        "promedio": 0.0,
+        "valores": [
+          0,
+          0
+        ],
+        "por_story": 0.0
+      },
+      "diferencia": -6.0,
+      "conclusion": "mejoró",
+      "cumple_meta": true
+    },
+    {
+      "id": "M6",
+      "nombre": "Segunda ronda del planning poker",
+      "meta": {
+        "tipo": "relativa",
+        "valor": null,
+        "sentido": "mayor"
+      },
+      "base": {
+        "minimo": 0.0,
+        "maximo": 0.0,
+        "promedio": 0.0,
+        "valores": [
+          0.0
+        ],
+        "por_story": 0.0
+      },
+      "nueva": {
+        "minimo": 1.0,
+        "maximo": 1.0,
+        "promedio": 1.0,
+        "valores": [
+          1.0,
+          1.0
+        ],
+        "por_story": 0.3333333333333333
+      },
+      "diferencia": 1.0,
+      "conclusion": "mejoró",
+      "cumple_meta": null
+    },
+    {
+      "id": "M7",
+      "nombre": "Fundamentos sin cerrar",
+      "meta": {
+        "tipo": "relativa",
+        "valor": null,
+        "sentido": "menor"
+      },
+      "base": {
+        "minimo": 3,
+        "maximo": 3,
+        "promedio": 3.0,
+        "valores": [
+          3
+        ],
+        "por_story": 1.0
+      },
+      "nueva": {
+        "minimo": 2,
+        "maximo": 3,
+        "promedio": 2.5,
+        "valores": [
+          3,
+          2
+        ],
+        "por_story": 0.8333333333333334
+      },
+      "diferencia": -0.5,
+      "conclusion": "no se distingue",
+      "cumple_meta": null
+    }
+  ]
+}

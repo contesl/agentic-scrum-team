@@ -1,0 +1,166 @@
+# Backlog Refinement. Agenda fija que sigue el Scrum Master (principio III).
+# Fuentes: material de referencia de Scrum (docs/diseno.md §4), Definition of
+# Ready (docs/diseno.md §5) y estados de las stories (docs/user-stories-y-estados.md).
+# Solo proceso: nada del dominio de la Feature (sala limpia).
+nombre: refinement
+titulo: Backlog Refinement
+objetivo: >-
+  Llevar las stories candidatas al Definition of Ready: aclarar la story y sus criterios de
+  aceptación, estimarlas en story points, registrar dependencias, riesgos y action items, y pasar a
+  Ready las que cumplen los 10 criterios del DoR.
+facilitador: sm
+participantes: [po, sm, ta, qe, dev-ana, dev-bruno]
+criterio_entrada:
+  estados: [Prioritized, Refining]
+criterio_salida: >-
+  Cada story discutida queda en Ready (cumple los 10 criterios del DoR y tiene
+  story points) o sigue en Refining con los criterios que le faltan registrados en el tablero.
+max_turnos: 60
+max_stories: 3
+segunda_ronda_desde: 1   # cualquier diferencia abre la discusión y una segunda ronda
+contexto: [features, requerimientos, fundamentos, cerradas]
+pasos:
+  - nombre: Preguntas con dueño
+    tipo: discusion
+    responsable: sm
+    participantes: [sm, po, ta]
+    max_vueltas: 1
+    se_espera: >-
+      El SM copia, con su número y su dueño, las preguntas abiertas con dueño del documento de
+      fundamentos del contexto; no las responde. Después cada dueño responde las suyas, una por
+      una: "P<n>: decido: <la decisión>" o "P<n>: se decide en <ceremonia> porque falta <qué>".
+      Decir solo quién es el dueño no responde la pregunta. Si no hay preguntas con dueño o
+      ninguna es tuya, pasá.
+
+  - nombre: Registrar respuestas
+    tipo: documento
+    responsable: ta
+    archivo: fundamentos.md
+    se_espera: >-
+      Reescribí el documento de fundamentos con las respuestas del paso anterior: la pregunta
+      decidida sale de "Preguntas abiertas y riesgos" y pasa a "Decisiones" citando su número
+      ("- P<n>: <la decisión>"); la pospuesta queda abierta, con "se decide en <ceremonia> porque
+      falta <qué>" en su misma viñeta. Conservá todo lo demás, con los mismos números. Respondé
+      solo con el documento completo en Markdown, sin comentarios antes ni después. Si nadie
+      respondió ninguna, respondé exactamente: Paso.
+
+  - nombre: Presentación de candidatas
+    tipo: exposicion
+    responsable: po
+    se_espera: >-
+      Presentá las stories candidatas: las que están en Prioritized o en Refining, en orden de
+      prioridad. Contá en pocas líneas qué busca cada una. Pasá a Refining con cambiar_estado
+      las que todavía están en Prioritized.
+
+  - nombre: Ajuste de candidatas
+    tipo: discusion
+    responsable: po
+    participantes: [po, ta, qe, dev-ana, dev-bruno]
+    max_vueltas: 2
+    se_espera: >-
+      Revisen el conjunto de candidatas: si alguna conviene sacarla, dividirla o cambiarle la
+      prioridad, decilo con el motivo. El PO decide y aplica en el tablero lo que se acuerde. Si
+      el conjunto está bien, pasá.
+
+  - nombre: Refinamiento por story
+    tipo: por_story
+    responsable: sm
+    max_turnos: 40
+    pasos:
+      - nombre: Aclaración
+        tipo: discusion
+        responsable: po
+        participantes: [po, dev-ana, dev-bruno, qe, ta]
+        max_vueltas: 2
+        se_espera: >-
+          El PO aclara la story: qué se quiere lograr, para quién y cuáles son los criterios de
+          aceptación. El equipo pregunta lo que no esté claro y señala criterios ambiguos o que no
+          se puedan probar. Si hace falta, el PO edita la descripción o los criterios con
+          editar_story. El QE y el TA proponen al menos un caso límite o de error por criterio, o dicen
+          por qué no hace falta. La salida de este paso es la story actualizada en el tablero con lo
+          decidido. Si no tenés nada nuevo para aportar, pasá.
+
+      - nombre: Estimación (planning poker)
+        tipo: ronda_independiente
+        responsable: sm
+        participantes: [dev-ana, dev-bruno, qe, ta]
+        estimacion: true
+        se_espera: >-
+          Estimá el esfuerzo de la story en story points, con la escala del equipo (1, 2, 3, 5, 8,
+          13 o 21), pensando en todo lo necesario para terminarla, pruebas incluidas. Estimás sin
+          ver lo que estiman los demás. Si te parece demasiado grande para un sprint, decilo en la
+          justificación.
+
+      - nombre: Dependencias, riesgos y action items
+        tipo: discusion
+        responsable: ta
+        participantes: [ta, dev-ana, dev-bruno, qe, po]
+        max_vueltas: 1
+        se_espera: >-
+          Identifiquen dependencias con otros equipos o sistemas, riesgos y acciones pendientes de
+          la story. Registrá cada uno en el tablero con crear_registro (tipo dependencia, riesgo o
+          action item, con su responsable). Hacé un registro por hecho, con la story y el motivo. Si no ves nada que agregar, pasá.
+
+      - nombre: Revisión del DoR
+        tipo: discusion
+        responsable: sm
+        participantes: [dev-ana, dev-bruno]
+        max_vueltas: 1
+        se_espera: >-
+          Revisión hablada, antes de registrar nada, del criterio 4 (está estimada y cabe en un
+          sprint) y del criterio 6 (las dependencias externas están identificadas). Dev Ana mira la
+          story con ver_story y dice, uno por uno, "criterio n: cumplido" o "criterio n: no
+          cumplido", con lo que vio en el tablero. Dev Bruno la mira también y le responde cada
+          uno: coincide o no, y por qué. En este paso no uses registrar_dor. No respondas Paso: tu
+          revisión es lo que se espera.
+
+      - nombre: Criterio 9 y criterios del PO (DoR)
+        tipo: discusion
+        responsable: po
+        participantes: [po, dev-ana]
+        max_vueltas: 1
+        se_espera: >-
+          Conversación, antes de registrar nada. El PO explica el criterio 1 (rol, acción y valor
+          de la story), el criterio 2 (su prioridad), el criterio 3 (el valor de negocio) y el
+          criterio 9: qué quiere ver funcionando en la Review. Dev Ana mira la story con ver_story
+          y le responde uno por uno, "criterio n: ...": si coincide con el tablero, si lo entiende
+          y cómo se lo mostraría en la Review, o qué falta para poder hacerlo. En este paso no uses
+          registrar_dor. No respondas Paso: tu explicación o tu respuesta es lo que se espera.
+
+      - nombre: Registro del DoR
+        tipo: discusion
+        responsable: sm
+        participantes: [qe, ta, dev-ana, dev-bruno, sm]
+        max_vueltas: 1
+        se_espera: >-
+          Registrá con registrar_dor solo tus criterios, con el motivo: el QE los criterios 5 y 8,
+          el TA el 7, Dev Ana el 1, 2, 3 y 9, Dev Bruno el 4 y el 6, y el SM el 10. Antes de cada
+          registro verificá con ver_story lo que vas a afirmar. "no cumplido" es un resultado
+          válido: usalo si algo falta o quedó discutido en la revisión, y que el motivo diga qué
+          falta.
+
+      - nombre: Ready
+        tipo: exposicion
+        responsable: sm
+        se_espera: >-
+          Revisá la story en el tablero con ver_story. Si cumple los 10 criterios del DoR y tiene
+          story points, pasala a Ready con cambiar_estado. Si no, dejala en Refining y
+           decí qué criterios faltan.
+
+  - nombre: Actualizar fundamentos
+    tipo: documento
+    responsable: ta
+    archivo: fundamentos.md
+    se_espera: >-
+      Reescribí el documento de fundamentos con lo que se decidió en esta ceremonia: cada pregunta
+      resuelta pasa a Decisiones citando su número ("- P<n>: <la decisión>"); la que sigue abierta
+      conserva su número y su dueño, y si se pospuso, "se decide en <ceremonia> porque falta
+      <qué>". Una pregunta nueva lleva el número siguiente. Conservá lo que ya estaba. Respondé
+      solo con el documento completo en Markdown, sin comentarios antes ni después.
+
+  - nombre: Cierre
+    tipo: cierre
+    responsable: sm
+    se_espera: >-
+      Cerrá la ceremonia: decisiones tomadas, stories que quedaron en Ready y lo que
+      falta para las demás.

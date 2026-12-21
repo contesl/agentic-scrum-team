@@ -1,0 +1,363 @@
+{
+  "version": 1,
+  "id": "2026-12-07_13-41-26_prioritization",
+  "ceremonia": "prioritization",
+  "objetivo": "Asignar prioridad a cada story en New y decidir si pasa a Approved o a Removed, partiendo de la prioridad de la Feature y de las dependencias técnicas que señalan el TA y el QE.",
+  "participantes": {
+    "po": "Product Owner",
+    "ta": "Tech Architect",
+    "qe": "Quality Engineer",
+    "sm": "Scrum Master"
+  },
+  "inicio": "2026-12-07T13:41:26-03:00",
+  "fin": "2026-12-07T13:42:04-03:00",
+  "proveedor": "compatible",
+  "modelo": "gemini-3.5-flash-lite",
+  "limites": {
+    "max_turnos": 16,
+    "max_stories": null,
+    "pasos": {
+      "Opiniones": {
+        "max_vueltas": 1
+      }
+    },
+    "segunda_ronda_desde": 3,
+    "max_fallidos_seguidos": 6
+  },
+  "como_termino": "completa",
+  "motivo": null,
+  "turnos_usados": 6,
+  "candidatas": [
+    "US-1",
+    "US-2",
+    "US-3"
+  ],
+  "no_tratadas": [],
+  "pasos": [
+    {
+      "numero": "1",
+      "nombre": "Propuesta de prioridades",
+      "tipo": "exposicion",
+      "story": null,
+      "termino_por": "completo",
+      "turnos": [
+        {
+          "numero": 1,
+          "agente": "po",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Propongo el siguiente orden de prioridades alineado con la Feature F-1 (Disponibilidad y citas en el panel de la psicóloga): US-1 con prioridad 1 (es la base indispensable ya que define la disponibilidad horaria), US-3 con prioridad 2 (gestionar citas sobre esa disponibilidad) y US-2 con prioridad 3 (vacaciones y paradas de agenda).",
+          "momento": "2026-12-07T13:41:36-03:00"
+        }
+      ],
+      "estimacion": null
+    },
+    {
+      "numero": "2",
+      "nombre": "Opiniones",
+      "tipo": "discusion",
+      "story": null,
+      "termino_por": "limite_paso",
+      "turnos": [
+        {
+          "numero": 2,
+          "agente": "ta",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "US-1 y US-3 deben ir antes que US-2 porque configurar la disponibilidad y gestionar citas son la base del funcionamiento del panel; US-2 (vacaciones) depende de que la disponibilidad y la validación de citas ya estén resueltas. El orden actual del backlog es coherente con esto. Paso.",
+          "momento": "2026-12-07T13:41:44-03:00"
+        },
+        {
+          "numero": 3,
+          "agente": "qe",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-07T13:41:46-03:00"
+        },
+        {
+          "numero": 4,
+          "agente": "po",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-07T13:41:47-03:00"
+        }
+      ],
+      "estimacion": null
+    },
+    {
+      "numero": "3",
+      "nombre": "Decisión",
+      "tipo": "exposicion",
+      "story": null,
+      "termino_por": "completo",
+      "turnos": [
+        {
+          "numero": 5,
+          "agente": "po",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "US-1: Approved, prioridad 1\nUS-3: Approved, prioridad 2\nUS-2: Approved, prioridad 3",
+          "momento": "2026-12-07T13:41:58-03:00"
+        }
+      ],
+      "estimacion": null
+    },
+    {
+      "numero": "4",
+      "nombre": "Cierre",
+      "tipo": "cierre",
+      "story": null,
+      "termino_por": "completo",
+      "turnos": [
+        {
+          "numero": 6,
+          "agente": "sm",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Decisiones:\n- Se aprobaron las stories US-1 (prioridad 1), US-3 (prioridad 2) y US-2 (prioridad 3) asociadas a la Feature F-1.\n\nPendiente:\n- Quedan pendientes las preguntas abiertas sobre el modo vacaciones, el estado inicial de citas creadas a mano y el comportamiento de citas agendadas ante cambios de configuración.\n- Ninguna story cuenta aún con story points ni con criterios del DoR cumplidos para la siguiente fase.",
+          "momento": "2026-12-07T13:42:04-03:00"
+        }
+      ],
+      "estimacion": null
+    }
+  ],
+  "resultados": [
+    {
+      "story": "US-1",
+      "titulo": "Configurar la disponibilidad semanal",
+      "estado_final": "Prioritized",
+      "story_points": null,
+      "dor": {},
+      "criterios_faltantes": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "pendiente": null,
+      "prioridad": 1,
+      "motivo_dropped": null
+    },
+    {
+      "story": "US-2",
+      "titulo": "Gestionar vacaciones y paradas de agenda",
+      "estado_final": "Prioritized",
+      "story_points": null,
+      "dor": {},
+      "criterios_faltantes": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "pendiente": null,
+      "prioridad": 3,
+      "motivo_dropped": null
+    },
+    {
+      "story": "US-3",
+      "titulo": "Gestionar citas de la agenda",
+      "estado_final": "Prioritized",
+      "story_points": null,
+      "dor": {},
+      "criterios_faltantes": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "pendiente": null,
+      "prioridad": 2,
+      "motivo_dropped": null
+    }
+  ],
+  "cierre": {
+    "disponible": true,
+    "resumen": "Decisiones:\n- Se aprobaron las stories US-1 (prioridad 1), US-3 (prioridad 2) y US-2 (prioridad 3) asociadas a la Feature F-1.\n\nPendiente:\n- Quedan pendientes las preguntas abiertas sobre el modo vacaciones, el estado inicial de citas creadas a mano y el comportamiento de citas agendadas ante cambios de configuración.\n- Ninguna story cuenta aún con story points ni con criterios del DoR cumplidos para la siguiente fase."
+  },
+  "cambios_tablero": [
+    {
+      "id": 5,
+      "momento": "2026-12-07T13:41:28-03:00",
+      "agente": "po",
+      "rol": "PO",
+      "ceremonia": "2026-12-07_13-41-26_prioritization",
+      "elemento": "US-1",
+      "accion": "editar_story",
+      "cambios": [
+        {
+          "campo": "prioridad",
+          "antes": 3,
+          "despues": 1
+        }
+      ],
+      "pedido": {
+        "story": "US-1",
+        "titulo": null,
+        "descripcion": null,
+        "criterios_aceptacion": null,
+        "tipo": null,
+        "informacion_sensible": null,
+        "prioridad": 1
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    },
+    {
+      "id": 6,
+      "momento": "2026-12-07T13:41:31-03:00",
+      "agente": "po",
+      "rol": "PO",
+      "ceremonia": "2026-12-07_13-41-26_prioritization",
+      "elemento": "US-3",
+      "accion": "editar_story",
+      "cambios": [
+        {
+          "campo": "prioridad",
+          "antes": 3,
+          "despues": 2
+        }
+      ],
+      "pedido": {
+        "story": "US-3",
+        "titulo": null,
+        "descripcion": null,
+        "criterios_aceptacion": null,
+        "tipo": null,
+        "informacion_sensible": null,
+        "prioridad": 2
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    },
+    {
+      "id": 7,
+      "momento": "2026-12-07T13:41:33-03:00",
+      "agente": "po",
+      "rol": "PO",
+      "ceremonia": "2026-12-07_13-41-26_prioritization",
+      "elemento": "US-2",
+      "accion": "editar_story",
+      "cambios": [
+        {
+          "campo": "prioridad",
+          "antes": 3,
+          "despues": 3
+        }
+      ],
+      "pedido": {
+        "story": "US-2",
+        "titulo": null,
+        "descripcion": null,
+        "criterios_aceptacion": null,
+        "tipo": null,
+        "informacion_sensible": null,
+        "prioridad": 3
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    },
+    {
+      "id": 8,
+      "momento": "2026-12-07T13:41:52-03:00",
+      "agente": "po",
+      "rol": "PO",
+      "ceremonia": "2026-12-07_13-41-26_prioritization",
+      "elemento": "US-1",
+      "accion": "cambiar_estado",
+      "cambios": [
+        {
+          "campo": "estado",
+          "antes": "Draft",
+          "despues": "Prioritized"
+        }
+      ],
+      "pedido": {
+        "story": "US-1",
+        "estado": "Prioritized",
+        "motivo_excepcion_dor": null
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    },
+    {
+      "id": 9,
+      "momento": "2026-12-07T13:41:54-03:00",
+      "agente": "po",
+      "rol": "PO",
+      "ceremonia": "2026-12-07_13-41-26_prioritization",
+      "elemento": "US-3",
+      "accion": "cambiar_estado",
+      "cambios": [
+        {
+          "campo": "estado",
+          "antes": "Draft",
+          "despues": "Prioritized"
+        }
+      ],
+      "pedido": {
+        "story": "US-3",
+        "estado": "Prioritized",
+        "motivo_excepcion_dor": null
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    },
+    {
+      "id": 10,
+      "momento": "2026-12-07T13:41:56-03:00",
+      "agente": "po",
+      "rol": "PO",
+      "ceremonia": "2026-12-07_13-41-26_prioritization",
+      "elemento": "US-2",
+      "accion": "cambiar_estado",
+      "cambios": [
+        {
+          "campo": "estado",
+          "antes": "Draft",
+          "despues": "Prioritized"
+        }
+      ],
+      "pedido": {
+        "story": "US-2",
+        "estado": "Prioritized",
+        "motivo_excepcion_dor": null
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    }
+  ],
+  "cadena": "2026-12-07_13-39-09_cadena",
+  "vuelta": 1,
+  "contexto_recortado": [],
+  "documento": null,
+  "compuerta": null,
+  "sprint": null,
+  "rechazos_motor": []
+}

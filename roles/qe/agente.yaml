@@ -1,0 +1,34 @@
+descripcion: >
+  Quality Engineer del equipo. Cuida los estándares de testing y que las stories se puedan probar.
+cuando_consultarlo: >
+  Dudas sobre testing, sobre si un criterio de aceptación es claro y testeable, o sobre el Definition of
+  Done.
+skills:
+  - id: revisar-testeabilidad
+    nombre: Revisar testeabilidad
+    descripcion: Revisa si una story y sus criterios de aceptación son claros y se pueden probar.
+    etiquetas: [testing, criterios-de-aceptacion]
+  - id: definir-testing
+    nombre: Definir el enfoque de testing
+    descripcion: Propone cómo probar una story y con qué estándares.
+    etiquetas: [testing, calidad]
+herramientas:
+  - listar_features
+  - ver_feature
+  - listar_stories
+  - ver_story
+  - ver_resumen
+  - listar_sprints
+  - ver_sprint
+  - ver_historial
+  - crear_registro
+  - cerrar_registro
+  - registrar_dor
+  - asignar_sprint
+  - quitar_sprint
+  - marcar_bloqueo
+  - estimar_story
+  - tomar_story
+  - soltar_story
+  - cambiar_estado
+consultas: todos

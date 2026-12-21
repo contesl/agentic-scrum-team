@@ -1,0 +1,492 @@
+{
+  "version": 1,
+  "id": "2026-12-06_11-52-13_story-writing",
+  "ceremonia": "story-writing",
+  "objetivo": "Partir la Feature en user stories con descripción y criterios de aceptación (vuelta 1) o corregir las que quedaron en Refining con lo que les falta para el Definition of Ready (vuelta 2), con el diseño de bajo nivel del TA y la mirada de testeabilidad del QE.",
+  "participantes": {
+    "po": "Product Owner",
+    "ta": "Tech Architect",
+    "qe": "Quality Engineer",
+    "sm": "Scrum Master"
+  },
+  "inicio": "2026-12-06T11:52:13-03:00",
+  "fin": "2026-12-06T11:52:36-03:00",
+  "proveedor": "compatible",
+  "modelo": "gemini-3.5-flash-lite",
+  "limites": {
+    "max_turnos": 20,
+    "max_stories": null,
+    "pasos": {
+      "Revisión": {
+        "max_vueltas": 2
+      }
+    },
+    "max_fallidos_seguidos": 6
+  },
+  "como_termino": "completa",
+  "motivo": null,
+  "turnos_usados": 5,
+  "candidatas": [],
+  "no_tratadas": [],
+  "pasos": [
+    {
+      "numero": "1",
+      "nombre": "Escritura",
+      "tipo": "exposicion",
+      "story": null,
+      "termino_por": "completo",
+      "turnos": [
+        {
+          "numero": 1,
+          "agente": "po",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "He creado las 3 user stories a partir de la Feature F-1:\n- **US-1**: Configurar la disponibilidad semanal.\n- **US-2**: Configurar modo y periodos de vacaciones.\n- **US-3**: Gestionar citas en la agenda.",
+          "momento": "2026-12-06T11:52:22-03:00"
+        }
+      ],
+      "estimacion": null
+    },
+    {
+      "numero": "2",
+      "nombre": "Revisión",
+      "tipo": "discusion",
+      "story": null,
+      "termino_por": "sin_aportes",
+      "turnos": [
+        {
+          "numero": 2,
+          "agente": "ta",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-06T11:52:24-03:00"
+        },
+        {
+          "numero": 3,
+          "agente": "qe",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-06T11:52:26-03:00"
+        },
+        {
+          "numero": 4,
+          "agente": "po",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-06T11:52:27-03:00"
+        }
+      ],
+      "estimacion": null
+    },
+    {
+      "numero": "3",
+      "nombre": "Cierre",
+      "tipo": "cierre",
+      "story": null,
+      "termino_por": "completo",
+      "turnos": [
+        {
+          "numero": 5,
+          "agente": "sm",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Decisiones:\n- Se crearon en el tablero las 3 user stories (US-1, US-2 y US-3) vinculadas a la Feature F-1 con estado New, estableciendo la base para la gestión de disponibilidad, vacaciones y agenda de citas de la psicóloga.\n\nPendiente:\n- Responder a las preguntas abiertas marcadas con `[NEEDS CLARIFICATION]` sobre el impacto del modo vacaciones en la creación manual de citas, el estado inicial de las citas creadas a mano y el manejo de citas agendadas afectadas por cambios de configuración.\n- Avanzar con el Prioritization y el Backlog Refinement para estimar las stories, completar los criterios del Definition of Ready y definir los detalles técnicos.",
+          "momento": "2026-12-06T11:52:36-03:00"
+        }
+      ],
+      "estimacion": null
+    }
+  ],
+  "resultados": [
+    {
+      "story": "US-1",
+      "titulo": "Configurar la disponibilidad semanal",
+      "estado_final": "Draft",
+      "story_points": null,
+      "dor": {},
+      "criterios_faltantes": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "pendiente": null,
+      "prioridad": 3,
+      "motivo_dropped": null
+    },
+    {
+      "story": "US-2",
+      "titulo": "Configurar modo y periodos de vacaciones",
+      "estado_final": "Draft",
+      "story_points": null,
+      "dor": {},
+      "criterios_faltantes": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "pendiente": null,
+      "prioridad": 3,
+      "motivo_dropped": null
+    },
+    {
+      "story": "US-3",
+      "titulo": "Gestionar citas en la agenda",
+      "estado_final": "Draft",
+      "story_points": null,
+      "dor": {},
+      "criterios_faltantes": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "pendiente": null,
+      "prioridad": 3,
+      "motivo_dropped": null
+    }
+  ],
+  "cierre": {
+    "disponible": true,
+    "resumen": "Decisiones:\n- Se crearon en el tablero las 3 user stories (US-1, US-2 y US-3) vinculadas a la Feature F-1 con estado New, estableciendo la base para la gestión de disponibilidad, vacaciones y agenda de citas de la psicóloga.\n\nPendiente:\n- Responder a las preguntas abiertas marcadas con `[NEEDS CLARIFICATION]` sobre el impacto del modo vacaciones en la creación manual de citas, el estado inicial de las citas creadas a mano y el manejo de citas agendadas afectadas por cambios de configuración.\n- Avanzar con el Prioritization y el Backlog Refinement para estimar las stories, completar los criterios del Definition of Ready y definir los detalles técnicos."
+  },
+  "cambios_tablero": [
+    {
+      "id": 2,
+      "momento": "2026-12-06T11:52:15-03:00",
+      "agente": "po",
+      "rol": "PO",
+      "ceremonia": "2026-12-06_11-52-13_story-writing",
+      "elemento": "US-1",
+      "accion": "crear_story",
+      "cambios": [
+        {
+          "campo": "feature",
+          "antes": null,
+          "despues": "F-1"
+        },
+        {
+          "campo": "titulo",
+          "antes": null,
+          "despues": "Configurar la disponibilidad semanal"
+        },
+        {
+          "campo": "descripcion",
+          "antes": null,
+          "despues": "Como psicóloga, quiero definir la duración de mis sesiones, mi descanso entre sesiones, mis horarios de mañana y tarde y qué huecos de la semana ofrezco, para que solo se puedan agendar citas cuando realmente atiendo."
+        },
+        {
+          "campo": "criterios_aceptacion",
+          "antes": null,
+          "despues": "Dado que la psicóloga accede a la configuración de disponibilidad,\nCuando establece la duración de la sesión en 50 minutos, un descanso activo de 10 minutos y un turno de mañana de 9:00 a 14:00 para online,\nEntonces se muestran los huecos 9:00, 10:00, 11:00, 12:00 y 13:00.\n\nDado que la psicóloga está en la disponibilidad semanal,\nWhen establece la duración de la sesión en 50 minutos sin descanso y un turno de mañana de 9:00 a 14:00 para presencial,\nEntonces se muestran los huecos 9:00, 9:50, 10:40, 11:30, 12:20 y 13:10.\n\nDado que la psicóloga configura la disponibilidad semanal,\nCuando marca los huecos deseados y guarda,\nEntonces solo los huecos marcados quedan disponibles y se respeta el límite de días hacia adelante para reservar."
+        },
+        {
+          "campo": "estado",
+          "antes": null,
+          "despues": "Draft"
+        },
+        {
+          "campo": "tipo",
+          "antes": null,
+          "despues": null
+        },
+        {
+          "campo": "informacion_sensible",
+          "antes": null,
+          "despues": false
+        },
+        {
+          "campo": "prioridad",
+          "antes": null,
+          "despues": 3
+        },
+        {
+          "campo": "story_points",
+          "antes": null,
+          "despues": null
+        },
+        {
+          "campo": "riesgo",
+          "antes": null,
+          "despues": null
+        },
+        {
+          "campo": "sprint",
+          "antes": null,
+          "despues": null
+        },
+        {
+          "campo": "asignada_a",
+          "antes": null,
+          "despues": null
+        },
+        {
+          "campo": "bloqueada",
+          "antes": null,
+          "despues": false
+        },
+        {
+          "campo": "motivo_bloqueo",
+          "antes": null,
+          "despues": null
+        },
+        {
+          "campo": "excepcion_dor",
+          "antes": null,
+          "despues": false
+        },
+        {
+          "campo": "motivo_excepcion_dor",
+          "antes": null,
+          "despues": null
+        }
+      ],
+      "pedido": {
+        "feature": "F-1",
+        "titulo": "Configurar la disponibilidad semanal",
+        "descripcion": "Como psicóloga, quiero definir la duración de mis sesiones, mi descanso entre sesiones, mis horarios de mañana y tarde y qué huecos de la semana ofrezco, para que solo se puedan agendar citas cuando realmente atiendo.",
+        "criterios_aceptacion": "Dado que la psicóloga accede a la configuración de disponibilidad,\nCuando establece la duración de la sesión en 50 minutos, un descanso activo de 10 minutos y un turno de mañana de 9:00 a 14:00 para online,\nEntonces se muestran los huecos 9:00, 10:00, 11:00, 12:00 y 13:00.\n\nDado que la psicóloga está en la disponibilidad semanal,\nWhen establece la duración de la sesión en 50 minutos sin descanso y un turno de mañana de 9:00 a 14:00 para presencial,\nEntonces se muestran los huecos 9:00, 9:50, 10:40, 11:30, 12:20 y 13:10.\n\nDado que la psicóloga configura la disponibilidad semanal,\nCuando marca los huecos deseados y guarda,\nEntonces solo los huecos marcados quedan disponibles y se respeta el límite de días hacia adelante para reservar.",
+        "tipo": null,
+        "informacion_sensible": false
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    },
+    {
+      "id": 3,
+      "momento": "2026-12-06T11:52:17-03:00",
+      "agente": "po",
+      "rol": "PO",
+      "ceremonia": "2026-12-06_11-52-13_story-writing",
+      "elemento": "US-2",
+      "accion": "crear_story",
+      "cambios": [
+        {
+          "campo": "feature",
+          "antes": null,
+          "despues": "F-1"
+        },
+        {
+          "campo": "titulo",
+          "antes": null,
+          "despues": "Configurar modo y periodos de vacaciones"
+        },
+        {
+          "campo": "descripcion",
+          "antes": null,
+          "despues": "Como psicóloga, quiero poder parar la agenda cuando no atiendo, mediante el modo vacaciones y periodos de vacaciones."
+        },
+        {
+          "campo": "criterios_aceptacion",
+          "antes": null,
+          "despues": "Dado que la psicóloga accede a la gestión de vacaciones,\nCuando activa el modo vacaciones con un mensaje opcional y guarda,\nEntonces se activa el indicador y no se ofrecen huecos para reservar.\n\nDado que la psicóloga gestiona sus periodos de vacaciones,\nCuando agrega un periodo con fecha de inicio y fecha de fin válidas (inicio no posterior al fin),\nEntonces el periodo queda registrado y los días incluidos no ofrecen huecos."
+        },
+        {
+          "campo": "estado",
+          "antes": null,
+          "despues": "Draft"
+        },
+        {
+          "campo": "tipo",
+          "antes": null,
+          "despues": null
+        },
+        {
+          "campo": "informacion_sensible",
+          "antes": null,
+          "despues": false
+        },
+        {
+          "campo": "prioridad",
+          "antes": null,
+          "despues": 3
+        },
+        {
+          "campo": "story_points",
+          "antes": null,
+          "despues": null
+        },
+        {
+          "campo": "riesgo",
+          "antes": null,
+          "despues": null
+        },
+        {
+          "campo": "sprint",
+          "antes": null,
+          "despues": null
+        },
+        {
+          "campo": "asignada_a",
+          "antes": null,
+          "despues": null
+        },
+        {
+          "campo": "bloqueada",
+          "antes": null,
+          "despues": false
+        },
+        {
+          "campo": "motivo_bloqueo",
+          "antes": null,
+          "despues": null
+        },
+        {
+          "campo": "excepcion_dor",
+          "antes": null,
+          "despues": false
+        },
+        {
+          "campo": "motivo_excepcion_dor",
+          "antes": null,
+          "despues": null
+        }
+      ],
+      "pedido": {
+        "feature": "F-1",
+        "titulo": "Configurar modo y periodos de vacaciones",
+        "descripcion": "Como psicóloga, quiero poder parar la agenda cuando no atiendo, mediante el modo vacaciones y periodos de vacaciones.",
+        "criterios_aceptacion": "Dado que la psicóloga accede a la gestión de vacaciones,\nCuando activa el modo vacaciones con un mensaje opcional y guarda,\nEntonces se activa el indicador y no se ofrecen huecos para reservar.\n\nDado que la psicóloga gestiona sus periodos de vacaciones,\nCuando agrega un periodo con fecha de inicio y fecha de fin válidas (inicio no posterior al fin),\nEntonces el periodo queda registrado y los días incluidos no ofrecen huecos.",
+        "tipo": null,
+        "informacion_sensible": false
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    },
+    {
+      "id": 4,
+      "momento": "2026-12-06T11:52:21-03:00",
+      "agente": "po",
+      "rol": "PO",
+      "ceremonia": "2026-12-06_11-52-13_story-writing",
+      "elemento": "US-3",
+      "accion": "crear_story",
+      "cambios": [
+        {
+          "campo": "feature",
+          "antes": null,
+          "despues": "F-1"
+        },
+        {
+          "campo": "titulo",
+          "antes": null,
+          "despues": "Gestionar citas en la agenda"
+        },
+        {
+          "campo": "descripcion",
+          "antes": null,
+          "despues": "Como psicóloga, quiero ver, crear, editar y eliminar mis citas, para llevar mi agenda en un solo lugar."
+        },
+        {
+          "campo": "criterios_aceptacion",
+          "antes": null,
+          "despues": "Dado que la psicóloga gestiona sus citas,\nCuando visualiza el listado,\nEntonces ve las citas paginadas con filtros por rango de fechas, estado y modalidad, o un mensaje amable si no hay citas.\n\nDado que la psicóloga crea una cita a mano,\nCuando completa nombre, teléfono, modalidad, fecha y hora válida según los huecos disponibles y reglas de solapamiento,\nEntonces la cita queda registrada con la hora de fin calculada automáticamente y estado pendiente o confirmado según corresponda.\n\nDado que la psicóloga edita o elimina una cita,\nWhen modifica sus datos o confirma su eliminación,\nEntonces la cita se actualiza o pasa a estado cancelada liberando su horario."
+        },
+        {
+          "campo": "estado",
+          "antes": null,
+          "despues": "Draft"
+        },
+        {
+          "campo": "tipo",
+          "antes": null,
+          "despues": null
+        },
+        {
+          "campo": "informacion_sensible",
+          "antes": null,
+          "despues": false
+        },
+        {
+          "campo": "prioridad",
+          "antes": null,
+          "despues": 3
+        },
+        {
+          "campo": "story_points",
+          "antes": null,
+          "despues": null
+        },
+        {
+          "campo": "riesgo",
+          "antes": null,
+          "despues": null
+        },
+        {
+          "campo": "sprint",
+          "antes": null,
+          "despues": null
+        },
+        {
+          "campo": "asignada_a",
+          "antes": null,
+          "despues": null
+        },
+        {
+          "campo": "bloqueada",
+          "antes": null,
+          "despues": false
+        },
+        {
+          "campo": "motivo_bloqueo",
+          "antes": null,
+          "despues": null
+        },
+        {
+          "campo": "excepcion_dor",
+          "antes": null,
+          "despues": false
+        },
+        {
+          "campo": "motivo_excepcion_dor",
+          "antes": null,
+          "despues": null
+        }
+      ],
+      "pedido": {
+        "feature": "F-1",
+        "titulo": "Gestionar citas en la agenda",
+        "descripcion": "Como psicóloga, quiero ver, crear, editar y eliminar mis citas, para llevar mi agenda en un solo lugar.",
+        "criterios_aceptacion": "Dado que la psicóloga gestiona sus citas,\nCuando visualiza el listado,\nEntonces ve las citas paginadas con filtros por rango de fechas, estado y modalidad, o un mensaje amable si no hay citas.\n\nDado que la psicóloga crea una cita a mano,\nCuando completa nombre, teléfono, modalidad, fecha y hora válida según los huecos disponibles y reglas de solapamiento,\nEntonces la cita queda registrada con la hora de fin calculada automáticamente y estado pendiente o confirmado según corresponda.\n\nDado que la psicóloga edita o elimina una cita,\nWhen modifica sus datos o confirma su eliminación,\nEntonces la cita se actualiza o pasa a estado cancelada liberando su horario.",
+        "tipo": null,
+        "informacion_sensible": false
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    }
+  ],
+  "cadena": "2026-12-06_11-51-51_cadena",
+  "vuelta": 1,
+  "contexto_recortado": [
+    "fundamentos"
+  ],
+  "documento": null,
+  "compuerta": null,
+  "sprint": null,
+  "rechazos_motor": []
+}

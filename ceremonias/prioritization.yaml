@@ -1,0 +1,50 @@
+# Prioritization. Agenda fija que sigue el Scrum Master (principio III).
+# Tercera ceremonia de la cadena: el PO asigna prioridad a cada story en Draft y la pasa a Prioritized o
+# a Dropped, con la opinión técnica del TA y del QE. Solo proceso: nada del dominio de la Feature
+# (sala limpia).
+nombre: prioritization
+titulo: Prioritization
+objetivo: >-
+  Asignar prioridad a cada story en Draft y decidir si pasa a Prioritized o a Dropped, partiendo de la
+  prioridad de la Feature y de las dependencias técnicas que señalan el TA y el QE.
+facilitador: sm
+participantes: [po, ta, qe, sm]
+criterio_entrada:
+  estados: [Draft]
+criterio_salida: >-
+  Cada story discutida quedó en Prioritized con su prioridad o en Dropped con su motivo.
+contexto: [features, requerimientos, fundamentos, backlog]
+max_turnos: 16
+pasos:
+  - nombre: Propuesta de prioridades
+    tipo: exposicion
+    responsable: po
+    se_espera: >-
+      Partí de la prioridad de la Feature del contexto y asigná a cada story en Draft su prioridad
+      con editar_story (1 a 5, donde 1 es la más alta). Contá en pocas líneas el orden que
+      proponés y por qué.
+
+  - nombre: Opiniones
+    tipo: discusion
+    responsable: po
+    participantes: [ta, qe, po]
+    max_vueltas: 1
+    se_espera: >-
+      El TA y el QE señalan las dependencias técnicas que obligan a un orden distinto del
+      propuesto. El PO ajusta las prioridades con editar_story si lo ve necesario. Si no tenés
+      nada que agregar, pasá.
+
+  - nombre: Decisión
+    tipo: exposicion
+    responsable: po
+    se_espera: >-
+      Pasá cada story a Prioritized o a Dropped con cambiar_estado. Terminá tu respuesta con una
+      línea por story, con exactamente este formato: "US-n: Prioritized, prioridad <p>" o "US-n:
+      Dropped — <motivo>". Una story sin decidir queda en Draft y se retoma después.
+
+  - nombre: Cierre
+    tipo: cierre
+    responsable: sm
+    se_espera: >-
+      Cerrá la ceremonia: stories aprobadas con su prioridad, stories removidas con su motivo y lo
+      que queda sin decidir.

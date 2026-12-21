@@ -1,0 +1,207 @@
+"""Prueba final de la spec 004 con el modelo que diga .env (quickstart, sección 4; tarea T058).
+
+Uso, desde la raíz del repo y con el equipo detenido:
+
+    uv run python scripts/recorrido_cadena.py              # cadena nueva
+    uv run python scripts/recorrido_cadena.py --continuar  # sigue la que quedó cortada
+
+La primera vez guarda una copia del tablero, lo reinicia, carga la Feature de prueba de
+scripts/datos/feature-prueba.md, levanta el equipo y dispara la cadena con los requerimientos de
+scripts/datos/requerimientos-prueba.md y `--stories 2`, mostrando el avance. Con la cuota diaria
+del plan gratuito la cadena puede cortarse: el script lo dice y cómo seguir al día siguiente con
+`--continuar` (no toca el tablero). Al terminar comprueba las actas, el documento de fundamentos,
+la compuerta, el sprint y que la API key no aparezca en ningún archivo. Detiene todo al terminar,
+también si algo falla. No es un test de pytest.
+"""
+
+import argparse
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from recorrido_equipo import (  # noqa: E402
+    ENTORNO_PROCESOS,
+    RAIZ,
+    admin,
+    detener,
+    esperar_equipo,
+    lanzar_equipo,
+    puertos,
+    revisar,
+    titulo,
+)
+
+from agente.configuracion import puerto_libre  # noqa: E402
+from agente.entorno import Entorno, ErrorConfiguracion  # noqa: E402
+from ceremonia.agenda import cargar_agenda  # noqa: E402
+from ceremonia.cadena import cargar_cadena  # noqa: E402
+from equipo import lanzador  # noqa: E402
+
+DATOS = Path(__file__).resolve().parent / "datos"
+FEATURE = DATOS / "feature-prueba.md"
+REQUERIMIENTOS = DATOS / "requerimientos-prueba.md"
+STORIES = "2"
+PREFIJOS = ("Cadena iniciada: ", "Cadena continuada: ")
+CORTADA = 2  # código de salida: la cadena quedó cortada, no es un fallo
+
+
+def preparar_tablero() -> str:
+    """Guarda una copia, reinicia y carga la Feature de prueba. Devuelve cómo volver al tablero."""
+    copia = admin("copia").removeprefix("Copia guardada en ")
+    volver = (
+        f"Tu tablero anterior está en {copia}. Para volver a él, con el equipo detenido, copiá ese "
+        "archivo sobre la base del tablero (datos/tablero.db)."
+    )
+    print(volver)
+    admin("reiniciar", "--si")
+    admin("cargar-feature", str(FEATURE))
+    return volver
+
+
+def disparar(continuar: bool) -> tuple[int, str | None]:
+    """Corre el comando de la cadena mostrando su salida. Devuelve el código y el id."""
+    if continuar:
+        argumentos = ["cadena", "continuar"]
+    else:
+        argumentos = ["cadena", "iniciar", "--requerimientos", str(REQUERIMIENTOS)]
+        argumentos += ["--stories", STORIES]
+    titulo(f"Cadena: uv run python -m equipo {' '.join(argumentos)}")
+    proceso = subprocess.Popen(
+        [sys.executable, "-m", "equipo", *argumentos],
+        env=ENTORNO_PROCESOS,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        encoding="utf-8",
+    )
+    id = None
+    for linea in proceso.stdout:
+        print(linea, end="", flush=True)
+        for prefijo in PREFIJOS:
+            if linea.startswith(prefijo):
+                id = linea.removeprefix(prefijo).split()[0]
+    return proceso.wait(), id
+
+
+def comprobar_cadena(id: str | None, entorno: Entorno) -> dict[str, bool]:
+    carpeta = RAIZ / "actas" / (id or "-")
+    ruta = carpeta / "cadena.json"
+    if id is None or not ruta.is_file():
+        return {"Se creó el acta de la cadena (cadena.json)": False}
+    estado = json.loads(ruta.read_text(encoding="utf-8"))
+    secretos = [s for s in entorno.secretos if s]
+    archivos = [a for a in carpeta.rglob("*") if a.is_file()]
+    fundamentos = carpeta / "fundamentos.md"
+    compuerta, sprint = estado.get("compuerta"), estado.get("sprint") or {}
+
+    titulo(f"Acta de la cadena {id}")
+    print(f"Estado: {estado['estado']}")
+    for eslabon in estado["eslabones"]:
+        print(f"  {eslabon['numero']}. {eslabon['titulo']}: {eslabon['como_termino'] or '—'}")
+    if compuerta:
+        print(f"Compuerta: {compuerta['listas']} de {compuerta['candidatas']} en Ready.")
+    if sprint.get("id"):
+        print(
+            f"Sprint {sprint['id']}: goal {sprint.get('sprint_goal')!r}, comprometido "
+            f"{sprint['comprometido']} de {sprint['capacity']}."
+        )
+    print(f"Leelo en: {carpeta / 'resumen.md'}")
+
+    return {
+        "La cadena terminó": estado["estado"] == "terminada",
+        "Hay un acta (acta.md) por cada eslabón": all(
+            e["corridas"] and (carpeta / e["corridas"][-1] / "acta.md").is_file()
+            for e in estado["eslabones"]
+        ),
+        "Se guardó el documento de fundamentos": (
+            fundamentos.is_file() and bool(fundamentos.read_text(encoding="utf-8").strip())
+        ),
+        "La compuerta quedó evaluada": compuerta is not None,
+        "El sprint se creó y tiene sprint goal": bool(
+            sprint.get("id") and sprint.get("sprint_goal")
+        ),
+        "Lo comprometido no pasa la capacity": bool(sprint.get("id"))
+        and sprint["comprometido"] <= sprint["capacity"],
+        "Ningún archivo de la cadena contiene la API key": not any(
+            s in a.read_text(encoding="utf-8") for s in secretos for a in archivos
+        ),
+    }
+
+
+def main() -> int:
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
+    parser = argparse.ArgumentParser(description="Prueba final de la cadena de la spec 004.")
+    parser.add_argument(
+        "--continuar", action="store_true", help="sigue la cadena que quedó cortada"
+    )
+    continuar = parser.parse_args().continuar
+
+    proceso, volver, cortada = None, None, False
+    resultados: dict[str, bool] = {}
+    try:
+        titulo("Revisión previa")
+        configs, entorno = revisar()
+        equipo, _, puerto_control = lanzador.leer_direcciones(RAIZ)
+        cargar_cadena(RAIZ, equipo)
+        for ceremonia in (
+            "fundamentos",
+            "story-writing",
+            "prioritization",
+            "refinement",
+            "planning",
+        ):
+            cargar_agenda(RAIZ, ceremonia, equipo)
+        if not continuar:
+            titulo("Preparación del tablero")
+            volver = preparar_tablero()
+        titulo("Equipo")
+        try:
+            proceso = lanzar_equipo()
+            esperar_equipo(proceso, configs)
+            codigo, id = disparar(continuar)
+            cortada = codigo != 0 and id is not None and _estado(id) == "cortada"
+            if cortada:
+                print(
+                    "\nLa cadena quedó cortada (puede ser la cuota diaria del proveedor). Para "
+                    "seguir otro día: uv run python scripts/recorrido_cadena.py --continuar"
+                )
+            else:
+                resultados = comprobar_cadena(id, entorno)
+        finally:
+            titulo("Cierre")
+            detener(proceso)
+        resultados["Al cerrar no quedan puertos ocupados"] = all(
+            puerto_libre(host, puerto) for host, puerto in puertos(configs, puerto_control)
+        )
+    except ErrorConfiguracion as error:
+        print("\n".join(error.problemas), file=sys.stderr)
+    except KeyboardInterrupt:
+        print("Recorrido interrumpido.", file=sys.stderr)
+
+    titulo("Resumen")
+    for comprobacion, ok in resultados.items():
+        print(f"  {'OK   ' if ok else 'FALLA'} {comprobacion}")
+    completo = bool(resultados) and all(resultados.values())
+    if cortada:
+        print("Resultado: CORTADA (seguila con --continuar)")
+    else:
+        print("Resultado: OK" if completo else "Resultado: FALLA")
+    if volver:
+        print(volver)
+    return CORTADA if cortada else (0 if completo else 1)
+
+
+def _estado(id: str) -> str | None:
+    try:
+        datos = json.loads((RAIZ / "actas" / id / "cadena.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    return datos.get("estado")
+
+
+if __name__ == "__main__":
+    sys.exit(main())

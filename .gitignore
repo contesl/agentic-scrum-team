@@ -1,0 +1,38 @@
+# Secretos (API key de Anthropic, etc.)
+.env
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Configuración local de Claude Code (puede tener datos personales)
+.claude/settings.local.json
+
+# Datos del tablero (base y copias): solo la carpeta de la raíz, no scripts/datos/
+/datos/
+
+# Logs de los agentes
+logs/
+
+# Actas de las ceremonias: resultados de corridas, no código (solo la carpeta de la raíz).
+# Se publican solo las cinco cadenas de la validación.
+/actas/*
+!/actas/LEEME.md
+!/actas/2026-12-06_11-51-51_cadena/
+!/actas/2026-12-07_13-39-09_cadena/
+!/actas/2026-12-08_11-21-34_cadena/
+!/actas/2026-12-09_18-42-45_cadena/
+!/actas/2026-12-10_17-56-35_cadena/
+
+# Archivos de secretos fuera de .env (nunca se suben)
+*[Kk]ey*.txt
+*[Ss]ecret*
+*[Cc]lave*.txt
+
+# Copia de las actas previa al renombre de estados y scripts solo locales
+/actas_antes_renombre/
+/scripts_locales/
+
+# Exportaciones para publicar (se generan, no se versionan)
+*.zip

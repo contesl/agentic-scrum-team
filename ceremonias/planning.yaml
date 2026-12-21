@@ -1,0 +1,107 @@
+# Sprint Planning. Agenda fija que sigue el Scrum Master (principio III).
+# Última ceremonia de la cadena: con la compuerta calculada por el sistema, el SM crea el sprint, el
+# Dev Team toma stories (pull) sin pasar la capacity y el equipo acuerda el sprint goal. Las reglas
+# del tablero valen igual: el sprint y su goal los registra solo el SM. Solo proceso: nada del
+# dominio de la Feature (sala limpia).
+nombre: planning
+titulo: Sprint Planning
+objetivo: >-
+  Crear el sprint con su capacity, que el Dev Team tome stories listas hasta lo que entra en esa
+  capacity, acordar el sprint goal y registrar los riesgos y dependencias del sprint.
+facilitador: sm
+participantes: [sm, po, dev-ana, dev-bruno, qe, ta]
+criterio_entrada:
+  features: true
+criterio_salida: >-
+  El sprint existe con su capacity, las stories tomadas están asignadas y en Committed sin pasar
+  la capacity, y el sprint tiene su sprint goal.
+contexto: [features, requerimientos, fundamentos, backlog, compuerta, sprint]
+max_turnos: 50
+pasos:
+  - nombre: Preguntas con dueño
+    tipo: discusion
+    responsable: sm
+    participantes: [sm, po, ta]
+    max_vueltas: 1
+    se_espera: >-
+      El SM copia solo las viñetas con dueño de la sección "Preguntas abiertas y riesgos" del
+      documento de fundamentos del contexto, cada una con su número original y su dueño, sin
+      renumerar; no copia nada de "Decisiones" y no las responde. Si en esa sección no hay
+      ninguna, el SM pasa. Después cada dueño responde las suyas, una por una:
+      "P<n>: decido: <la decisión>" o "P<n>: se decide en <ceremonia> porque falta <qué>".
+      Decir solo quién es el dueño no responde la pregunta. Si no hay preguntas con dueño o
+      ninguna es tuya, pasá.
+
+  - nombre: Registrar respuestas
+    tipo: documento
+    responsable: ta
+    archivo: fundamentos.md
+    se_espera: >-
+      Reescribí el documento de fundamentos con las respuestas del paso anterior: la pregunta
+      decidida sale de "Preguntas abiertas y riesgos" y pasa a "Decisiones" citando su número
+      ("- P<n>: <la decisión>"); la pospuesta queda abierta, con "se decide en <ceremonia> porque
+      falta <qué>" en su misma viñeta. Conservá todo lo demás, con los mismos números. Respondé
+      solo con el documento completo en Markdown, sin comentarios antes ni después. Si nadie
+      respondió ninguna, respondé exactamente: Paso.
+
+  - nombre: Compuerta y faltantes
+    tipo: discusion
+    responsable: sm
+    participantes: [sm, po]
+    max_vueltas: 1
+    se_espera: >-
+      El SM informa el resultado de la compuerta que figura en el contexto: cuántas candidatas
+      están en Ready y si se cumplió el umbral. Si no se cumplió, le dice al PO qué
+      stories y qué criterios del Definition of Ready faltan. El PO responde qué hará con eso. No
+      cambien el tablero en este paso.
+
+  - nombre: Creación del sprint
+    tipo: exposicion
+    responsable: sm
+    se_espera: >-
+      Creá el sprint con crear_sprint usando exactamente el nombre, las fechas y la capacity que
+      figuran en "A crear" del contexto. Confirmá el id del sprint creado.
+
+  - nombre: Objetivo y candidatas
+    tipo: exposicion
+    responsable: po
+    se_espera: >-
+      Presentá el objetivo que buscás para el sprint y las stories candidatas, en orden de
+      prioridad, con una línea de por qué cada una. No cambies el tablero.
+
+  - nombre: Pull
+    tipo: pull
+    responsable: sm
+    participantes: [dev-ana, dev-bruno, qe, ta]
+    max_vueltas: 3
+    se_espera: >-
+      Tomá, en orden de prioridad, una story lista que entre en lo que queda de capacity del
+      sprint. El sistema valida cada decisión y te pide registrarla; no asignes nada por tu cuenta.
+      La excepción del Definition of Ready es solo para una story en Refining con story
+      points y con un motivo claro.
+
+  - nombre: Sprint goal, riesgos y dependencias
+    tipo: discusion
+    responsable: po
+    participantes: [po, dev-ana, dev-bruno, qe, ta, sm]
+    max_vueltas: 1
+    se_espera: >-
+      Acuerden el sprint goal en una o dos frases, a partir de las stories que entraron al sprint.
+      Registren con crear_registro los riesgos y las dependencias que vean (tipo riesgo o
+      dependencia, con su responsable). Hacé un registro por hecho, con la story y el motivo, sin
+      repetir lo ya registrado en el Refinement. El goal todavía no se registra en este paso. Si no tenés
+      nada que agregar, pasá.
+
+  - nombre: Registro del sprint goal
+    tipo: exposicion
+    responsable: sm
+    se_espera: >-
+      Registrá el sprint goal acordado con editar_sprint en el sprint de esta ceremonia. Si el
+      equipo no llegó a un acuerdo, escribí el goal que mejor resuma lo que entró al sprint.
+
+  - nombre: Cierre
+    tipo: cierre
+    responsable: sm
+    se_espera: >-
+      Cerrá la ceremonia: compuerta, sprint creado, stories comprometidas contra la capacity,
+      sprint goal, riesgos registrados y lo que quedó pendiente.

@@ -1,0 +1,15 @@
+# Acta: prioritization — 2026-12-08_11-55-19_prioritization
+
+## Datos de la corrida
+
+- **Ceremonia**: prioritization
+- **Objetivo**: Asignar prioridad a cada story en New y decidir si pasa a Approved o a Removed, partiendo de la prioridad de la Feature y de las dependencias técnicas que señalan el TA y el QE.
+- **Inicio**: 2026-12-08T11:55:19-03:00
+- **Fin**: 2026-12-08T11:55:20-03:00
+- **Proveedor y modelo**: compatible, gemini-3.5-flash-lite
+- **Límites**: 16 turnos por ceremonia; vueltas por discusión (Opiniones: 1)
+- **Turnos usados**: 0 de 16
+- **Cómo terminó**: sin candidatas
+- **Cadena**: 2026-12-08_11-21-34_cadena (vuelta 2)
+
+No hubo stories en Approved ni Refining: no se discutió ninguna.

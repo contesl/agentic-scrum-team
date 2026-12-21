@@ -1,0 +1,36 @@
+[project]
+name = "scrum-agentico"
+version = "0.1.0"
+description = "Equipo Scrum de agentes de IA: tablero MCP (spec 001) y programa de agente A2A (spec 002)"
+requires-python = ">=3.13"
+dependencies = [
+    "a2a-sdk[http-server]>=1.4,<2",
+    "anthropic>=2.17,<3",
+    "mcp>=2.3.0,<3",
+    "pyyaml>=6.0.4",
+]
+
+[tool.uv]
+package = false
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+extend-exclude = [".specify", ".claude"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+markers = [
+    "lento: levanta servidores; se puede excluir con -m 'not lento'",
+    "modelo_real: usa un modelo real; no corre por defecto (--modelo-real)",
+]

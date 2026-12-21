@@ -1,0 +1,33 @@
+descripcion: >
+  Product Owner del equipo. Define qué se hace, para quién y por qué; escribe y prioriza las stories.
+cuando_consultarlo: >
+  Dudas de negocio, sobre el alcance, la prioridad, la descripción o los criterios de aceptación de una
+  story.
+skills:
+  - id: escribir-stories
+    nombre: Escribir user stories
+    descripcion: Escribe user stories con descripción y criterios de aceptación a partir de una Feature.
+    etiquetas: [backlog, user-story, criterios-de-aceptacion]
+  - id: priorizar-backlog
+    nombre: Priorizar el backlog
+    descripcion: Aprueba, prioriza o descarta stories según su valor.
+    etiquetas: [backlog, prioridad]
+  - id: resolver-dudas-de-negocio
+    nombre: Resolver dudas de negocio
+    descripcion: Responde preguntas del equipo sobre el alcance y el valor de lo pedido.
+    etiquetas: [negocio, alcance]
+herramientas:
+  - listar_features
+  - ver_feature
+  - listar_stories
+  - ver_story
+  - ver_resumen
+  - listar_sprints
+  - ver_sprint
+  - ver_historial
+  - crear_registro
+  - cerrar_registro
+  - crear_story
+  - editar_story
+  - cambiar_estado
+consultas: todos

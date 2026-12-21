@@ -1,0 +1,67 @@
+# Story Writing. Agenda fija que sigue el Scrum Master (principio III).
+# Segunda ceremonia de la cadena: el PO parte la Feature en stories con el TA y el QE (vuelta 1) y
+# corrige las que quedaron en Refining (vuelta 2). Fuentes: docs/diseno.md, formato de user
+# story del equipo. Solo proceso: nada del dominio de la Feature (sala limpia).
+nombre: story-writing
+titulo: Story Writing
+objetivo: >-
+  Partir la Feature en user stories con descripción y criterios de aceptación (vuelta 1) o corregir
+  las que quedaron en Refining con lo que les falta para el Definition of Ready (vuelta 2),
+  con el diseño de bajo nivel del TA y la mirada de testeabilidad del QE.
+facilitador: sm
+participantes: [po, ta, qe, sm]
+criterio_entrada:
+  features: true
+criterio_salida: >-
+  Las stories nuevas están en Draft (vuelta 1) o las que estaban en Refining tienen corregido lo
+  que les faltaba (vuelta 2), sin pasar el máximo de stories nuevas.
+contexto: [features, requerimientos, fundamentos, backlog]
+max_stories_nuevas: true
+segunda_vuelta:
+  criterio_entrada:
+    estados: [Refining]
+  contexto: [features, requerimientos, fundamentos, backlog, dor_faltante]
+max_turnos: 20
+pasos:
+  - nombre: Escritura
+    tipo: exposicion
+    responsable: po
+    se_espera: >-
+      Antes de escribir, leé la Feature y los fundamentos. En la vuelta 1: leé la Feature del contexto y partila en stories (lo que habría dejado el PI
+      Planning). Creá cada una en Draft con crear_story, con la descripción en el formato "Como…
+      quiero… para…" y los criterios de aceptación en el formato "Dado / Cuando / Entonces". No
+      dupliques las que ya están en el backlog del contexto y no pases el máximo de stories nuevas
+      que te indica el sistema. En la vuelta 2: para cada story de "Lo que les falta (DoR)",
+      corregila con editar_story, dividila o creá las nuevas que hagan falta, sin pasar el máximo.
+      Contá al final qué stories creaste o corregiste.
+
+  - nombre: Revisión
+    tipo: discusion
+    responsable: po
+    participantes: [ta, qe, po]
+    max_vueltas: 2
+    se_espera: >-
+      El TA señala, a partir de la Feature y de los fundamentos técnicos, el diseño de bajo nivel
+      que cada story necesita y lo que falta. El QE señala lo que no se puede probar o los casos
+      que faltan en los criterios de aceptación. El PO ajusta las stories con editar_story. Si la
+      Feature o los requerimientos involucran datos personales, el TA dice cómo se protegen para
+      que quede en los fundamentos y el PO marca la story como sensible. Si no tenés nada que
+      agregar, pasá.
+
+  - nombre: Actualizar fundamentos
+    tipo: documento
+    responsable: ta
+    archivo: fundamentos.md
+    se_espera: >-
+      Reescribí el documento de fundamentos con lo que se decidió en esta ceremonia: cada pregunta
+      resuelta pasa a Decisiones citando su número ("- P<n>: <la decisión>"); la que sigue abierta
+      conserva su número y su dueño, y si se pospuso, "se decide en <ceremonia> porque falta
+      <qué>". Una pregunta nueva lleva el número siguiente. Conservá lo que ya estaba. Respondé
+      solo con el documento completo en Markdown, sin comentarios antes ni después.
+
+  - nombre: Cierre
+    tipo: cierre
+    responsable: sm
+    se_espera: >-
+      Cerrá la ceremonia: stories creadas o corregidas, decisiones tomadas y lo que queda
+      pendiente.

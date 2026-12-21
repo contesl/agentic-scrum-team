@@ -1,0 +1,182 @@
+# Guion del modelo falso para un Backlog Refinement de 1 story (US-1), con el tablero de
+# tests/test_ceremonia_punta_a_punta.py: una Feature de prueba y US-1 y US-2 en Prioritized.
+# Cada respuesta se usa una sola vez, en orden, cuando su `cuando` está en el mensaje. Los
+# turnos de cada paso traen "Paso: <nombre>"; los de la estimación se distinguen por su texto.
+# Una respuesta con `llamadas` necesita otra a continuación con el texto final del turno.
+# Textos de prueba propios (sala limpia).
+
+po:
+  - cuando: 'Paso: Preguntas con dueño'
+    texto: Paso.
+  - cuando: 'Paso: Criterio 9'
+    texto: Paso.
+  - cuando: "Paso: Presentación de candidatas"
+    llamadas:
+      - herramienta: cambiar_estado
+        argumentos: {story: US-1, estado: Refining}
+      - herramienta: cambiar_estado
+        argumentos: {story: US-2, estado: Refining}
+  - cuando: "Paso: Presentación de candidatas"
+    texto: Presento US-1 y US-2 en orden de prioridad. Las pasé a Refining.
+  - cuando: "Paso: Ajuste de candidatas"
+    texto: Paso.
+  - cuando: "Paso: Aclaración"
+    texto: La story busca que el usuario de prueba vea un listado ordenado por fecha.
+  - cuando: "Paso: Aclaración"
+    texto: Si la lista está vacía se muestra un mensaje; lo agrego a los criterios.
+  - cuando: "Paso: Dependencias"
+    texto: Paso.
+
+dev-ana:
+  - cuando: 'Paso: Revisión del DoR'
+    texto: Paso.
+  - cuando: 'Paso: Criterio 9'
+    texto: Paso.
+  - cuando: "Paso: Ajuste de candidatas"
+    texto: Paso.
+  - cuando: "Paso: Aclaración"
+    texto: Paso.
+  - cuando: "Paso: Aclaración"
+    texto: Paso.
+  - cuando: "Paso: Estimación"
+    texto: "Estimación: 2\nEs un listado simple."
+  - cuando: muy distintas
+    texto: Pensé solo en el listado, sin las pruebas.
+  - cuando: ronda anterior
+    texto: "Estimación: 8\nCon las pruebas es más grande."
+  - cuando: El equipo acordó
+    llamadas:
+      - herramienta: estimar_story
+        argumentos: {story: US-1, story_points: 8}
+  - cuando: El equipo acordó
+    texto: Registré 8 story points.
+  - cuando: "Paso: Dependencias"
+    texto: Paso.
+  - cuando: "Paso: Registro del DoR"
+    llamadas:
+      - herramienta: registrar_dor
+        argumentos: {story: US-1, criterio: 1, cumplido: true, motivo: Tiene formato de user story.}
+      - herramienta: registrar_dor
+        argumentos: {story: US-1, criterio: 2, cumplido: true, motivo: Tiene prioridad.}
+      - herramienta: registrar_dor
+        argumentos: {story: US-1, criterio: 3, cumplido: true, motivo: El equipo la entiende.}
+      - herramienta: registrar_dor
+        argumentos: {story: US-1, criterio: 9, cumplido: true, motivo: Se puede demostrar.}
+  - cuando: "Paso: Registro del DoR"
+    texto: Registré los criterios 1, 2, 3 y 9.
+
+dev-bruno:
+  - cuando: 'Paso: Revisión del DoR'
+    texto: Paso.
+  - cuando: "Paso: Ajuste de candidatas"
+    texto: Paso.
+  - cuando: "Paso: Aclaración"
+    texto: ¿Qué se muestra si la lista está vacía?
+  - cuando: "Paso: Aclaración"
+    texto: Paso.
+  - cuando: "Paso: Estimación"
+    texto: "Estimación: 8\nHay que probar varios casos."
+  - cuando: muy distintas
+    texto: Las pruebas y el caso de lista vacía suman trabajo.
+  - cuando: ronda anterior
+    texto: "Estimación: 8\nSigo pensando lo mismo."
+  - cuando: "Paso: Dependencias"
+    texto: Paso.
+  - cuando: "Paso: Registro del DoR"
+    llamadas:
+      - herramienta: registrar_dor
+        argumentos: {story: US-1, criterio: 4, cumplido: true, motivo: Estimada y entra en un sprint.}
+      - herramienta: registrar_dor
+        argumentos: {story: US-1, criterio: 6, cumplido: true, motivo: Sin dependencias externas.}
+      - herramienta: cambiar_estado
+        argumentos: {story: US-1, estado: Ready}
+  - cuando: "Paso: Registro del DoR"
+    texto: Registré los criterios 4 y 6. Intenté pasarla a Ready, pero todavía falta un criterio del DoR.
+
+qe:
+  - cuando: "Paso: Ajuste de candidatas"
+    texto: Paso.
+  - cuando: "Paso: Aclaración"
+    texto: Paso.
+  - cuando: "Paso: Aclaración"
+    texto: Paso.
+  - cuando: "Paso: Estimación"
+    texto: "Estimación: 5\nMediana."
+  - cuando: muy distintas
+    texto: Paso.
+  - cuando: ronda anterior
+    texto: "Estimación: 8\nCon lo que dijo Bruno, coincido."
+  - cuando: "Paso: Dependencias"
+    texto: Paso.
+  - cuando: "Paso: Registro del DoR"
+    llamadas:
+      - herramienta: registrar_dor
+        argumentos: {story: US-1, criterio: 5, cumplido: true, motivo: Criterios claros y testeables.}
+      - herramienta: registrar_dor
+        argumentos: {story: US-1, criterio: 8, cumplido: true, motivo: Sabemos cómo probarla.}
+  - cuando: "Paso: Registro del DoR"
+    texto: Registré los criterios 5 y 8.
+
+ta:
+  - cuando: 'Paso: Preguntas con dueño'
+    texto: Paso.
+  - cuando: 'Paso: Registrar respuestas'
+    texto: Paso.
+  - cuando: "Paso: Actualizar fundamentos"
+    texto: "# Fundamentos
+
+- Actualizado."
+  - cuando: "Paso: Ajuste de candidatas"
+    texto: Paso.
+  - cuando: "Paso: Aclaración"
+    texto: Paso.
+  - cuando: "Paso: Aclaración"
+    texto: Paso.
+  - cuando: "Paso: Estimación"
+    texto: "Estimación: 5\nNo veo complejidad técnica."
+  - cuando: muy distintas
+    texto: Paso.
+  - cuando: ronda anterior
+    texto: "Estimación: 5\nMantengo."
+  - cuando: "Paso: Dependencias"
+    llamadas:
+      - herramienta: crear_registro
+        argumentos:
+          story: US-1
+          tipo: riesgo
+          descripcion: El orden por fecha puede ser lento con muchos datos.
+          responsable: TA
+  - cuando: "Paso: Dependencias"
+    texto: Registré un riesgo de rendimiento.
+  - cuando: "Paso: Registro del DoR"
+    llamadas:
+      - herramienta: registrar_dor
+        argumentos: {story: US-1, criterio: 7, cumplido: true, motivo: Hay solución de alto nivel.}
+  - cuando: "Paso: Registro del DoR"
+    texto: Registré el criterio 7.
+
+sm:
+  - cuando: 'Paso: Preguntas con dueño'
+    texto: Paso.
+  - cuando: "Paso: Ajuste de candidatas"
+    texto: Paso.
+  - cuando: "Paso: Aclaración"
+    texto: Paso.
+  - cuando: "Paso: Aclaración"
+    texto: Paso.
+  - cuando: "Paso: Dependencias"
+    texto: Paso.
+  - cuando: "Paso: Registro del DoR"
+    llamadas:
+      - herramienta: registrar_dor
+        argumentos: {story: US-1, criterio: 10, cumplido: true, motivo: El equipo tiene staffing.}
+  - cuando: "Paso: Registro del DoR"
+    texto: Registré el criterio 10.
+  - cuando: "Paso: Ready"
+    llamadas:
+      - herramienta: cambiar_estado
+        argumentos: {story: US-1, estado: Ready}
+  - cuando: "Paso: Ready"
+    texto: US-1 cumple el DoR y tiene story points. La pasé a Ready.
+  - cuando: "Paso: Cierre"
+    texto: "Decisiones: US-1 quedó en Ready con 8 story points.\nPendiente: US-2 no se trató."

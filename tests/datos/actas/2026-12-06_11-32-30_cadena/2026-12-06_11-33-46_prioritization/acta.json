@@ -1,0 +1,287 @@
+{
+  "version": 1,
+  "id": "2026-12-06_11-33-46_prioritization",
+  "ceremonia": "prioritization",
+  "objetivo": "Asignar prioridad a cada story en Draft y decidir si pasa a Prioritized o a Dropped, partiendo de la prioridad de la Feature y de las dependencias técnicas que señalan el TA y el QE.",
+  "participantes": {
+    "po": "Product Owner",
+    "ta": "Tech Architect",
+    "qe": "Quality Engineer",
+    "sm": "Scrum Master"
+  },
+  "inicio": "2026-12-06T11:33:46-03:00",
+  "fin": "2026-12-06T11:34:08-03:00",
+  "proveedor": "compatible",
+  "modelo": "gemini-3.5-flash-lite",
+  "limites": {
+    "max_turnos": 16,
+    "max_stories": null,
+    "pasos": {
+      "Opiniones": {
+        "max_vueltas": 1
+      }
+    },
+    "max_fallidos_seguidos": 6
+  },
+  "como_termino": "completa",
+  "motivo": null,
+  "turnos_usados": 6,
+  "candidatas": [
+    "US-1",
+    "US-2"
+  ],
+  "no_tratadas": [],
+  "pasos": [
+    {
+      "numero": "1",
+      "nombre": "Propuesta de prioridades",
+      "tipo": "exposicion",
+      "story": null,
+      "termino_por": "completo",
+      "turnos": [
+        {
+          "numero": 1,
+          "agente": "po",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Propongo priorizar US-1 (Creación de tareas) con prioridad 1, ya que es la base fundamental del producto sin la cual no se pueden gestionar pendientes. US-2 (Marcar como hecha y reabrir) queda con prioridad 2, dado que requiere que existan tareas creadas previamente para poder operarlas.",
+          "momento": "2026-12-06T11:33:55-03:00"
+        }
+      ],
+      "estimacion": null
+    },
+    {
+      "numero": "2",
+      "nombre": "Opiniones",
+      "tipo": "discusion",
+      "story": null,
+      "termino_por": "sin_aportes",
+      "turnos": [
+        {
+          "numero": 2,
+          "agente": "ta",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-06T11:33:57-03:00"
+        },
+        {
+          "numero": 3,
+          "agente": "qe",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-06T11:33:59-03:00"
+        },
+        {
+          "numero": 4,
+          "agente": "po",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-06T11:34:00-03:00"
+        }
+      ],
+      "estimacion": null
+    },
+    {
+      "numero": "3",
+      "nombre": "Decisión",
+      "tipo": "exposicion",
+      "story": null,
+      "termino_por": "completo",
+      "turnos": [
+        {
+          "numero": 5,
+          "agente": "po",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "US-1: Prioritized, prioridad 1\nUS-2: Prioritized, prioridad 2",
+          "momento": "2026-12-06T11:34:05-03:00"
+        }
+      ],
+      "estimacion": null
+    },
+    {
+      "numero": "4",
+      "nombre": "Cierre",
+      "tipo": "cierre",
+      "story": null,
+      "termino_por": "completo",
+      "turnos": [
+        {
+          "numero": 6,
+          "agente": "sm",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "**Decisiones**\n- Se aprobaron US-1 (\"Crear tarea personal con vencimiento opcional\", prioridad 1) y US-2 (\"Marcar tarea como hecha y reabrirla\", prioridad 2) en el marco de la Feature F-1.\n\n**Pendiente**\n- Ninguna. Las stories prioritarias ya están aprobadas y listas para avanzar a Backlog Refinement.",
+          "momento": "2026-12-06T11:34:08-03:00"
+        }
+      ],
+      "estimacion": null
+    }
+  ],
+  "resultados": [
+    {
+      "story": "US-1",
+      "titulo": "Crear tarea personal con vencimiento opcional",
+      "estado_final": "Prioritized",
+      "story_points": null,
+      "dor": {},
+      "criterios_faltantes": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "pendiente": null,
+      "prioridad": 1,
+      "motivo_dropped": null
+    },
+    {
+      "story": "US-2",
+      "titulo": "Marcar tarea como hecha y reabrirla",
+      "estado_final": "Prioritized",
+      "story_points": null,
+      "dor": {},
+      "criterios_faltantes": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "pendiente": null,
+      "prioridad": 2,
+      "motivo_dropped": null
+    }
+  ],
+  "cierre": {
+    "disponible": true,
+    "resumen": "**Decisiones**\n- Se aprobaron US-1 (\"Crear tarea personal con vencimiento opcional\", prioridad 1) y US-2 (\"Marcar tarea como hecha y reabrirla\", prioridad 2) en el marco de la Feature F-1.\n\n**Pendiente**\n- Ninguna. Las stories prioritarias ya están aprobadas y listas para avanzar a Backlog Refinement."
+  },
+  "cambios_tablero": [
+    {
+      "id": 5,
+      "momento": "2026-12-06T11:33:49-03:00",
+      "agente": "po",
+      "rol": "PO",
+      "ceremonia": "2026-12-06_11-33-46_prioritization",
+      "elemento": "US-1",
+      "accion": "editar_story",
+      "cambios": [
+        {
+          "campo": "prioridad",
+          "antes": 3,
+          "despues": 1
+        }
+      ],
+      "pedido": {
+        "story": "US-1",
+        "titulo": null,
+        "descripcion": null,
+        "criterios_aceptacion": null,
+        "tipo": null,
+        "informacion_sensible": null,
+        "prioridad": 1
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    },
+    {
+      "id": 6,
+      "momento": "2026-12-06T11:33:51-03:00",
+      "agente": "po",
+      "rol": "PO",
+      "ceremonia": "2026-12-06_11-33-46_prioritization",
+      "elemento": "US-2",
+      "accion": "editar_story",
+      "cambios": [
+        {
+          "campo": "prioridad",
+          "antes": 3,
+          "despues": 2
+        }
+      ],
+      "pedido": {
+        "story": "US-2",
+        "titulo": null,
+        "descripcion": null,
+        "criterios_aceptacion": null,
+        "tipo": null,
+        "informacion_sensible": null,
+        "prioridad": 2
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    },
+    {
+      "id": 7,
+      "momento": "2026-12-06T11:34:02-03:00",
+      "agente": "po",
+      "rol": "PO",
+      "ceremonia": "2026-12-06_11-33-46_prioritization",
+      "elemento": "US-1",
+      "accion": "cambiar_estado",
+      "cambios": [
+        {
+          "campo": "estado",
+          "antes": "Draft",
+          "despues": "Prioritized"
+        }
+      ],
+      "pedido": {
+        "story": "US-1",
+        "estado": "Prioritized",
+        "motivo_excepcion_dor": null
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    },
+    {
+      "id": 8,
+      "momento": "2026-12-06T11:34:04-03:00",
+      "agente": "po",
+      "rol": "PO",
+      "ceremonia": "2026-12-06_11-33-46_prioritization",
+      "elemento": "US-2",
+      "accion": "cambiar_estado",
+      "cambios": [
+        {
+          "campo": "estado",
+          "antes": "Draft",
+          "despues": "Prioritized"
+        }
+      ],
+      "pedido": {
+        "story": "US-2",
+        "estado": "Prioritized",
+        "motivo_excepcion_dor": null
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    }
+  ],
+  "cadena": "2026-12-06_11-32-30_cadena",
+  "vuelta": 1,
+  "contexto_recortado": [],
+  "documento": null,
+  "compuerta": null,
+  "sprint": null,
+  "rechazos_motor": []
+}

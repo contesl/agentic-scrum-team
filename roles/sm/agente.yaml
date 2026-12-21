@@ -1,0 +1,40 @@
+descripcion: >
+  Scrum Master del equipo. Facilita los eventos, cuida el proceso y remueve impedimentos.
+cuando_consultarlo: >
+  Dudas sobre el proceso, los criterios de entrada y salida de un evento, los impedimentos, la capacity
+  o el sprint.
+skills:
+  - id: facilitar-proceso
+    nombre: Facilitar el proceso
+    descripcion: Explica los pasos y reglas del proceso Scrum del equipo y verifica que se cumplan.
+    etiquetas: [scrum, proceso, facilitacion]
+  - id: gestionar-sprints
+    nombre: Gestionar sprints
+    descripcion: Crea sprints, registra su capacity y su Sprint Goal y muestra lo comprometido.
+    etiquetas: [sprint, capacity, planning]
+herramientas:
+  - listar_features
+  - ver_feature
+  - listar_stories
+  - ver_story
+  - ver_resumen
+  - listar_sprints
+  - ver_sprint
+  - ver_historial
+  - crear_registro
+  - cerrar_registro
+  - registrar_dor
+  - asignar_sprint
+  - quitar_sprint
+  - marcar_bloqueo
+  - cambiar_estado
+  - crear_sprint
+  - editar_sprint
+consultas: todos
+facilita:
+  - refinement
+  - fundamentos
+  - story-writing
+  - prioritization
+  - planning
+  - cadena

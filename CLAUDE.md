@@ -1,0 +1,76 @@
+# Scrum agéntico
+
+Equipo Scrum de seis agentes de IA independientes (SM, PO, TA, QE y dos Dev) que conversan por A2A, trabajan sobre un tablero MCP (SQLite) y dejan un acta de cada ceremonia. Es un proyecto de aprendizaje y de medición: se mide el *cómo* trabajan los agentes, no solo el resultado.
+
+**Alcance:** la preparación del backlog hasta la **Sprint Planning** (Fundamentos, Story Writing, Prioritization, Refinement, Planning). **Los agentes no programan** el producto (PsicoCMS): solo preparan su backlog. Spec 007: entrada escrita en docs/entradas-specs/007-desarrollo-sprint.md, en pausa desde el 21/12; sin spec ni código.
+
+## Comandos
+
+Requiere Python 3.13+ y [uv](https://docs.astral.sh/uv/). El modelo y los secretos se configuran en `.env` (copiar `.env.example`).
+
+```bash
+uv sync                                                    # instala dependencias
+uv run python -m tablero.admin cargar-feature experimento/spec-001-entrada.md
+uv run python -m equipo levantar                           # tablero + agentes
+uv run python -m equipo cadena iniciar --requerimientos experimento/requerimientos-tecnicos.md
+uv run python -m equipo cadena continuar                   # retoma una cadena interrumpida (también: descartar)
+uv run python -m equipo detener
+uv run python -m equipo medir <id_de_la_cadena>            # métricas desde las actas, sin modelo
+uv run python scripts/correr_experimento.py                # todo lo anterior de una vez
+```
+
+Otros: `python -m equipo ceremonia <nombre>`, `python -m equipo mensaje <id> "<texto>"`.
+
+Tests:
+
+```bash
+uv run pytest -m "not lento"   # suite rápida: 1890 tests, unos 6 minutos (sin levantar servidores)
+uv run pytest                  # suite completa: 2056 tests, unos 13 minutos; los `modelo_real` se saltean por defecto
+uv run pytest --modelo-real    # solo a propósito: usa un modelo real
+uv run ruff check              # lint (línea de 100)
+```
+
+## Estructura
+
+- `tablero/` — servidor MCP, reglas de estados y permisos, base SQLite (`admin.py` carga la Feature).
+- `agente/` — programa genérico de agente A2A, proveedores de modelo y lanzador.
+- `ceremonia/` — motor de ceremonias, cadena, actas y compuerta.
+- `ceremonias/` — agendas YAML de cada ceremonia y de la cadena.
+- `equipo/` — línea de comandos (`python -m equipo`).
+- `roles/` — instrucciones y conocimiento de cada rol (`sm`, `po`, `ta`, `qe`, `dev`).
+- `config/` — `equipo.yaml` y `sistema.yaml`.
+- `validacion/` — medición de los agentes (métricas M1 a M8).
+- `experimento/` — la Feature de entrada y los requerimientos técnicos.
+- `scripts/` — recorridos y `correr_experimento.py`.
+- `tests/` — pytest con proveedor de modelo falso (`tests/guiones/`).
+- `specs/` — especificaciones de Spec Kit (001 a 006); `.specify/memory/constitution.md` es la constitución.
+- `docs/` — diseño, informe de validación, debilidades, registro de cambios.
+- `actas/` — las cinco cadenas de la validación (ver `actas/LEEME.md`).
+- `datos/` y `logs/` — resultados locales de las corridas; no se versionan.
+
+## Reglas de la constitución que afectan el trabajo diario
+
+- **Sala limpia (no negociable):** las instrucciones y el conocimiento de los roles describen solo el rol y el proceso. Nada del dominio de la Feature (casos borde, reglas de negocio, decisiones esperadas). No agregar al repo specs, planes ni código de PsicoCMS ni el material de comparación.
+- **Cuando algo falla, corregir en este orden:** primero las instrucciones (`roles/*/instrucciones.md`, `conocimiento/`, `agente.yaml`) y las agendas (`ceremonias/*.yaml`). Solo después el código, y únicamente con la causa demostrada en el sistema. Ese cambio lleva test con el proveedor falso y una fila en `docs/cambios-validacion.md` (archivo, debilidad que ataca, métrica que lo comprueba, commit).
+- **Nombres en el código en español sin acentos ni ñ** (`periodo`, `anio`, `mover_story`). Nombres impuestos por un SDK o términos técnicos sin traducción, en inglés.
+- **Secretos solo en `.env`**, nunca en código, actas ni logs. `.env.example` lista las variables sin valores.
+- Una tarea no está terminada si `uv run pytest` no está en verde. Todo en UTF-8.
+
+## Convenciones
+
+- Actas, docs, specs, stories y criterios de aceptación: **español**.
+- Estados de las stories: **inglés** (Draft, Prioritized, Refining, Ready, Committed, Building, To Test, Testing, Verified, Done).
+- Los resultados de una corrida se obtienen con un único proveedor y modelo, registrados en el acta.
+
+## Advertencias
+
+- **Nunca activar la facturación del modelo.** Solo planes gratuitos, salvo decisión explícita del usuario.
+- La cuota gratuita en las corridas es de **500 pedidos por día**. Una cadena de 3 stories usa unos 210 a 300. Si se agota, retomar al día siguiente con `equipo cadena continuar`.
+- **No commitear `.env`** (está en `.gitignore`). No pegar API keys en chats, issues ni commits.
+
+## Qué leer primero
+
+1. [docs/diseno.md](docs/diseno.md) — diseño, proceso, DoR y DoD, hoja de ruta.
+2. [docs/informe-validacion.md](docs/informe-validacion.md) — resultados de las specs 005 y 006.
+
+Después, según la tarea: `docs/debilidades-agentes.md`, `docs/cambios-validacion.md` y `docs/user-stories-y-estados.md`.

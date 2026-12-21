@@ -1,0 +1,159 @@
+{
+  "version": 1,
+  "id": "2026-12-07_13-39-10_fundamentos",
+  "ceremonia": "fundamentos",
+  "objetivo": "Definir los fundamentos técnicos de la Feature: principios técnicos, decisiones y preguntas abiertas, a partir de la Feature y de los requerimientos técnicos dados, y dejarlos en un documento que usan las ceremonias siguientes.",
+  "participantes": {
+    "ta": "Tech Architect",
+    "qe": "Quality Engineer",
+    "po": "Product Owner",
+    "sm": "Scrum Master"
+  },
+  "inicio": "2026-12-07T13:39:10-03:00",
+  "fin": "2026-12-07T13:40:35-03:00",
+  "proveedor": "compatible",
+  "modelo": "gemini-3.5-flash-lite",
+  "limites": {
+    "max_turnos": 20,
+    "max_stories": null,
+    "pasos": {
+      "Aportes": {
+        "max_vueltas": 2
+      }
+    },
+    "segunda_ronda_desde": 3,
+    "max_fallidos_seguidos": 6
+  },
+  "como_termino": "completa",
+  "motivo": null,
+  "turnos_usados": 9,
+  "candidatas": [],
+  "no_tratadas": [],
+  "pasos": [
+    {
+      "numero": "1",
+      "nombre": "Propuesta técnica",
+      "tipo": "exposicion",
+      "story": null,
+      "termino_por": "completo",
+      "turnos": [
+        {
+          "numero": 1,
+          "agente": "ta",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Principios técnicos:\n- Arquitectura monolítica estándar en Django sobre Python, utilizando MySQL como base de datos relacional para respetar y reutilizar la estructura existente de configuración, citas y vacaciones.\n- Validación estricta en la capa de negocio (servicios o modelos de Django) para la regla de solapamiento de turnos, considerando el descanso activo según la modalidad.\n- Cobertura de pruebas obligatoria mediante pytest para validaciones unitarias e integración de la lógica de huecos, y Selenium para la automatización E2E del panel en `/panel-psicologa`.\n\nDecisiones:\n- Se utilizará la autenticación estándar de Django ajustada al usuario de desarrollo bajo `/acceso-psicologa`.\n\nPreguntas abiertas y riesgos:\n- Riesgo técnico: ¿Cómo impactará el recálculo masivo de huecos semanales en la performance si se modifican los parámetros de duración o descanso con citas existentes?\n- Pregunta para el PO: ¿El modo vacaciones también impide que la psicóloga cree citas a mano en el panel, o solo detiene las reservas de pacientes?\n- Pregunta para el PO: ¿En qué estado queda una cita creada a mano (\"pendiente\" o \"confirmada\")?\n- Pregunta para el PO: ¿Qué pasa con las citas ya agendadas que quedan fuera de la disponibilidad o dentro de un periodo de vacaciones cuando la psicóloga cambia su configuración?",
+          "momento": "2026-12-07T13:39:45-03:00"
+        }
+      ],
+      "estimacion": null
+    },
+    {
+      "numero": "2",
+      "nombre": "Aportes",
+      "tipo": "discusion",
+      "story": null,
+      "termino_por": "sin_aportes",
+      "turnos": [
+        {
+          "numero": 2,
+          "agente": "qe",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Como estándares de testing para este proyecto con Django y pytest, propongo:\n1. Pruebas unitarias con pytest para toda la lógica de cálculo de huecos, solapamiento de turnos (incluyendo el descanso activo/inactivo) y validaciones de turnos.\n2. Pruebas de integración para las vistas del panel de la psicóloga (configuración semanal, vacaciones y gestión CRUD de citas) interactuando con la base de datos MySQL mediante la factoría de Django.\n3. Pruebas E2E automatizadas con Selenium para flujos críticos (crear una cita respetando los huecos disponibles y activar el modo vacaciones).\n4. Datos de prueba estables y reutilizables mediante fixtures de pytest que simulen la base de datos previa de la psicóloga.",
+          "momento": "2026-12-07T13:39:54-03:00"
+        },
+        {
+          "numero": 3,
+          "agente": "po",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-07T13:40:08-03:00"
+        },
+        {
+          "numero": 4,
+          "agente": "ta",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Tomamos los estándares de testing propuestos por el QE. Respecto a las preguntas abiertas sobre el negocio (estado de citas creadas a mano, impacto del modo vacaciones en citas manuales y comportamiento de citas preexistentes al cambiar la configuración), quedan asignadas al PO para su aclaración en el Backlog Refinement.\n\nDecisiones actualizadas:\n- Se implementarán pruebas unitarias y de integración con pytest para el cálculo de huecos, solapamientos con descanso y vistas del panel.\n- Se realizarán pruebas E2E con Selenium para los flujos principales del panel de la psicóloga.\n- Se utilizarán fixtures en pytest para mockear y respetar la estructura de datos existente en MySQL.",
+          "momento": "2026-12-07T13:40:11-03:00"
+        },
+        {
+          "numero": 5,
+          "agente": "qe",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-07T13:40:13-03:00"
+        },
+        {
+          "numero": 6,
+          "agente": "po",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-07T13:40:23-03:00"
+        },
+        {
+          "numero": 7,
+          "agente": "ta",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-07T13:40:24-03:00"
+        }
+      ],
+      "estimacion": null
+    },
+    {
+      "numero": "3",
+      "nombre": "Documento de fundamentos",
+      "tipo": "documento",
+      "story": null,
+      "termino_por": "completo",
+      "turnos": [
+        {
+          "numero": 8,
+          "agente": "ta",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "# Principios técnicos\n\n- Arquitectura monolítica estándar en Django sobre Python, utilizando MySQL como base de datos relacional para respetar y reutilizar la estructura existente de configuración, citas y vacaciones.\n- Validación estricta en la capa de negocio (servicios o modelos de Django) para la regla de solapamiento de turnos, considerando el descanso activo según la modalidad.\n- Cobertura de pruebas obligatoria mediante pytest para validaciones unitarias e integración de la lógica de huecos, y Selenium para la automatización E2E del panel en `/panel-psicologa`.\n- Protección de datos personales: los datos de pacientes (nombre y teléfono) almacenados en las citas se protegen mediante el control de acceso estricto del panel privado (`/panel-psicologa`) que requiere sesión iniciada (`/acceso-psicologa`). El PO marcará como sensibles las stories que involucren estos datos.\n\n# Decisiones\n\n- Se utilizará la autenticación estándar de Django ajustada al usuario de desarrollo bajo `/acceso-psicologa`.\n- Se implementarán pruebas unitarias y de integración con pytest para el cálculo de huecos, solapamientos con descanso y vistas del panel.\n- Se realizarán pruebas E2E con Selenium para los flujos principales del panel de la psicóloga.\n- Se utilizarán fixtures en pytest para simular y respetar la estructura de datos existente en MySQL.\n\n# Preguntas abiertas y riesgos\n\n- Riesgo técnico: ¿Cómo impactará el recálculo masivo de huecos semanales en la performance si se modifican los parámetros de duración o descanso con citas existentes? (Dueño: TA)\n- ¿El modo vacaciones también impide que la psicóloga cree citas a mano en el panel, o solo detiene las reservas de pacientes? (Dueño: PO)\n- ¿En qué estado queda una cita creada a mano: \"pendiente\" o \"confirmada\"? (Dueño: PO)\n- ¿Qué pasa con las citas ya agendadas que quedan fuera de la disponibilidad o dentro de un periodo de vacaciones cuando la psicóloga cambia su configuración? (Dueño: PO)",
+          "momento": "2026-12-07T13:40:33-03:00"
+        }
+      ],
+      "estimacion": null
+    },
+    {
+      "numero": "4",
+      "nombre": "Cierre",
+      "tipo": "cierre",
+      "story": null,
+      "termino_por": "completo",
+      "turnos": [
+        {
+          "numero": 9,
+          "agente": "sm",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "**Decisiones**\n- Se acordó utilizar Django, Python y MySQL para respetar la estructura de datos existente.\n- Se definió el uso de pytest para pruebas unitarias e integración, y Selenium para E2E.\n- Se estableció validar la regla de solapamiento con descanso en la capa de negocio y asegurar los datos en el panel privado.\n\n**Pendiente**\n- Riesgo técnico sobre el impacto del recálculo de huecos en la performance. (Dueño: TA)\n- Pregunta sobre si el modo vacaciones impide que la psicóloga cree citas a mano. (Dueño: PO)\n- Pregunta sobre el estado inicial de una cita creada a mano. (Dueño: PO)\n- Pregunta sobre el manejo de citas agendadas que quedan fuera de la nueva disponibilidad o dentro de vacaciones. (Dueño: PO)",
+          "momento": "2026-12-07T13:40:35-03:00"
+        }
+      ],
+      "estimacion": null
+    }
+  ],
+  "resultados": [],
+  "cierre": {
+    "disponible": true,
+    "resumen": "**Decisiones**\n- Se acordó utilizar Django, Python y MySQL para respetar la estructura de datos existente.\n- Se definió el uso de pytest para pruebas unitarias e integración, y Selenium para E2E.\n- Se estableció validar la regla de solapamiento con descanso en la capa de negocio y asegurar los datos en el panel privado.\n\n**Pendiente**\n- Riesgo técnico sobre el impacto del recálculo de huecos en la performance. (Dueño: TA)\n- Pregunta sobre si el modo vacaciones impide que la psicóloga cree citas a mano. (Dueño: PO)\n- Pregunta sobre el estado inicial de una cita creada a mano. (Dueño: PO)\n- Pregunta sobre el manejo de citas agendadas que quedan fuera de la nueva disponibilidad o dentro de vacaciones. (Dueño: PO)"
+  },
+  "cambios_tablero": [],
+  "cadena": "2026-12-07_13-39-09_cadena",
+  "vuelta": 1,
+  "contexto_recortado": [],
+  "documento": "fundamentos.md",
+  "compuerta": null,
+  "sprint": null,
+  "rechazos_motor": []
+}

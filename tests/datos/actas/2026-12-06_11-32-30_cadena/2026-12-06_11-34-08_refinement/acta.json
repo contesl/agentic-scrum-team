@@ -1,0 +1,1713 @@
+{
+  "version": 1,
+  "id": "2026-12-06_11-34-08_refinement",
+  "ceremonia": "refinement",
+  "objetivo": "Llevar las stories candidatas al Definition of Ready: aclarar la story y sus criterios de aceptación, estimarlas en story points, registrar dependencias, riesgos y action items, y pasar a Ready las que cumplen los 10 criterios del DoR.",
+  "participantes": {
+    "po": "Product Owner",
+    "sm": "Scrum Master",
+    "ta": "Tech Architect",
+    "qe": "Quality Engineer",
+    "dev-ana": "Dev Ana",
+    "dev-bruno": "Dev Bruno"
+  },
+  "inicio": "2026-12-06T11:34:08-03:00",
+  "fin": "2026-12-06T11:40:43-03:00",
+  "proveedor": "compatible",
+  "modelo": "gemini-3.5-flash-lite",
+  "limites": {
+    "max_turnos": 140,
+    "max_stories": 2,
+    "por_story_max_turnos": 40,
+    "pasos": {
+      "Ajuste de candidatas": {
+        "max_vueltas": 2
+      },
+      "Aclaración": {
+        "max_vueltas": 2
+      },
+      "Dependencias, riesgos y action items": {
+        "max_vueltas": 1
+      },
+      "Definition of Ready": {
+        "max_vueltas": 1
+      }
+    },
+    "max_fallidos_seguidos": 6
+  },
+  "como_termino": "completa",
+  "motivo": null,
+  "turnos_usados": 66,
+  "candidatas": [
+    "US-1",
+    "US-2"
+  ],
+  "no_tratadas": [],
+  "pasos": [
+    {
+      "numero": "1",
+      "nombre": "Presentación de candidatas",
+      "tipo": "exposicion",
+      "story": null,
+      "termino_por": "completo",
+      "turnos": [
+        {
+          "numero": 1,
+          "agente": "po",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Presento las stories candidatas para este refinamiento, ordenadas por prioridad:\n\n- **US-1** (Prioridad 1): Crear tarea personal con vencimiento opcional. Permite registrar pendientes con título, descripción y fecha opcional.\n- **US-2** (Prioridad 2): Marcar tarea como hecha y reabrirla. Permite gestionar el ciclo de vida y el progreso de las tareas.\n\nAmbas stories ya fueron pasadas a Refining.",
+          "momento": "2026-12-06T11:34:28-03:00"
+        }
+      ],
+      "estimacion": null
+    },
+    {
+      "numero": "2",
+      "nombre": "Ajuste de candidatas",
+      "tipo": "discusion",
+      "story": null,
+      "termino_por": "sin_aportes",
+      "turnos": [
+        {
+          "numero": 2,
+          "agente": "po",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-06T11:34:37-03:00"
+        },
+        {
+          "numero": 3,
+          "agente": "ta",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-06T11:34:38-03:00"
+        },
+        {
+          "numero": 4,
+          "agente": "qe",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-06T11:34:40-03:00"
+        },
+        {
+          "numero": 5,
+          "agente": "dev-ana",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-06T11:34:42-03:00"
+        },
+        {
+          "numero": 6,
+          "agente": "dev-bruno",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-06T11:34:44-03:00"
+        },
+        {
+          "numero": 7,
+          "agente": "sm",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-06T11:34:45-03:00"
+        }
+      ],
+      "estimacion": null
+    },
+    {
+      "numero": "3.1",
+      "nombre": "Aclaración",
+      "tipo": "discusion",
+      "story": "US-1",
+      "termino_por": "limite_paso",
+      "turnos": [
+        {
+          "numero": 8,
+          "agente": "po",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-06T11:34:47-03:00"
+        },
+        {
+          "numero": 9,
+          "agente": "dev-ana",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-06T11:34:50-03:00"
+        },
+        {
+          "numero": 10,
+          "agente": "dev-bruno",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-06T11:34:55-03:00"
+        },
+        {
+          "numero": 11,
+          "agente": "qe",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Los criterios de aceptación de US-1 son claros y testeables, cubriendo tanto el flujo válido con formato YYYY-MM-DD como el manejo de errores de fechas inválidas. Queda pendiente agregar un escenario explícito para la creación sin fecha de vencimiento (ya que la descripción menciona que es opcional), por lo que le pedimos al PO que lo incorpore.",
+          "momento": "2026-12-06T11:34:59-03:00"
+        },
+        {
+          "numero": 12,
+          "agente": "ta",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-06T11:35:00-03:00"
+        },
+        {
+          "numero": 13,
+          "agente": "sm",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-06T11:35:01-03:00"
+        },
+        {
+          "numero": 14,
+          "agente": "po",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Actualicé los criterios de aceptación de la US-1 para incorporar explícitamente el escenario de creación sin fecha de vencimiento, tal como sugirió el QE.",
+          "momento": "2026-12-06T11:35:45-03:00"
+        },
+        {
+          "numero": 15,
+          "agente": "dev-ana",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-06T11:35:47-03:00"
+        },
+        {
+          "numero": 16,
+          "agente": "dev-bruno",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-06T11:35:48-03:00"
+        },
+        {
+          "numero": 17,
+          "agente": "qe",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-06T11:35:49-03:00"
+        },
+        {
+          "numero": 18,
+          "agente": "ta",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-06T11:35:52-03:00"
+        },
+        {
+          "numero": 19,
+          "agente": "sm",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-06T11:35:54-03:00"
+        }
+      ],
+      "estimacion": null
+    },
+    {
+      "numero": "3.2",
+      "nombre": "Estimación (planning poker)",
+      "tipo": "ronda_independiente",
+      "story": "US-1",
+      "termino_por": "completo",
+      "turnos": [
+        {
+          "numero": 20,
+          "agente": "dev-ana",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Estimación: 2\nJustificación: Es una funcionalidad sencilla de formularios y persistencia básica en SQLite con pruebas simples.",
+          "momento": "2026-12-06T11:35:55-03:00"
+        },
+        {
+          "numero": 21,
+          "agente": "dev-bruno",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Estimación: 3\nJustificación: Incluye la interfaz web liviana, la lógica de validación de fechas (YYYY-MM-DD y opcionalidad) en SQLite, manejo de errores y pruebas con pytest.",
+          "momento": "2026-12-06T11:35:55-03:00"
+        },
+        {
+          "numero": 22,
+          "agente": "qe",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Estimación: 3\nJustificación: La story incluye la interfaz web básica en un solo archivo con validación de fechas (válidas e inválidas), persistencia en SQLite y pruebas unitarias con pytest, lo cual es de complejidad moderada para completarse en un sprint.",
+          "momento": "2026-12-06T11:35:55-03:00"
+        },
+        {
+          "numero": 23,
+          "agente": "ta",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Estimación: 3\nJustificación: La creación de tareas con SQLite y validación opcional de fechas (YYYY-MM-DD) es directa y se alinea bien con el framework web de un solo archivo y pruebas en memoria con pytest.",
+          "momento": "2026-12-06T11:35:55-03:00"
+        },
+        {
+          "numero": 24,
+          "agente": "dev-ana",
+          "tipo": "registro",
+          "resultado": "hablo",
+          "texto": "Listo, registré 3 story points y riesgo 3 para la US-1.",
+          "momento": "2026-12-06T11:35:58-03:00"
+        }
+      ],
+      "estimacion": {
+        "rondas": [
+          {
+            "dev-ana": 2,
+            "dev-bruno": 3,
+            "qe": 3,
+            "ta": 3
+          }
+        ],
+        "divergente": false,
+        "final": 3,
+        "diferencia_anotada": null,
+        "registrado_por": "dev-ana"
+      }
+    },
+    {
+      "numero": "3.3",
+      "nombre": "Dependencias, riesgos y action items",
+      "tipo": "discusion",
+      "story": "US-1",
+      "termino_por": "limite_paso",
+      "turnos": [
+        {
+          "numero": 25,
+          "agente": "ta",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Registré el riesgo técnico R-1 sobre la validación del formato de fecha.",
+          "momento": "2026-12-06T11:36:02-03:00"
+        },
+        {
+          "numero": 26,
+          "agente": "dev-ana",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-06T11:36:04-03:00"
+        },
+        {
+          "numero": 27,
+          "agente": "dev-bruno",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-06T11:36:06-03:00"
+        },
+        {
+          "numero": 28,
+          "agente": "qe",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Registré el riesgo R-2 para asegurar la cobertura de pruebas en formatos de fecha inválidos y casos borde.",
+          "momento": "2026-12-06T11:36:50-03:00"
+        },
+        {
+          "numero": 29,
+          "agente": "po",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-06T11:36:51-03:00"
+        },
+        {
+          "numero": 30,
+          "agente": "sm",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-06T11:36:53-03:00"
+        }
+      ],
+      "estimacion": null
+    },
+    {
+      "numero": "3.4",
+      "nombre": "Definition of Ready",
+      "tipo": "discusion",
+      "story": "US-1",
+      "termino_por": "limite_paso",
+      "turnos": [
+        {
+          "numero": 31,
+          "agente": "qe",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Registré los criterios 5 y 8 del DoR como cumplidos para US-1.",
+          "momento": "2026-12-06T11:36:57-03:00"
+        },
+        {
+          "numero": 32,
+          "agente": "ta",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "He registrado el criterio 7 del DoR para US-1 como cumplido.",
+          "momento": "2026-12-06T11:37:00-03:00"
+        },
+        {
+          "numero": 33,
+          "agente": "dev-ana",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-06T11:37:14-03:00"
+        },
+        {
+          "numero": 34,
+          "agente": "dev-bruno",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-06T11:37:18-03:00"
+        },
+        {
+          "numero": 35,
+          "agente": "sm",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "He registrado el criterio 10 del DoR de US-1 como cumplido (el staffing del equipo es adecuado).",
+          "momento": "2026-12-06T11:37:36-03:00"
+        }
+      ],
+      "estimacion": null
+    },
+    {
+      "numero": "3.5",
+      "nombre": "Ready",
+      "tipo": "exposicion",
+      "story": "US-1",
+      "termino_por": "completo",
+      "turnos": [
+        {
+          "numero": 36,
+          "agente": "sm",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "US-1 cumple con todos los 10 criterios del Definition of Ready y cuenta con sus story points asignados. La he movido a Ready.",
+          "momento": "2026-12-06T11:37:42-03:00"
+        }
+      ],
+      "estimacion": null
+    },
+    {
+      "numero": "3.1",
+      "nombre": "Aclaración",
+      "tipo": "discusion",
+      "story": "US-2",
+      "termino_por": "sin_aportes",
+      "turnos": [
+        {
+          "numero": 37,
+          "agente": "po",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-06T11:37:44-03:00"
+        },
+        {
+          "numero": 38,
+          "agente": "dev-ana",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-06T11:37:46-03:00"
+        },
+        {
+          "numero": 39,
+          "agente": "dev-bruno",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-06T11:37:48-03:00"
+        },
+        {
+          "numero": 40,
+          "agente": "qe",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Los criterios de aceptación de US-2 son claros y perfectamente testeables para cambiar estados y verificar las vistas. Todo en orden.",
+          "momento": "2026-12-06T11:37:51-03:00"
+        },
+        {
+          "numero": 41,
+          "agente": "ta",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-06T11:37:53-03:00"
+        },
+        {
+          "numero": 42,
+          "agente": "sm",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-06T11:37:54-03:00"
+        },
+        {
+          "numero": 43,
+          "agente": "po",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-06T11:37:56-03:00"
+        },
+        {
+          "numero": 44,
+          "agente": "dev-ana",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-06T11:37:58-03:00"
+        },
+        {
+          "numero": 45,
+          "agente": "dev-bruno",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-06T11:37:59-03:00"
+        },
+        {
+          "numero": 46,
+          "agente": "qe",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-06T11:38:01-03:00"
+        },
+        {
+          "numero": 47,
+          "agente": "ta",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-06T11:38:20-03:00"
+        },
+        {
+          "numero": 48,
+          "agente": "sm",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-06T11:38:24-03:00"
+        }
+      ],
+      "estimacion": null
+    },
+    {
+      "numero": "3.2",
+      "nombre": "Estimación (planning poker)",
+      "tipo": "ronda_independiente",
+      "story": "US-2",
+      "termino_por": "completo",
+      "turnos": [
+        {
+          "numero": 49,
+          "agente": "dev-ana",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Estimación: 2\nJustificación: Implementar la alternancia de estado completado/pendiente y sus filtros visuales requiere cambios mínimos en UI y backend.",
+          "momento": "2026-12-06T11:38:42-03:00"
+        },
+        {
+          "numero": 50,
+          "agente": "dev-bruno",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Estimación: 2\nJustificación: Requiere añadir la acción de completar/reabrir en la interfaz, actualizar el estado en SQLite y cubrir ambos flujos con pruebas unitarias. Es directa.",
+          "momento": "2026-12-06T11:38:41-03:00"
+        },
+        {
+          "numero": 51,
+          "agente": "qe",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Estimación: 2\nJustificación: Implementar la transición de estado entre pendiente y hecha, junto con su actualización en la interfaz y su cobertura de pruebas con pytest, es una tarea acotada y sencilla.",
+          "momento": "2026-12-06T11:38:34-03:00"
+        },
+        {
+          "numero": 52,
+          "agente": "ta",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Estimación: 2\nJustificación: Es una funcionalidad simple de actualización de estado en la base de datos y la interfaz web, con bajo riesgo técnico y pruebas sencillas con pytest.",
+          "momento": "2026-12-06T11:38:42-03:00"
+        },
+        {
+          "numero": 53,
+          "agente": "dev-ana",
+          "tipo": "registro",
+          "resultado": "hablo",
+          "texto": "Listo, registré 2 story points y riesgo 3 para la US-2.",
+          "momento": "2026-12-06T11:38:45-03:00"
+        }
+      ],
+      "estimacion": {
+        "rondas": [
+          {
+            "dev-ana": 2,
+            "dev-bruno": 2,
+            "qe": 2,
+            "ta": 2
+          }
+        ],
+        "divergente": false,
+        "final": 2,
+        "diferencia_anotada": null,
+        "registrado_por": "dev-ana"
+      }
+    },
+    {
+      "numero": "3.3",
+      "nombre": "Dependencias, riesgos y action items",
+      "tipo": "discusion",
+      "story": "US-2",
+      "termino_por": "sin_aportes",
+      "turnos": [
+        {
+          "numero": 54,
+          "agente": "ta",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-06T11:38:46-03:00"
+        },
+        {
+          "numero": 55,
+          "agente": "dev-ana",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-06T11:38:49-03:00"
+        },
+        {
+          "numero": 56,
+          "agente": "dev-bruno",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-06T11:38:51-03:00"
+        },
+        {
+          "numero": 57,
+          "agente": "qe",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-06T11:38:53-03:00"
+        },
+        {
+          "numero": 58,
+          "agente": "po",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-06T11:38:55-03:00"
+        },
+        {
+          "numero": 59,
+          "agente": "sm",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-06T11:38:56-03:00"
+        }
+      ],
+      "estimacion": null
+    },
+    {
+      "numero": "3.4",
+      "nombre": "Definition of Ready",
+      "tipo": "discusion",
+      "story": "US-2",
+      "termino_por": "limite_paso",
+      "turnos": [
+        {
+          "numero": 60,
+          "agente": "qe",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Registré los criterios 5 y 8 del DoR como cumplidos para US-2.",
+          "momento": "2026-12-06T11:39:01-03:00"
+        },
+        {
+          "numero": 61,
+          "agente": "ta",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "He registrado el criterio 7 del DoR para US-2 como cumplido.",
+          "momento": "2026-12-06T11:39:08-03:00"
+        },
+        {
+          "numero": 62,
+          "agente": "dev-ana",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-06T11:39:52-03:00"
+        },
+        {
+          "numero": 63,
+          "agente": "dev-bruno",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-06T11:39:55-03:00"
+        },
+        {
+          "numero": 64,
+          "agente": "sm",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "He registrado el criterio 10 del DoR para US-2 como cumplido.",
+          "momento": "2026-12-06T11:40:01-03:00"
+        }
+      ],
+      "estimacion": null
+    },
+    {
+      "numero": "3.5",
+      "nombre": "Ready",
+      "tipo": "exposicion",
+      "story": "US-2",
+      "termino_por": "completo",
+      "turnos": [
+        {
+          "numero": 65,
+          "agente": "sm",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "US-2 cumple con los 10 criterios del DoR y tiene sus story points asignados. La he movido a Ready.\n\n[Respuesta cortada: los datos consultados no entran en el contexto del modelo.]",
+          "momento": "2026-12-06T11:40:41-03:00"
+        }
+      ],
+      "estimacion": null
+    },
+    {
+      "numero": "4",
+      "nombre": "Cierre",
+      "tipo": "cierre",
+      "story": null,
+      "termino_por": "completo",
+      "turnos": [
+        {
+          "numero": 66,
+          "agente": "sm",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "**Decisiones:**\n- US-1 quedó lista, con DoR completo y 3 story points, y pasó a Ready.\n- US-2 quedó lista, con DoR completo y 2 story points, y pasó a Ready.\n\n**Pendiente:**\n- Ninguna story pendiente de refinamiento; todas las analizadas alcanzaron el estado Ready.",
+          "momento": "2026-12-06T11:40:43-03:00"
+        }
+      ],
+      "estimacion": null
+    }
+  ],
+  "resultados": [
+    {
+      "story": "US-1",
+      "titulo": "Crear tarea personal con vencimiento opcional",
+      "estado_final": "Ready",
+      "story_points": 3,
+      "dor": {
+        "1": {
+          "cumplido": true,
+          "motivo": "La story tiene el formato correcto de user story.",
+          "registrado_por": "dev-ana"
+        },
+        "2": {
+          "cumplido": true,
+          "motivo": "Tiene una prioridad clara asignada por el PO.",
+          "registrado_por": "dev-ana"
+        },
+        "3": {
+          "cumplido": true,
+          "motivo": "Los atributos de negocio están articulados y comprendidos.",
+          "registrado_por": "dev-ana"
+        },
+        "4": {
+          "cumplido": true,
+          "motivo": "Está estimada en 3 story points y se completa fácilmente en el sprint.",
+          "registrado_por": "dev-ana"
+        },
+        "5": {
+          "cumplido": true,
+          "motivo": "Los criterios de aceptación son claros, estructurados en formato Dado/Cuando/Entonces y cubren flujos exitosos y de error testeables.",
+          "registrado_por": "qe"
+        },
+        "6": {
+          "cumplido": true,
+          "motivo": "No hay dependencias externas con otros equipos identificadas.",
+          "registrado_por": "dev-ana"
+        },
+        "7": {
+          "cumplido": true,
+          "motivo": "Se cuenta con la solución técnica de alto nivel definida en los fundamentos y el diseño de bajo nivel para la persistencia en SQLite y framework web liviano.",
+          "registrado_por": "ta"
+        },
+        "8": {
+          "cumplido": true,
+          "motivo": "El equipo comprende la estrategia de testing con pytest y el uso de base de datos en memoria para verificar los escenarios de creación y validación.",
+          "registrado_por": "qe"
+        },
+        "9": {
+          "cumplido": true,
+          "motivo": "El equipo entiende cómo demostrarla en la Review.",
+          "registrado_por": "dev-ana"
+        },
+        "10": {
+          "cumplido": true,
+          "motivo": "El staffing del equipo es adecuado para el desarrollo de US-1.",
+          "registrado_por": "sm"
+        }
+      },
+      "criterios_faltantes": [],
+      "pendiente": null,
+      "prioridad": 1,
+      "motivo_dropped": null
+    },
+    {
+      "story": "US-2",
+      "titulo": "Marcar tarea como hecha y reabrirla",
+      "estado_final": "Ready",
+      "story_points": 2,
+      "dor": {
+        "1": {
+          "cumplido": true,
+          "motivo": "La story tiene formato correcto de user story.",
+          "registrado_por": "dev-ana"
+        },
+        "2": {
+          "cumplido": true,
+          "motivo": "Tiene prioridad clara en el backlog asignada por el PO.",
+          "registrado_por": "dev-ana"
+        },
+        "3": {
+          "cumplido": true,
+          "motivo": "Los atributos de negocio están claros y entendidos.",
+          "registrado_por": "dev-ana"
+        },
+        "4": {
+          "cumplido": true,
+          "motivo": "Está estimada en 2 story points y cabe cómodamente en el sprint.",
+          "registrado_por": "dev-ana"
+        },
+        "5": {
+          "cumplido": true,
+          "motivo": "Los criterios de aceptación de US-2 son claros, precisos y permiten verificar de forma directa las transiciones de estado.",
+          "registrado_por": "qe"
+        },
+        "6": {
+          "cumplido": true,
+          "motivo": "No hay dependencias con otros equipos.",
+          "registrado_por": "dev-ana"
+        },
+        "7": {
+          "cumplido": true,
+          "motivo": "Se cuenta con la solución técnica de alto nivel para la actualización de estados de tareas en la base de datos y la vista web.",
+          "registrado_por": "ta"
+        },
+        "8": {
+          "cumplido": true,
+          "motivo": "El equipo tiene claro cómo testear las acciones de marcar como hecha y reabrir mediante pytest sobre la base en memoria.",
+          "registrado_por": "qe"
+        },
+        "9": {
+          "cumplido": true,
+          "motivo": "El equipo entiende cómo demostrarla en la Review.",
+          "registrado_por": "dev-ana"
+        },
+        "10": {
+          "cumplido": true,
+          "motivo": "El equipo cuenta con el staffing adecuado para desarrollar US-2.",
+          "registrado_por": "sm"
+        }
+      },
+      "criterios_faltantes": [],
+      "pendiente": null,
+      "prioridad": 2,
+      "motivo_dropped": null
+    }
+  ],
+  "cierre": {
+    "disponible": true,
+    "resumen": "**Decisiones:**\n- US-1 quedó lista, con DoR completo y 3 story points, y pasó a Ready.\n- US-2 quedó lista, con DoR completo y 2 story points, y pasó a Ready.\n\n**Pendiente:**\n- Ninguna story pendiente de refinamiento; todas las analizadas alcanzaron el estado Ready."
+  },
+  "cambios_tablero": [
+    {
+      "id": 9,
+      "momento": "2026-12-06T11:34:13-03:00",
+      "agente": "po",
+      "rol": "PO",
+      "ceremonia": "2026-12-06_11-34-08_refinement",
+      "elemento": "US-1",
+      "accion": "cambiar_estado",
+      "cambios": [
+        {
+          "campo": "estado",
+          "antes": "Prioritized",
+          "despues": "Refining"
+        }
+      ],
+      "pedido": {
+        "story": "US-1",
+        "estado": "Refining",
+        "motivo_excepcion_dor": null
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    },
+    {
+      "id": 10,
+      "momento": "2026-12-06T11:34:17-03:00",
+      "agente": "po",
+      "rol": "PO",
+      "ceremonia": "2026-12-06_11-34-08_refinement",
+      "elemento": "US-2",
+      "accion": "cambiar_estado",
+      "cambios": [
+        {
+          "campo": "estado",
+          "antes": "Prioritized",
+          "despues": "Refining"
+        }
+      ],
+      "pedido": {
+        "story": "US-2",
+        "estado": "Refining",
+        "motivo_excepcion_dor": null
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    },
+    {
+      "id": 11,
+      "momento": "2026-12-06T11:35:08-03:00",
+      "agente": "po",
+      "rol": "PO",
+      "ceremonia": "2026-12-06_11-34-08_refinement",
+      "elemento": "US-1",
+      "accion": "editar_story",
+      "cambios": [
+        {
+          "campo": "criterios_aceptacion",
+          "antes": "Escenario: Crear tarea con fecha válida\nDado que estoy en la pantalla principal de la lista de tareas\nWhen ingreso un título válido, una descripción corta y una fecha de vencimiento en formato YYYY-MM-DD, y hago clic en crear\nEntonces la tarea queda guardada en el sistema y se muestra en la lista de tareas pendientes\n\nEscenario: Intentar crear tarea con fecha inválida\nDado que estoy en la pantalla principal de la lista de tareas\nCuando ingreso un título válido y una fecha de vencimiento con formato incorrecto o inválido, y hago clic en crear\nEntonces el sistema rechaza la creación y muestra un mensaje de error claro sobre la fecha",
+          "despues": "Escenario: Crear tarea con fecha válida\nDado que estoy en la pantalla principal de la lista de tareas\nCuando ingreso un título válido, una descripción corta y una fecha de vencimiento en formato YYYY-MM-DD, y hago clic en crear\nEntonces la tarea queda guardada en el sistema y se muestra en la lista de tareas pendientes\n\nEscenario: Crear tarea sin fecha de vencimiento\nDado que estoy en la pantalla principal de la lista de tareas\nCuando ingreso un título válido y una descripción corta dejando la fecha de vencimiento vacía, y hago clic en crear\nEntonces la tarea queda guardada en el sistema sin fecha de vencimiento y se muestra en la lista de pendientes\n\nEscenario: Intentar crear tarea con fecha inválida\nDado que estoy en la pantalla principal de la lista de tareas\nCuando ingreso un título válido y una fecha de vencimiento con formato incorrecto o inválido, y hago clic en crear\nEntonces el sistema rechaza la creación y muestra un mensaje de error claro sobre la fecha"
+        }
+      ],
+      "pedido": {
+        "story": "US-1",
+        "titulo": null,
+        "descripcion": null,
+        "criterios_aceptacion": "Escenario: Crear tarea con fecha válida\nDado que estoy en la pantalla principal de la lista de tareas\nCuando ingreso un título válido, una descripción corta y una fecha de vencimiento en formato YYYY-MM-DD, y hago clic en crear\nEntonces la tarea queda guardada en el sistema y se muestra en la lista de tareas pendientes\n\nEscenario: Crear tarea sin fecha de vencimiento\nDado que estoy en la pantalla principal de la lista de tareas\nCuando ingreso un título válido y una descripción corta dejando la fecha de vencimiento vacía, y hago clic en crear\nEntonces la tarea queda guardada en el sistema sin fecha de vencimiento y se muestra en la lista de pendientes\n\nEscenario: Intentar crear tarea con fecha inválida\nDado que estoy en la pantalla principal de la lista de tareas\nCuando ingreso un título válido y una fecha de vencimiento con formato incorrecto o inválido, y hago clic en crear\nEntonces el sistema rechaza la creación y muestra un mensaje de error claro sobre la fecha",
+        "tipo": null,
+        "informacion_sensible": null,
+        "prioridad": null
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    },
+    {
+      "id": 12,
+      "momento": "2026-12-06T11:35:56-03:00",
+      "agente": "dev-ana",
+      "rol": "Dev",
+      "ceremonia": "2026-12-06_11-34-08_refinement",
+      "elemento": "US-1",
+      "accion": "estimar_story",
+      "cambios": [
+        {
+          "campo": "story_points",
+          "antes": null,
+          "despues": 3
+        },
+        {
+          "campo": "riesgo",
+          "antes": null,
+          "despues": 3
+        }
+      ],
+      "pedido": {
+        "story": "US-1",
+        "story_points": 3,
+        "riesgo": 3
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    },
+    {
+      "id": 13,
+      "momento": "2026-12-06T11:36:00-03:00",
+      "agente": "ta",
+      "rol": "TA",
+      "ceremonia": "2026-12-06_11-34-08_refinement",
+      "elemento": "US-1",
+      "accion": "crear_registro",
+      "cambios": [
+        {
+          "campo": "registro R-1",
+          "antes": null,
+          "despues": {
+            "tipo": "riesgo",
+            "descripcion": "Riesgo técnico: definir el manejo preciso de la validación de formato de fecha en SQLite y Python.",
+            "responsable": "ta",
+            "estado": "abierto"
+          }
+        }
+      ],
+      "pedido": {
+        "story": "US-1",
+        "tipo": "riesgo",
+        "descripcion": "Riesgo técnico: definir el manejo preciso de la validación de formato de fecha en SQLite y Python.",
+        "responsable": "ta"
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    },
+    {
+      "id": 14,
+      "momento": "2026-12-06T11:36:14-03:00",
+      "agente": "qe",
+      "rol": "QE",
+      "ceremonia": "2026-12-06_11-34-08_refinement",
+      "elemento": "US-1",
+      "accion": "crear_registro",
+      "cambios": [
+        {
+          "campo": "registro R-2",
+          "antes": null,
+          "despues": {
+            "tipo": "riesgo",
+            "descripcion": "Asegurar cobertura de pruebas para formatos de fecha inválidos y casos borde de zonas horarias en pytest",
+            "responsable": "qe",
+            "estado": "abierto"
+          }
+        }
+      ],
+      "pedido": {
+        "story": "US-1",
+        "tipo": "riesgo",
+        "descripcion": "Asegurar cobertura de pruebas para formatos de fecha inválidos y casos borde de zonas horarias en pytest",
+        "responsable": "qe"
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    },
+    {
+      "id": 15,
+      "momento": "2026-12-06T11:36:54-03:00",
+      "agente": "qe",
+      "rol": "QE",
+      "ceremonia": "2026-12-06_11-34-08_refinement",
+      "elemento": "US-1",
+      "accion": "registrar_dor",
+      "cambios": [
+        {
+          "campo": "dor criterio 5",
+          "antes": null,
+          "despues": {
+            "cumplido": true,
+            "motivo": "Los criterios de aceptación son claros, estructurados en formato Dado/Cuando/Entonces y cubren flujos exitosos y de error testeables.",
+            "agente": "qe",
+            "rol": "QE"
+          }
+        }
+      ],
+      "pedido": {
+        "story": "US-1",
+        "criterio": 5,
+        "cumplido": true,
+        "motivo": "Los criterios de aceptación son claros, estructurados en formato Dado/Cuando/Entonces y cubren flujos exitosos y de error testeables."
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    },
+    {
+      "id": 16,
+      "momento": "2026-12-06T11:36:56-03:00",
+      "agente": "qe",
+      "rol": "QE",
+      "ceremonia": "2026-12-06_11-34-08_refinement",
+      "elemento": "US-1",
+      "accion": "registrar_dor",
+      "cambios": [
+        {
+          "campo": "dor criterio 8",
+          "antes": null,
+          "despues": {
+            "cumplido": true,
+            "motivo": "El equipo comprende la estrategia de testing con pytest y el uso de base de datos en memoria para verificar los escenarios de creación y validación.",
+            "agente": "qe",
+            "rol": "QE"
+          }
+        }
+      ],
+      "pedido": {
+        "story": "US-1",
+        "criterio": 8,
+        "cumplido": true,
+        "motivo": "El equipo comprende la estrategia de testing con pytest y el uso de base de datos en memoria para verificar los escenarios de creación y validación."
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    },
+    {
+      "id": 17,
+      "momento": "2026-12-06T11:36:58-03:00",
+      "agente": "ta",
+      "rol": "TA",
+      "ceremonia": "2026-12-06_11-34-08_refinement",
+      "elemento": "US-1",
+      "accion": "registrar_dor",
+      "cambios": [
+        {
+          "campo": "dor criterio 7",
+          "antes": null,
+          "despues": {
+            "cumplido": true,
+            "motivo": "Se cuenta con la solución técnica de alto nivel definida en los fundamentos y el diseño de bajo nivel para la persistencia en SQLite y framework web liviano.",
+            "agente": "ta",
+            "rol": "TA"
+          }
+        }
+      ],
+      "pedido": {
+        "story": "US-1",
+        "criterio": 7,
+        "cumplido": true,
+        "motivo": "Se cuenta con la solución técnica de alto nivel definida en los fundamentos y el diseño de bajo nivel para la persistencia en SQLite y framework web liviano."
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    },
+    {
+      "id": 18,
+      "momento": "2026-12-06T11:37:03-03:00",
+      "agente": "dev-ana",
+      "rol": "Dev",
+      "ceremonia": "2026-12-06_11-34-08_refinement",
+      "elemento": "US-1",
+      "accion": "registrar_dor",
+      "cambios": [
+        {
+          "campo": "dor criterio 1",
+          "antes": null,
+          "despues": {
+            "cumplido": true,
+            "motivo": "La story tiene el formato correcto de user story.",
+            "agente": "dev-ana",
+            "rol": "Dev"
+          }
+        }
+      ],
+      "pedido": {
+        "story": "US-1",
+        "criterio": 1,
+        "cumplido": true,
+        "motivo": "La story tiene el formato correcto de user story."
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    },
+    {
+      "id": 19,
+      "momento": "2026-12-06T11:37:05-03:00",
+      "agente": "dev-ana",
+      "rol": "Dev",
+      "ceremonia": "2026-12-06_11-34-08_refinement",
+      "elemento": "US-1",
+      "accion": "registrar_dor",
+      "cambios": [
+        {
+          "campo": "dor criterio 2",
+          "antes": null,
+          "despues": {
+            "cumplido": true,
+            "motivo": "Tiene una prioridad clara asignada por el PO.",
+            "agente": "dev-ana",
+            "rol": "Dev"
+          }
+        }
+      ],
+      "pedido": {
+        "story": "US-1",
+        "criterio": 2,
+        "cumplido": true,
+        "motivo": "Tiene una prioridad clara asignada por el PO."
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    },
+    {
+      "id": 20,
+      "momento": "2026-12-06T11:37:06-03:00",
+      "agente": "dev-ana",
+      "rol": "Dev",
+      "ceremonia": "2026-12-06_11-34-08_refinement",
+      "elemento": "US-1",
+      "accion": "registrar_dor",
+      "cambios": [
+        {
+          "campo": "dor criterio 3",
+          "antes": null,
+          "despues": {
+            "cumplido": true,
+            "motivo": "Los atributos de negocio están articulados y comprendidos.",
+            "agente": "dev-ana",
+            "rol": "Dev"
+          }
+        }
+      ],
+      "pedido": {
+        "story": "US-1",
+        "criterio": 3,
+        "cumplido": true,
+        "motivo": "Los atributos de negocio están articulados y comprendidos."
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    },
+    {
+      "id": 21,
+      "momento": "2026-12-06T11:37:08-03:00",
+      "agente": "dev-ana",
+      "rol": "Dev",
+      "ceremonia": "2026-12-06_11-34-08_refinement",
+      "elemento": "US-1",
+      "accion": "registrar_dor",
+      "cambios": [
+        {
+          "campo": "dor criterio 4",
+          "antes": null,
+          "despues": {
+            "cumplido": true,
+            "motivo": "Está estimada en 3 story points y se completa fácilmente en el sprint.",
+            "agente": "dev-ana",
+            "rol": "Dev"
+          }
+        }
+      ],
+      "pedido": {
+        "story": "US-1",
+        "criterio": 4,
+        "cumplido": true,
+        "motivo": "Está estimada en 3 story points y se completa fácilmente en el sprint."
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    },
+    {
+      "id": 22,
+      "momento": "2026-12-06T11:37:10-03:00",
+      "agente": "dev-ana",
+      "rol": "Dev",
+      "ceremonia": "2026-12-06_11-34-08_refinement",
+      "elemento": "US-1",
+      "accion": "registrar_dor",
+      "cambios": [
+        {
+          "campo": "dor criterio 6",
+          "antes": null,
+          "despues": {
+            "cumplido": true,
+            "motivo": "No hay dependencias externas con otros equipos identificadas.",
+            "agente": "dev-ana",
+            "rol": "Dev"
+          }
+        }
+      ],
+      "pedido": {
+        "story": "US-1",
+        "criterio": 6,
+        "cumplido": true,
+        "motivo": "No hay dependencias externas con otros equipos identificadas."
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    },
+    {
+      "id": 23,
+      "momento": "2026-12-06T11:37:11-03:00",
+      "agente": "dev-ana",
+      "rol": "Dev",
+      "ceremonia": "2026-12-06_11-34-08_refinement",
+      "elemento": "US-1",
+      "accion": "registrar_dor",
+      "cambios": [
+        {
+          "campo": "dor criterio 9",
+          "antes": null,
+          "despues": {
+            "cumplido": true,
+            "motivo": "El equipo entiende cómo demostrarla en la Review.",
+            "agente": "dev-ana",
+            "rol": "Dev"
+          }
+        }
+      ],
+      "pedido": {
+        "story": "US-1",
+        "criterio": 9,
+        "cumplido": true,
+        "motivo": "El equipo entiende cómo demostrarla en la Review."
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    },
+    {
+      "id": 24,
+      "momento": "2026-12-06T11:37:35-03:00",
+      "agente": "sm",
+      "rol": "SM",
+      "ceremonia": "2026-12-06_11-34-08_refinement",
+      "elemento": "US-1",
+      "accion": "registrar_dor",
+      "cambios": [
+        {
+          "campo": "dor criterio 10",
+          "antes": null,
+          "despues": {
+            "cumplido": true,
+            "motivo": "El staffing del equipo es adecuado para el desarrollo de US-1.",
+            "agente": "sm",
+            "rol": "SM"
+          }
+        }
+      ],
+      "pedido": {
+        "story": "US-1",
+        "criterio": 10,
+        "cumplido": true,
+        "motivo": "El staffing del equipo es adecuado para el desarrollo de US-1."
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    },
+    {
+      "id": 25,
+      "momento": "2026-12-06T11:37:39-03:00",
+      "agente": "sm",
+      "rol": "SM",
+      "ceremonia": "2026-12-06_11-34-08_refinement",
+      "elemento": "US-1",
+      "accion": "cambiar_estado",
+      "cambios": [
+        {
+          "campo": "estado",
+          "antes": "Refining",
+          "despues": "Ready"
+        }
+      ],
+      "pedido": {
+        "story": "US-1",
+        "estado": "Ready",
+        "motivo_excepcion_dor": null
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    },
+    {
+      "id": 26,
+      "momento": "2026-12-06T11:38:43-03:00",
+      "agente": "dev-ana",
+      "rol": "Dev",
+      "ceremonia": "2026-12-06_11-34-08_refinement",
+      "elemento": "US-2",
+      "accion": "estimar_story",
+      "cambios": [
+        {
+          "campo": "story_points",
+          "antes": null,
+          "despues": 2
+        },
+        {
+          "campo": "riesgo",
+          "antes": null,
+          "despues": 3
+        }
+      ],
+      "pedido": {
+        "story": "US-2",
+        "story_points": 2,
+        "riesgo": 3
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    },
+    {
+      "id": 27,
+      "momento": "2026-12-06T11:38:58-03:00",
+      "agente": "qe",
+      "rol": "QE",
+      "ceremonia": "2026-12-06_11-34-08_refinement",
+      "elemento": "US-2",
+      "accion": "registrar_dor",
+      "cambios": [
+        {
+          "campo": "dor criterio 5",
+          "antes": null,
+          "despues": {
+            "cumplido": true,
+            "motivo": "Los criterios de aceptación de US-2 son claros, precisos y permiten verificar de forma directa las transiciones de estado.",
+            "agente": "qe",
+            "rol": "QE"
+          }
+        }
+      ],
+      "pedido": {
+        "story": "US-2",
+        "criterio": 5,
+        "cumplido": true,
+        "motivo": "Los criterios de aceptación de US-2 son claros, precisos y permiten verificar de forma directa las transiciones de estado."
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    },
+    {
+      "id": 28,
+      "momento": "2026-12-06T11:38:59-03:00",
+      "agente": "qe",
+      "rol": "QE",
+      "ceremonia": "2026-12-06_11-34-08_refinement",
+      "elemento": "US-2",
+      "accion": "registrar_dor",
+      "cambios": [
+        {
+          "campo": "dor criterio 8",
+          "antes": null,
+          "despues": {
+            "cumplido": true,
+            "motivo": "El equipo tiene claro cómo testear las acciones de marcar como hecha y reabrir mediante pytest sobre la base en memoria.",
+            "agente": "qe",
+            "rol": "QE"
+          }
+        }
+      ],
+      "pedido": {
+        "story": "US-2",
+        "criterio": 8,
+        "cumplido": true,
+        "motivo": "El equipo tiene claro cómo testear las acciones de marcar como hecha y reabrir mediante pytest sobre la base en memoria."
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    },
+    {
+      "id": 29,
+      "momento": "2026-12-06T11:39:02-03:00",
+      "agente": "ta",
+      "rol": "TA",
+      "ceremonia": "2026-12-06_11-34-08_refinement",
+      "elemento": "US-2",
+      "accion": "registrar_dor",
+      "cambios": [
+        {
+          "campo": "dor criterio 7",
+          "antes": null,
+          "despues": {
+            "cumplido": true,
+            "motivo": "Se cuenta con la solución técnica de alto nivel para la actualización de estados de tareas en la base de datos y la vista web.",
+            "agente": "ta",
+            "rol": "TA"
+          }
+        }
+      ],
+      "pedido": {
+        "story": "US-2",
+        "criterio": 7,
+        "cumplido": true,
+        "motivo": "Se cuenta con la solución técnica de alto nivel para la actualización de estados de tareas en la base de datos y la vista web."
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    },
+    {
+      "id": 30,
+      "momento": "2026-12-06T11:39:42-03:00",
+      "agente": "dev-ana",
+      "rol": "Dev",
+      "ceremonia": "2026-12-06_11-34-08_refinement",
+      "elemento": "US-2",
+      "accion": "registrar_dor",
+      "cambios": [
+        {
+          "campo": "dor criterio 1",
+          "antes": null,
+          "despues": {
+            "cumplido": true,
+            "motivo": "La story tiene formato correcto de user story.",
+            "agente": "dev-ana",
+            "rol": "Dev"
+          }
+        }
+      ],
+      "pedido": {
+        "story": "US-2",
+        "criterio": 1,
+        "cumplido": true,
+        "motivo": "La story tiene formato correcto de user story."
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    },
+    {
+      "id": 31,
+      "momento": "2026-12-06T11:39:44-03:00",
+      "agente": "dev-ana",
+      "rol": "Dev",
+      "ceremonia": "2026-12-06_11-34-08_refinement",
+      "elemento": "US-2",
+      "accion": "registrar_dor",
+      "cambios": [
+        {
+          "campo": "dor criterio 2",
+          "antes": null,
+          "despues": {
+            "cumplido": true,
+            "motivo": "Tiene prioridad clara en el backlog asignada por el PO.",
+            "agente": "dev-ana",
+            "rol": "Dev"
+          }
+        }
+      ],
+      "pedido": {
+        "story": "US-2",
+        "criterio": 2,
+        "cumplido": true,
+        "motivo": "Tiene prioridad clara en el backlog asignada por el PO."
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    },
+    {
+      "id": 32,
+      "momento": "2026-12-06T11:39:45-03:00",
+      "agente": "dev-ana",
+      "rol": "Dev",
+      "ceremonia": "2026-12-06_11-34-08_refinement",
+      "elemento": "US-2",
+      "accion": "registrar_dor",
+      "cambios": [
+        {
+          "campo": "dor criterio 3",
+          "antes": null,
+          "despues": {
+            "cumplido": true,
+            "motivo": "Los atributos de negocio están claros y entendidos.",
+            "agente": "dev-ana",
+            "rol": "Dev"
+          }
+        }
+      ],
+      "pedido": {
+        "story": "US-2",
+        "criterio": 3,
+        "cumplido": true,
+        "motivo": "Los atributos de negocio están claros y entendidos."
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    },
+    {
+      "id": 33,
+      "momento": "2026-12-06T11:39:48-03:00",
+      "agente": "dev-ana",
+      "rol": "Dev",
+      "ceremonia": "2026-12-06_11-34-08_refinement",
+      "elemento": "US-2",
+      "accion": "registrar_dor",
+      "cambios": [
+        {
+          "campo": "dor criterio 4",
+          "antes": null,
+          "despues": {
+            "cumplido": true,
+            "motivo": "Está estimada en 2 story points y cabe cómodamente en el sprint.",
+            "agente": "dev-ana",
+            "rol": "Dev"
+          }
+        }
+      ],
+      "pedido": {
+        "story": "US-2",
+        "criterio": 4,
+        "cumplido": true,
+        "motivo": "Está estimada en 2 story points y cabe cómodamente en el sprint."
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    },
+    {
+      "id": 34,
+      "momento": "2026-12-06T11:39:49-03:00",
+      "agente": "dev-ana",
+      "rol": "Dev",
+      "ceremonia": "2026-12-06_11-34-08_refinement",
+      "elemento": "US-2",
+      "accion": "registrar_dor",
+      "cambios": [
+        {
+          "campo": "dor criterio 6",
+          "antes": null,
+          "despues": {
+            "cumplido": true,
+            "motivo": "No hay dependencias con otros equipos.",
+            "agente": "dev-ana",
+            "rol": "Dev"
+          }
+        }
+      ],
+      "pedido": {
+        "story": "US-2",
+        "criterio": 6,
+        "cumplido": true,
+        "motivo": "No hay dependencias con otros equipos."
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    },
+    {
+      "id": 35,
+      "momento": "2026-12-06T11:39:50-03:00",
+      "agente": "dev-ana",
+      "rol": "Dev",
+      "ceremonia": "2026-12-06_11-34-08_refinement",
+      "elemento": "US-2",
+      "accion": "registrar_dor",
+      "cambios": [
+        {
+          "campo": "dor criterio 9",
+          "antes": null,
+          "despues": {
+            "cumplido": true,
+            "motivo": "El equipo entiende cómo demostrarla en la Review.",
+            "agente": "dev-ana",
+            "rol": "Dev"
+          }
+        }
+      ],
+      "pedido": {
+        "story": "US-2",
+        "criterio": 9,
+        "cumplido": true,
+        "motivo": "El equipo entiende cómo demostrarla en la Review."
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    },
+    {
+      "id": 36,
+      "momento": "2026-12-06T11:39:58-03:00",
+      "agente": "sm",
+      "rol": "SM",
+      "ceremonia": "2026-12-06_11-34-08_refinement",
+      "elemento": "US-2",
+      "accion": "registrar_dor",
+      "cambios": [
+        {
+          "campo": "dor criterio 10",
+          "antes": null,
+          "despues": {
+            "cumplido": true,
+            "motivo": "El equipo cuenta con el staffing adecuado para desarrollar US-2.",
+            "agente": "sm",
+            "rol": "SM"
+          }
+        }
+      ],
+      "pedido": {
+        "story": "US-2",
+        "criterio": 10,
+        "cumplido": true,
+        "motivo": "El equipo cuenta con el staffing adecuado para desarrollar US-2."
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    },
+    {
+      "id": 37,
+      "momento": "2026-12-06T11:40:05-03:00",
+      "agente": "sm",
+      "rol": "SM",
+      "ceremonia": "2026-12-06_11-34-08_refinement",
+      "elemento": "US-2",
+      "accion": "cambiar_estado",
+      "cambios": [
+        {
+          "campo": "estado",
+          "antes": "Refining",
+          "despues": "Ready"
+        }
+      ],
+      "pedido": {
+        "story": "US-2",
+        "estado": "Ready",
+        "motivo_excepcion_dor": null
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    }
+  ],
+  "cadena": "2026-12-06_11-32-30_cadena",
+  "vuelta": 1,
+  "contexto_recortado": [],
+  "documento": null,
+  "compuerta": null,
+  "sprint": null,
+  "rechazos_motor": []
+}

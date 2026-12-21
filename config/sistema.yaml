@@ -1,0 +1,16 @@
+tablero:
+  host: 127.0.0.1
+  puerto: 8100
+  base_datos: datos/tablero.db
+  copias: datos/copias
+agentes:
+  host: 127.0.0.1
+  puertos:
+    sm: 8001
+    po: 8002
+    ta: 8003
+    qe: 8004
+    dev-ana: 8005
+    dev-bruno: 8006
+lanzador:
+  puerto: 8000

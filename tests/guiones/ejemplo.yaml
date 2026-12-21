@@ -1,0 +1,55 @@
+# Guion del modelo falso para probar el equipo sin un modelo real
+# (specs/002-agente-a2a/quickstart.md, sección 2). Cada respuesta se usa una sola vez: para repetir,
+# hay que volver a levantar el equipo.
+#   MODELO_PROVEEDOR=falso
+#   MODELO_GUION=tests/guiones/ejemplo.yaml
+
+po:
+  # Paso 1: crea una story. Necesita la Feature F-1 cargada.
+  - cuando: Creá
+    llamadas:
+      - herramienta: crear_story
+        argumentos:
+          feature: F-1
+          titulo: Ver el pronóstico de la semana (prueba)
+          descripcion: >-
+            Como vecino de prueba, quiero ver el pronóstico de los próximos siete días, para planificar
+            mis salidas.
+          criterios_aceptacion: >-
+            Dado que abro la vista semanal, cuando cargan los datos, entonces veo siete días con
+            temperatura mínima y máxima.
+  - cuando: Creá
+    texto: Creé la story de prueba. Quedó en Draft.
+  # Paso 3: responde la consulta del QE.
+  - cuando: "[Mensaje de Quality Engineer (qe)]"
+    texto: Si no hay datos, se muestra un mensaje que lo explica.
+  - texto: Soy Product Owner. ¿En qué te ayudo?
+
+dev-ana:
+  # Paso 2: intenta usar una herramienta que no es de su rol.
+  - cuando: Creá
+    llamadas:
+      - herramienta: crear_story
+        argumentos: {feature: F-1, titulo: No corresponde}
+  - cuando: Creá
+    texto: No puedo crear stories, eso lo hace Product Owner.
+  - texto: Soy Dev Ana. ¿En qué te ayudo?
+
+qe:
+  # Paso 3: consulta al PO.
+  - cuando: Consultá
+    llamadas:
+      - herramienta: consultar_po
+        argumentos: {pregunta: "¿Qué se muestra si no hay datos del pronóstico?"}
+  - cuando: Consultá
+    texto: Product Owner me dijo que, si no hay datos, se muestra un mensaje que lo explica.
+  - texto: Soy Quality Engineer. ¿En qué te ayudo?
+
+sm:
+  - texto: Soy Scrum Master. ¿En qué te ayudo?
+
+ta:
+  - texto: Soy Tech Architect. ¿En qué te ayudo?
+
+dev-bruno:
+  - texto: Soy Dev Bruno. ¿En qué te ayudo?

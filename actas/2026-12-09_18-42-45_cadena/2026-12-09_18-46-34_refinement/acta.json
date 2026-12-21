@@ -1,0 +1,2771 @@
+{
+  "version": 1,
+  "id": "2026-12-09_18-46-34_refinement",
+  "ceremonia": "refinement",
+  "objetivo": "Llevar las stories candidatas al Definition of Ready: aclarar la story y sus criterios de aceptación, estimarlas en story points, registrar dependencias, riesgos y action items, y pasar a Ready las que cumplen los 10 criterios del DoR.",
+  "participantes": {
+    "po": "Product Owner",
+    "sm": "Scrum Master",
+    "ta": "Tech Architect",
+    "qe": "Quality Engineer",
+    "dev-ana": "Dev Ana",
+    "dev-bruno": "Dev Bruno"
+  },
+  "inicio": "2026-12-09T18:46:34-03:00",
+  "fin": "2026-12-09T18:59:20-03:00",
+  "proveedor": "compatible",
+  "modelo": "gemini-3.5-flash-lite",
+  "limites": {
+    "max_turnos": 170,
+    "max_stories": 4,
+    "por_story_max_turnos": 40,
+    "pasos": {
+      "Preguntas con dueño": {
+        "max_vueltas": 1
+      },
+      "Ajuste de candidatas": {
+        "max_vueltas": 2
+      },
+      "Aclaración": {
+        "max_vueltas": 2
+      },
+      "Dependencias, riesgos y action items": {
+        "max_vueltas": 1
+      },
+      "Revisión del DoR": {
+        "max_vueltas": 1
+      },
+      "Criterio 9 y criterios del PO (DoR)": {
+        "max_vueltas": 1
+      },
+      "Registro del DoR": {
+        "max_vueltas": 1
+      }
+    },
+    "segunda_ronda_desde": 1,
+    "max_fallidos_seguidos": 6
+  },
+  "como_termino": "completa",
+  "motivo": null,
+  "turnos_usados": 102,
+  "candidatas": [
+    "US-1",
+    "US-3",
+    "US-2"
+  ],
+  "no_tratadas": [],
+  "pasos": [
+    {
+      "numero": "1",
+      "nombre": "Preguntas con dueño",
+      "tipo": "discusion",
+      "story": null,
+      "termino_por": "limite_paso",
+      "turnos": [
+        {
+          "numero": 1,
+          "agente": "sm",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "- P1: ¿El modo vacaciones también impide que la psicóloga cree citas a mano en el panel, o solo detiene las reservas de pacientes?\n- P2: ¿En qué estado queda una cita creada a mano: \"pendiente\" o \"confirmada\"?\n- P3: ¿Qué pasa con las citas ya agendadas que quedan fuera de la disponibilidad o dentro de un periodo de vacaciones cuando la psicóloga cambia su configuración?",
+          "momento": "2026-12-09T18:46:37-03:00"
+        },
+        {
+          "numero": 2,
+          "agente": "po",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "P1: decido: el modo vacaciones solo detiene las reservas de pacientes, la psicóloga puede seguir creando citas a mano si lo necesita explícitamente.\nP2: decido: una cita creada a mano por la psicóloga queda directamente en estado \"confirmada\".\nP3: decido: las citas ya agendadas que queden fuera de la disponibilidad o dentro de un periodo de vacaciones se mantienen inalteradas en la base de datos, pero se le muestra una advertencia visible a la psicóloga en el panel para que las revise o gestione.",
+          "momento": "2026-12-09T18:46:38-03:00"
+        },
+        {
+          "numero": 3,
+          "agente": "ta",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-09T18:46:39-03:00"
+        }
+      ],
+      "estimacion": null
+    },
+    {
+      "numero": "2",
+      "nombre": "Registrar respuestas",
+      "tipo": "documento",
+      "story": null,
+      "termino_por": "completo",
+      "turnos": [
+        {
+          "numero": 4,
+          "agente": "ta",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "# Principios técnicos\n- Arquitectura basada en Python con Django y MySQL, respetando y leyendo los datos existentes de configuración, citas y vacaciones de la versión anterior.\n- Separación estricta de responsabilidades utilizando vistas de Django y formularios robustos para la validación de turnos, duraciones, descansos y reglas de solapamiento.\n- Protección de datos personales (nombre, teléfono, email de los pacientes almacenados en las citas): acceso restringido exclusivamente al panel privado bajo `/panel-psicologa` con autenticación obligatoria en `/acceso-psicologa`, y cifrado en tránsito mediante HTTPS. El PO deberá marcar como sensibles las user stories que gestionen estos datos personales.\n- Estándares de testing:\n  1. Pruebas unitarias (`pytest`): Cobertura mínima del 80% en lógica de negocio (cálculo de huecos, validación de turnos y solapamiento de citas con descanso).\n  2. Pruebas de integración (`pytest`): Validación de consultas y transacciones con MySQL, asegurando compatibilidad con los datos previos.\n  3. Pruebas End-to-End (`Selenium`): Casos automatizados para los flujos críticos (configuración semanal, modo vacaciones, gestión de citas).\n  4. Fixtures y evidencias: Datos de prueba predecibles para escenarios límite y generación obligatoria de reportes de ejecución.\n\n# Decisiones\n- Se adoptan los estándares de testing propuestos por el QE (cobertura del 80%, pytest, Selenium y evidencias de ejecución).\n- P1: El modo vacaciones solo detiene las reservas de pacientes, la psicóloga puede seguir creando citas a mano si lo necesita explícitamente.\n- P2: Una cita creada a mano por la psicóloga queda directamente en estado \"confirmada\".\n- P3: Las citas ya agendadas que queden fuera de la disponibilidad o dentro de un periodo de vacaciones se mantienen inalteradas en la base de datos, pero se le muestra una advertencia visible a la psicóloga en el panel para que las revise o gestione.\n\n# Preguntas abiertas y riesgos\n- Riesgo técnico: El cálculo dinámico del solapamiento sumando el tiempo de descanso activo sobre citas existentes y nuevas puede generar sobrecarga en consultas si no se indexan correctamente los campos de fecha, hora y modalidad en MySQL.",
+          "momento": "2026-12-09T18:46:42-03:00"
+        }
+      ],
+      "estimacion": null
+    },
+    {
+      "numero": "3",
+      "nombre": "Presentación de candidatas",
+      "tipo": "exposicion",
+      "story": null,
+      "termino_por": "completo",
+      "turnos": [
+        {
+          "numero": 5,
+          "agente": "po",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Presento las stories candidatas en orden de prioridad:\n- US-1 (Prioridad 1): Configurar la disponibilidad semanal. Permite definir duraciones, descansos, turnos y generar la rejilla de huecos.\n- US-3 (Prioridad 1): Gestionar citas y agenda con datos de pacientes. Permite ver, crear, editar y eliminar citas aplicando la regla de solapamiento con descanso activo.\n- US-2 (Prioridad 2): Gestionar vacaciones y periodos de pausa. Permite activar el modo vacaciones y agregar periodos para detener la oferta de huecos.\n\nTodas las stories han sido movidas al estado Refining.",
+          "momento": "2026-12-09T18:46:49-03:00"
+        }
+      ],
+      "estimacion": null
+    },
+    {
+      "numero": "4",
+      "nombre": "Ajuste de candidatas",
+      "tipo": "discusion",
+      "story": null,
+      "termino_por": "sin_aportes",
+      "turnos": [
+        {
+          "numero": 6,
+          "agente": "po",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-09T18:46:50-03:00"
+        },
+        {
+          "numero": 7,
+          "agente": "ta",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-09T18:46:52-03:00"
+        },
+        {
+          "numero": 8,
+          "agente": "qe",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-09T18:47:00-03:00"
+        },
+        {
+          "numero": 9,
+          "agente": "dev-ana",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-09T18:47:01-03:00"
+        },
+        {
+          "numero": 10,
+          "agente": "dev-bruno",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-09T18:47:03-03:00"
+        }
+      ],
+      "estimacion": null
+    },
+    {
+      "numero": "5.1",
+      "nombre": "Aclaración",
+      "tipo": "discusion",
+      "story": "US-1",
+      "termino_por": "sin_aportes",
+      "turnos": [
+        {
+          "numero": 11,
+          "agente": "po",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-09T18:47:05-03:00"
+        },
+        {
+          "numero": 12,
+          "agente": "dev-ana",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-09T18:47:06-03:00"
+        },
+        {
+          "numero": 13,
+          "agente": "dev-bruno",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-09T18:47:08-03:00"
+        },
+        {
+          "numero": 14,
+          "agente": "qe",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Para los criterios de aceptación de US-1, propongo los siguientes casos límite o de error:\n1. Duración o descanso fuera de rango (ej. duración de 10 min o 250 min, o descanso de 150 min): verificar que el sistema rechaza la configuración con un mensaje claro.\n2. Turnos inválidos (ej. apertura posterior al cierre, o apertura de la tarde anterior al cierre de la mañana): verificar que se impide guardar y se muestra error.\n3. Cambio en la duración o descanso: verificar que se muestra la advertencia para volver a marcar los huecos de esa modalidad.",
+          "momento": "2026-12-09T18:47:09-03:00"
+        },
+        {
+          "numero": 15,
+          "agente": "ta",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-09T18:47:12-03:00"
+        },
+        {
+          "numero": 16,
+          "agente": "po",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-09T18:47:14-03:00"
+        },
+        {
+          "numero": 17,
+          "agente": "dev-ana",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-09T18:47:16-03:00"
+        },
+        {
+          "numero": 18,
+          "agente": "dev-bruno",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-09T18:47:49-03:00"
+        },
+        {
+          "numero": 19,
+          "agente": "qe",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-09T18:47:51-03:00"
+        },
+        {
+          "numero": 20,
+          "agente": "ta",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-09T18:47:53-03:00"
+        }
+      ],
+      "estimacion": null
+    },
+    {
+      "numero": "5.2",
+      "nombre": "Estimación (planning poker)",
+      "tipo": "ronda_independiente",
+      "story": "US-1",
+      "termino_por": "completo",
+      "turnos": [
+        {
+          "numero": 21,
+          "agente": "dev-ana",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Estimación: 5\nLa lógica para calcular la rejilla semanal según la duración, los descansos activos y los turnos, junto con la persistencia y los avisos de revisión, requiere un desarrollo cuidadoso y pruebas unitarias exhaustivas con pytest. Cabe bien en un sprint.",
+          "momento": "2026-12-09T18:47:55-03:00"
+        },
+        {
+          "numero": 22,
+          "agente": "dev-bruno",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Estimación: 5\nJustificación: Implica calcular y renderizar dinámicamente la rejilla semanal considerando duraciones variables, descansos activos, validación estricta de turnos, y la gestión de la persistencia de los huecos marcados con pruebas unitarias, de integración y Selenium.",
+          "momento": "2026-12-09T18:47:55-03:00"
+        },
+        {
+          "numero": 23,
+          "agente": "qe",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Estimación: 5\nJustificación: Incluye la lógica de cálculo de huecos por modalidad con duración y descanso, rejilla semanal, validación de turnos y pruebas unitarias y de integración con pytest.",
+          "momento": "2026-12-09T18:47:54-03:00"
+        },
+        {
+          "numero": 24,
+          "agente": "ta",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Estimación: 5\nJustificación: Implica implementar la lógica de cálculo de huecos considerando turnos, duraciones y descansos para ambas modalidades, la persistencia en base de datos, la interfaz web y las validaciones de límites, incluyendo las pruebas unitarias e integración correspondientes.",
+          "momento": "2026-12-09T18:47:54-03:00"
+        },
+        {
+          "numero": 25,
+          "agente": "dev-ana",
+          "tipo": "registro",
+          "resultado": "hablo",
+          "texto": "Listo, estimación de 5 story points registrada para US-1.",
+          "momento": "2026-12-09T18:47:59-03:00"
+        }
+      ],
+      "estimacion": {
+        "rondas": [
+          {
+            "dev-ana": 5,
+            "dev-bruno": 5,
+            "qe": 5,
+            "ta": 5
+          }
+        ],
+        "divergente": false,
+        "final": 5,
+        "diferencia_anotada": null,
+        "registrado_por": "dev-ana"
+      }
+    },
+    {
+      "numero": "5.3",
+      "nombre": "Dependencias, riesgos y action items",
+      "tipo": "discusion",
+      "story": "US-1",
+      "termino_por": "limite_paso",
+      "turnos": [
+        {
+          "numero": 26,
+          "agente": "ta",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Se ha registrado el riesgo técnico R-1 sobre US-1 respecto a la optimización de consultas en MySQL para la generación de la rejilla semanal.",
+          "momento": "2026-12-09T18:48:03-03:00"
+        },
+        {
+          "numero": 27,
+          "agente": "dev-ana",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-09T18:48:05-03:00"
+        },
+        {
+          "numero": 28,
+          "agente": "dev-bruno",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Se registró el action item R-2 para verificar la correcta validación de superposiciones y el cálculo con descanso activo en US-1.",
+          "momento": "2026-12-09T18:48:09-03:00"
+        },
+        {
+          "numero": 29,
+          "agente": "qe",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "He registrado el action item R-3 para asegurar la cobertura de pruebas E2E (Selenium) sobre el aviso de revisión de huecos al modificar la configuración.",
+          "momento": "2026-12-09T18:48:17-03:00"
+        },
+        {
+          "numero": 30,
+          "agente": "po",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-09T18:48:51-03:00"
+        }
+      ],
+      "estimacion": null
+    },
+    {
+      "numero": "5.4",
+      "nombre": "Revisión del DoR",
+      "tipo": "discusion",
+      "story": "US-1",
+      "termino_por": "limite_paso",
+      "turnos": [
+        {
+          "numero": 31,
+          "agente": "dev-ana",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Criterio 4: cumplido (tiene 5 story points asignados y cabe perfectamente en un sprint).\nCriterio 6: cumplido (las dependencias y riesgos técnicos están identificados y registrados).",
+          "momento": "2026-12-09T18:48:53-03:00"
+        },
+        {
+          "numero": 32,
+          "agente": "dev-bruno",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Coincido plenamente con Dev Ana: el criterio 4 está cumplido ya que la story cuenta con 5 story points asignados y un alcance adecuado para completarse en el sprint, y el criterio 6 también está cumplido al haberse identificado y registrado las dependencias y riesgos técnicos correspondientes.",
+          "momento": "2026-12-09T18:48:56-03:00"
+        }
+      ],
+      "estimacion": null
+    },
+    {
+      "numero": "5.5",
+      "nombre": "Criterio 9 y criterios del PO (DoR)",
+      "tipo": "discusion",
+      "story": "US-1",
+      "termino_por": "limite_paso",
+      "turnos": [
+        {
+          "numero": 33,
+          "agente": "po",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Para US-1 \"Configurar la disponibilidad semanal\", les explico los puntos clave:\n- Criterio 1: La story está redactada claramente en el tablero con el rol (\"Como psicóloga\"), la acción (\"quiero definir la duración de mis sesiones, mi descanso...\") y el valor de negocio.\n- Criterio 2: Su prioridad asignada es 1 (Critical), asegurando que sea el pilar fundamental del panel.\n- Criterio 3: El valor de negocio radica en que la psicóloga pueda automatizar y delimitar exactamente cuándo atiende, evitando huecos inválidos o solapes indeseados antes de abrir las reservas a los pacientes.\n- Criterio 9 (Review): En la Review quiero ver funcionando en vivo el panel privado donde se guardan los parámetros (duración, descansos, turnos), cómo se genera y se muestra correctamente la rejilla semanal con los huecos calculados, y la aparición del aviso para volver a marcar huecos si se modifica la configuración de una modalidad.",
+          "momento": "2026-12-09T18:48:57-03:00"
+        },
+        {
+          "numero": 34,
+          "agente": "dev-ana",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Criterio 1: cumplido, está escrita correctamente como user story en el tablero.\nCriterio 2: cumplido, tiene prioridad 1 en el backlog.\nCriterio 3: cumplido, el valor de negocio está claro y lo entendemos perfectamente.\nCriterio 9: cumplido, en la Review podremos mostrar la configuración de turnos y descansos, la rejilla semanal generada y el aviso al cambiar parámetros.",
+          "momento": "2026-12-09T18:48:59-03:00"
+        }
+      ],
+      "estimacion": null
+    },
+    {
+      "numero": "5.6",
+      "nombre": "Registro del DoR",
+      "tipo": "discusion",
+      "story": "US-1",
+      "termino_por": "limite_paso",
+      "turnos": [
+        {
+          "numero": 35,
+          "agente": "qe",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "He registrado los criterios 5 y 8 del DoR de US-1 como cumplidos.",
+          "momento": "2026-12-09T18:49:07-03:00"
+        },
+        {
+          "numero": 36,
+          "agente": "ta",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "He registrado el criterio 7 del DoR para US-1 como cumplido.",
+          "momento": "2026-12-09T18:49:12-03:00"
+        },
+        {
+          "numero": 37,
+          "agente": "dev-ana",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "He registrado los criterios 1, 2, 3 y 9 del DoR para US-1 como cumplidos.",
+          "momento": "2026-12-09T18:49:56-03:00"
+        },
+        {
+          "numero": 38,
+          "agente": "dev-bruno",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "He registrado los criterios 4 y 6 del DoR para US-1 como cumplidos.",
+          "momento": "2026-12-09T18:50:04-03:00"
+        },
+        {
+          "numero": 39,
+          "agente": "sm",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "He registrado el criterio 10 del DoR de US-1 como cumplido: hay personas disponibles del equipo para trabajar en la story durante el próximo sprint.",
+          "momento": "2026-12-09T18:50:10-03:00"
+        }
+      ],
+      "estimacion": null
+    },
+    {
+      "numero": "5.7",
+      "nombre": "Ready",
+      "tipo": "exposicion",
+      "story": "US-1",
+      "termino_por": "completo",
+      "turnos": [
+        {
+          "numero": 40,
+          "agente": "sm",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "US-1 cumple los 10 criterios del DoR y tiene story points (5). La he movido a Ready.",
+          "momento": "2026-12-09T18:51:20-03:00"
+        }
+      ],
+      "estimacion": null
+    },
+    {
+      "numero": "5.1",
+      "nombre": "Aclaración",
+      "tipo": "discusion",
+      "story": "US-3",
+      "termino_por": "sin_aportes",
+      "turnos": [
+        {
+          "numero": 41,
+          "agente": "po",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-09T18:51:23-03:00"
+        },
+        {
+          "numero": 42,
+          "agente": "dev-ana",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-09T18:51:24-03:00"
+        },
+        {
+          "numero": 43,
+          "agente": "dev-bruno",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-09T18:51:26-03:00"
+        },
+        {
+          "numero": 44,
+          "agente": "qe",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Para US-3, propongo los siguientes casos límite o de error:\n1. Solapamiento con descanso activo: intentar crear una cita dentro del intervalo de descanso de una cita anterior (ej. sesión de 50 min + 10 min de descanso; intentar agendar a los 5 min de terminar la sesión) y verificar que el sistema la rechaza.\n2. Datos obligatorios faltantes al crear cita a mano: intentar guardar sin nombre o teléfono y verificar que se muestra error.\n3. Edición de estado en citas pasadas: cambiar el estado de una cita pasada a \"realizada\" o \"no asistió\" sin modificar el horario y verificar que se actualiza correctamente sin revalidar solapamiento.",
+          "momento": "2026-12-09T18:51:29-03:00"
+        },
+        {
+          "numero": 45,
+          "agente": "ta",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-09T18:51:31-03:00"
+        },
+        {
+          "numero": 46,
+          "agente": "po",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-09T18:51:32-03:00"
+        },
+        {
+          "numero": 47,
+          "agente": "dev-ana",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-09T18:51:33-03:00"
+        },
+        {
+          "numero": 48,
+          "agente": "dev-bruno",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-09T18:51:35-03:00"
+        },
+        {
+          "numero": 49,
+          "agente": "qe",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-09T18:51:36-03:00"
+        },
+        {
+          "numero": 50,
+          "agente": "ta",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-09T18:51:38-03:00"
+        }
+      ],
+      "estimacion": null
+    },
+    {
+      "numero": "5.2",
+      "nombre": "Estimación (planning poker)",
+      "tipo": "ronda_independiente",
+      "story": "US-3",
+      "termino_por": "completo",
+      "turnos": [
+        {
+          "numero": 51,
+          "agente": "dev-ana",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Estimación: 8\nLa gestión de citas, la validación de solapamientos con descansos activos, la vinculación con datos de pacientes y las vistas de agenda implican una complejidad moderada-alta con bastantes casos de prueba. Cabe en un sprint.",
+          "momento": "2026-12-09T18:51:42-03:00"
+        },
+        {
+          "numero": 52,
+          "agente": "dev-bruno",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Estimación: 8\nJustificación: Involucra la gestión completa de CRUD de citas (ver, crear, editar, eliminar), validación estricta de solapamientos con descansos activos y manejo seguro de datos sensibles de pacientes con requerimientos de privacidad y pruebas exhaustivas.",
+          "momento": "2026-12-09T18:51:58-03:00"
+        },
+        {
+          "numero": 53,
+          "agente": "qe",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Estimación: 8\nJustificación: Involucra CRUD completo de citas, validación compleja de solapamiento con descanso activo, filtros, listado paginado y pruebas exhaustivas (unitarias, integración y Selenium).",
+          "momento": "2026-12-09T18:51:42-03:00"
+        },
+        {
+          "numero": 54,
+          "agente": "ta",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Estimación: 8\nJustificación: Involucra el listado paginado con filtros, la lógica compleja de validación de huecos disponibles y solapamiento incluyendo el descanso activo, la creación con estado confirmado, la edición condicional según los campos modificados, la eliminación lógica y sus correspondientes pruebas unitarias, de integración y E2E.",
+          "momento": "2026-12-09T18:51:55-03:00"
+        },
+        {
+          "numero": 55,
+          "agente": "dev-ana",
+          "tipo": "registro",
+          "resultado": "hablo",
+          "texto": "Listo, estimación de 8 story points registrada para US-3.",
+          "momento": "2026-12-09T18:52:01-03:00"
+        }
+      ],
+      "estimacion": {
+        "rondas": [
+          {
+            "dev-ana": 8,
+            "dev-bruno": 8,
+            "qe": 8,
+            "ta": 8
+          }
+        ],
+        "divergente": false,
+        "final": 8,
+        "diferencia_anotada": null,
+        "registrado_por": "dev-ana"
+      }
+    },
+    {
+      "numero": "5.3",
+      "nombre": "Dependencias, riesgos y action items",
+      "tipo": "discusion",
+      "story": "US-3",
+      "termino_por": "limite_paso",
+      "turnos": [
+        {
+          "numero": 56,
+          "agente": "ta",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "He registrado la dependencia técnica R-4 en US-3 respecto a la disponibilidad semanal de US-1.",
+          "momento": "2026-12-09T18:52:03-03:00"
+        },
+        {
+          "numero": 57,
+          "agente": "dev-ana",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "He registrado el action item R-5 para verificar la validación de solapamientos con descanso activo en US-3.",
+          "momento": "2026-12-09T18:52:06-03:00"
+        },
+        {
+          "numero": 58,
+          "agente": "dev-bruno",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-09T18:52:11-03:00"
+        },
+        {
+          "numero": 59,
+          "agente": "qe",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "He registrado el action item R-6 para verificar la seguridad y privacidad de los datos personales de pacientes en US-3.",
+          "momento": "2026-12-09T18:52:13-03:00"
+        },
+        {
+          "numero": 60,
+          "agente": "po",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-09T18:52:16-03:00"
+        }
+      ],
+      "estimacion": null
+    },
+    {
+      "numero": "5.4",
+      "nombre": "Revisión del DoR",
+      "tipo": "discusion",
+      "story": "US-3",
+      "termino_por": "limite_paso",
+      "turnos": [
+        {
+          "numero": 61,
+          "agente": "dev-ana",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Criterio 4: cumplido (tiene 8 story points asignados y cabe en un sprint).\nCriterio 6: cumplido (las dependencias con US-1 y los registros técnicos están identificados).",
+          "momento": "2026-12-09T18:52:19-03:00"
+        },
+        {
+          "numero": 62,
+          "agente": "dev-bruno",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Coincido con Dev Ana: el criterio 4 está cumplido ya que tiene 8 story points asignados y es adecuado para el sprint, y el criterio 6 también está cumplido al haberse identificado la dependencia técnica con US-1 y registrado correctamente.",
+          "momento": "2026-12-09T18:52:55-03:00"
+        }
+      ],
+      "estimacion": null
+    },
+    {
+      "numero": "5.5",
+      "nombre": "Criterio 9 y criterios del PO (DoR)",
+      "tipo": "discusion",
+      "story": "US-3",
+      "termino_por": "limite_paso",
+      "turnos": [
+        {
+          "numero": 63,
+          "agente": "po",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Para US-3 \"Gestionar citas y agenda con datos de pacientes\", les explico los puntos clave:\n- Criterio 1: La story está redactada como user story con el rol (\"Como psicóloga\"), la acción (\"quiero ver, crear, editar y eliminar mis citas de forma segura...\") y el valor (\"para llevar mi agenda en un solo lugar\").\n- Criterio 2: Su prioridad asignada es 1 (Critical), ya que la gestión de citas es central para la operación de la agenda.\n- Criterio 3: El valor de negocio es que la psicóloga pueda centralizar la administración de sus pacientes y citas con total seguridad, evitando solapamientos y protegiendo los datos personales.\n- Criterio 9 (Review): En la Review quiero ver funcionando la creación y edición de citas con datos de pacientes bajo HTTPS, demostrando cómo el sistema rechaza automáticamente un turno que cruza el intervalo de descanso activo y cómo respeta la privacidad de los datos personales.",
+          "momento": "2026-12-09T18:53:00-03:00"
+        },
+        {
+          "numero": 64,
+          "agente": "dev-ana",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Criterio 1: cumplido, está correctamente redactada como user story en el tablero.\nCriterio 2: cumplido, tiene prioridad 1 en el backlog.\nCriterio 3: cumplido, el valor de negocio es claro y el equipo lo entiende.\nCriterio 9: cumplido, en la Review podremos demostrar la gestión segura de citas y el rechazo de solapamientos con descanso activo.",
+          "momento": "2026-12-09T18:53:06-03:00"
+        }
+      ],
+      "estimacion": null
+    },
+    {
+      "numero": "5.6",
+      "nombre": "Registro del DoR",
+      "tipo": "discusion",
+      "story": "US-3",
+      "termino_por": "limite_paso",
+      "turnos": [
+        {
+          "numero": 65,
+          "agente": "qe",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "He registrado los criterios 5 y 8 del DoR de US-3 como cumplidos.",
+          "momento": "2026-12-09T18:53:12-03:00"
+        },
+        {
+          "numero": 66,
+          "agente": "ta",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "He registrado el criterio 7 del DoR para US-3 como cumplido.",
+          "momento": "2026-12-09T18:53:34-03:00"
+        },
+        {
+          "numero": 67,
+          "agente": "dev-ana",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "He registrado los criterios 1, 2, 3 y 9 del DoR para US-3 como cumplidos.",
+          "momento": "2026-12-09T18:53:54-03:00"
+        },
+        {
+          "numero": 68,
+          "agente": "dev-bruno",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "He registrado los criterios 4 y 6 del DoR para US-3 como cumplidos.",
+          "momento": "2026-12-09T18:54:01-03:00"
+        },
+        {
+          "numero": 69,
+          "agente": "sm",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "He registrado el criterio 10 del DoR de US-3 como cumplido: hay personas disponibles del equipo para trabajar en la story durante el próximo sprint.",
+          "momento": "2026-12-09T18:54:05-03:00"
+        }
+      ],
+      "estimacion": null
+    },
+    {
+      "numero": "5.7",
+      "nombre": "Ready",
+      "tipo": "exposicion",
+      "story": "US-3",
+      "termino_por": "completo",
+      "turnos": [
+        {
+          "numero": 70,
+          "agente": "sm",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "US-3 cumple los 10 criterios del DoR y tiene story points (8). La he movido a Ready.",
+          "momento": "2026-12-09T18:54:19-03:00"
+        }
+      ],
+      "estimacion": null
+    },
+    {
+      "numero": "5.1",
+      "nombre": "Aclaración",
+      "tipo": "discusion",
+      "story": "US-2",
+      "termino_por": "sin_aportes",
+      "turnos": [
+        {
+          "numero": 71,
+          "agente": "po",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-09T18:55:11-03:00"
+        },
+        {
+          "numero": 72,
+          "agente": "dev-ana",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-09T18:55:18-03:00"
+        },
+        {
+          "numero": 73,
+          "agente": "dev-bruno",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-09T18:55:19-03:00"
+        },
+        {
+          "numero": 74,
+          "agente": "qe",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Para US-2, propongo los siguientes casos límite o de error:\n1. Rango de fechas inválido: configurar una fecha de inicio posterior a la fecha de fin (ej. inicio 15/12/2026, fin 10/12/2026) y verificar que el sistema rechaza la operación y muestra un error claro.\n2. Superposición de periodos de vacaciones: ingresar dos periodos vacacionales que se cruzan o solapan y verificar que se maneja correctamente o se muestra advertencia.\n3. Citas ya agendadas durante el periodo vacacional: activar vacaciones en un rango donde ya existen citas confirmadas y verificar el comportamiento del sistema (aviso o restricción).",
+          "momento": "2026-12-09T18:55:23-03:00"
+        },
+        {
+          "numero": 75,
+          "agente": "ta",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-09T18:55:26-03:00"
+        },
+        {
+          "numero": 76,
+          "agente": "po",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-09T18:55:32-03:00"
+        },
+        {
+          "numero": 77,
+          "agente": "dev-ana",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-09T18:55:41-03:00"
+        },
+        {
+          "numero": 78,
+          "agente": "dev-bruno",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-09T18:55:43-03:00"
+        },
+        {
+          "numero": 79,
+          "agente": "qe",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-09T18:55:47-03:00"
+        },
+        {
+          "numero": 80,
+          "agente": "ta",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-09T18:55:50-03:00"
+        }
+      ],
+      "estimacion": null
+    },
+    {
+      "numero": "5.2",
+      "nombre": "Estimación (planning poker)",
+      "tipo": "ronda_independiente",
+      "story": "US-2",
+      "termino_por": "completo",
+      "turnos": [
+        {
+          "numero": 81,
+          "agente": "dev-ana",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Estimación: 3\nLa gestión de vacaciones y periodos de pausa implica CRUD de rangos de fechas y validación de cruces con la agenda existente, lo cual es de complejidad baja-media. Cabe holgadamente en un sprint.",
+          "momento": "2026-12-09T18:56:07-03:00"
+        },
+        {
+          "numero": 82,
+          "agente": "dev-bruno",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Estimación: 3\nJustificación: Involucra la lógica de bloqueo de huecos y validación de rangos de fechas (inicio y fin) para el modo vacaciones, con complejidad moderada pero menor que la gestión completa de citas y disponibilidad semanal.",
+          "momento": "2026-12-09T18:55:53-03:00"
+        },
+        {
+          "numero": 83,
+          "agente": "qe",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Estimación: 3\nJustificación: Implica la lógica para pausar la agenda, validación de rangos de fechas y su impacto en la oferta de huecos, con un esfuerzo moderado de desarrollo y pruebas.",
+          "momento": "2026-12-09T18:55:51-03:00"
+        },
+        {
+          "numero": 84,
+          "agente": "ta",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Error: No tool calls were made. Please make a tool call or provide a text response.",
+          "momento": "2026-12-09T18:55:51-03:00"
+        },
+        {
+          "numero": 85,
+          "agente": "dev-ana",
+          "tipo": "registro",
+          "resultado": "hablo",
+          "texto": "Listo, estimación de 3 story points registrada para US-2.",
+          "momento": "2026-12-09T18:56:20-03:00"
+        }
+      ],
+      "estimacion": {
+        "rondas": [
+          {
+            "dev-ana": 3,
+            "dev-bruno": 3,
+            "qe": 3,
+            "ta": null
+          }
+        ],
+        "divergente": false,
+        "final": 3,
+        "diferencia_anotada": null,
+        "registrado_por": "dev-ana"
+      }
+    },
+    {
+      "numero": "5.3",
+      "nombre": "Dependencias, riesgos y action items",
+      "tipo": "discusion",
+      "story": "US-2",
+      "termino_por": "limite_paso",
+      "turnos": [
+        {
+          "numero": 86,
+          "agente": "ta",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-09T18:56:22-03:00"
+        },
+        {
+          "numero": 87,
+          "agente": "dev-ana",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "He registrado el action item R-7 para verificar el bloqueo de huecos y citas durante los periodos de vacaciones en US-2.",
+          "momento": "2026-12-09T18:56:34-03:00"
+        },
+        {
+          "numero": 88,
+          "agente": "dev-bruno",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "He registrado el riesgo técnico R-8 sobre posibles solapamientos con citas confirmadas al activar vacaciones en US-2.",
+          "momento": "2026-12-09T18:56:47-03:00"
+        },
+        {
+          "numero": 89,
+          "agente": "qe",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "He registrado el action item R-9 para validar con pruebas de integración la correcta suspensión de huecos y el manejo de citas previas durante los periodos de vacaciones en US-2.",
+          "momento": "2026-12-09T18:56:59-03:00"
+        },
+        {
+          "numero": 90,
+          "agente": "po",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-09T18:57:05-03:00"
+        }
+      ],
+      "estimacion": null
+    },
+    {
+      "numero": "5.4",
+      "nombre": "Revisión del DoR",
+      "tipo": "discusion",
+      "story": "US-2",
+      "termino_por": "limite_paso",
+      "turnos": [
+        {
+          "numero": 91,
+          "agente": "dev-ana",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Criterio 4: cumplido (tiene 3 story points asignados y cabe perfectamente en un sprint).\nCriterio 6: cumplido (las dependencias y registros técnicos con la gestión de citas están identificados).",
+          "momento": "2026-12-09T18:57:18-03:00"
+        },
+        {
+          "numero": 92,
+          "agente": "dev-bruno",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Coincido con Dev Ana: el criterio 4 está cumplido ya que tiene 3 story points asignados y es adecuada para completarse en un sprint, y el criterio 6 está cumplido dado que se han identificado las dependencias y registrado los riesgos y action items correspondientes (R-7, R-8 y R-9).",
+          "momento": "2026-12-09T18:57:28-03:00"
+        }
+      ],
+      "estimacion": null
+    },
+    {
+      "numero": "5.5",
+      "nombre": "Criterio 9 y criterios del PO (DoR)",
+      "tipo": "discusion",
+      "story": "US-2",
+      "termino_por": "limite_paso",
+      "turnos": [
+        {
+          "numero": 93,
+          "agente": "po",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Para US-2 \"Gestionar vacaciones y periodos de pausa\", les explico los puntos clave:\n- Criterio 1: La story está redactada como user story con el rol (\"Como psicóloga\"), la acción (\"quiero poder parar la agenda cuando no atiendo mediante el modo vacaciones y la gestión de periodos de vacaciones\") y el valor de negocio.\n- Criterio 2: Su prioridad asignada es 2 (High), permitiendo una gestión adecuada del descanso y la suspensión de la oferta de huecos.\n- Criterio 3: El valor de negocio es que la psicóloga pueda pausar su disponibilidad de forma sencilla y segura, evitando que los pacientes reserven turnos en momentos en que no estará atendiendo.\n- Criterio 9 (Review): En la Review quiero ver funcionando la activación del modo vacaciones, la carga de periodos de pausa con validación de fechas (rechazando rangos inválidos) y cómo la agenda bloquea automáticamente la oferta de huecos durante esos periodos.",
+          "momento": "2026-12-09T18:57:33-03:00"
+        },
+        {
+          "numero": 94,
+          "agente": "dev-ana",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Criterio 1: cumplido, la redacción como user story es correcta en el tablero.\nCriterio 2: cumplido, tiene prioridad 2 en el backlog.\nCriterio 3: cumplido, el valor de negocio está claro y entendido.\nCriterio 9: cumplido, en la Review podremos demostrar la activación de vacaciones, la validación de rangos y el bloqueo de huecos.",
+          "momento": "2026-12-09T18:57:35-03:00"
+        }
+      ],
+      "estimacion": null
+    },
+    {
+      "numero": "5.6",
+      "nombre": "Registro del DoR",
+      "tipo": "discusion",
+      "story": "US-2",
+      "termino_por": "limite_paso",
+      "turnos": [
+        {
+          "numero": 95,
+          "agente": "qe",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "He registrado los criterios 5 y 8 del DoR de US-2 como cumplidos.",
+          "momento": "2026-12-09T18:57:42-03:00"
+        },
+        {
+          "numero": 96,
+          "agente": "ta",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "He registrado el criterio 7 del DoR para US-2 como cumplido.",
+          "momento": "2026-12-09T18:57:54-03:00"
+        },
+        {
+          "numero": 97,
+          "agente": "dev-ana",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "He registrado los criterios 1, 2, 3 y 9 del DoR para US-2 como cumplidos.",
+          "momento": "2026-12-09T18:58:29-03:00"
+        },
+        {
+          "numero": 98,
+          "agente": "dev-bruno",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "He registrado los criterios 4 y 6 del DoR para US-2 como cumplidos.",
+          "momento": "2026-12-09T18:58:37-03:00"
+        },
+        {
+          "numero": 99,
+          "agente": "sm",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "He registrado el criterio 10 del DoR de US-2 como cumplido: hay personas disponibles del equipo para trabajar en la story durante el próximo sprint.",
+          "momento": "2026-12-09T18:58:57-03:00"
+        }
+      ],
+      "estimacion": null
+    },
+    {
+      "numero": "5.7",
+      "nombre": "Ready",
+      "tipo": "exposicion",
+      "story": "US-2",
+      "termino_por": "completo",
+      "turnos": [
+        {
+          "numero": 100,
+          "agente": "sm",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "US-2 cumple los 10 criterios del DoR y tiene story points (3). La he movido a Ready.",
+          "momento": "2026-12-09T18:59:15-03:00"
+        }
+      ],
+      "estimacion": null
+    },
+    {
+      "numero": "6",
+      "nombre": "Actualizar fundamentos",
+      "tipo": "documento",
+      "story": null,
+      "termino_por": "completo",
+      "turnos": [
+        {
+          "numero": 101,
+          "agente": "ta",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "# Principios técnicos\n- Arquitectura basada en Python con Django y MySQL, respetando y leyendo los datos existentes de configuración, citas y vacaciones de la versión anterior.\n- Separación estricta de responsabilidades utilizando vistas de Django y formularios robustos para la validación de turnos, duraciones, descansos y reglas de solapamiento.\n- Protección de datos personales (nombre, teléfono, email de los pacientes almacenados en las citas): acceso restringido exclusivamente al panel privado bajo `/panel-psicologa` con autenticación obligatoria en `/acceso-psicologa`, y cifrado en tránsito mediante HTTPS. El PO deberá marcar como sensibles las user stories que gestionen estos datos personales.\n- Estándares de testing:\n  1. Pruebas unitarias (`pytest`): Cobertura mínima del 80% en lógica de negocio (cálculo de huecos, validación de turnos y solapamiento de citas con descanso).\n  2. Pruebas de integración (`pytest`): Validación de consultas y transacciones con MySQL, asegurando compatibilidad con los datos previos.\n  3. Pruebas End-to-End (`Selenium`): Casos automatizados para los flujos críticos (configuración semanal, modo vacaciones, gestión de citas).\n  4. Fixtures y evidencias: Datos de prueba predecibles para escenarios límite y generación obligatoria de reportes de ejecución.\n\n# Decisiones\n- Se adoptan los estándares de testing propuestos por el QE (cobertura del 80%, pytest, Selenium y evidencias de ejecución).\n- P1: El modo vacaciones solo detiene las reservas de pacientes, la psicóloga puede seguir creando citas a mano si lo necesita explícitamente.\n- P2: Una cita creada a mano por la psicóloga queda directamente en estado \"confirmada\".\n- P3: Las citas ya agendadas que queden fuera de la disponibilidad o dentro de un periodo de vacaciones se mantienen inalteradas en la base de datos, pero se le muestra una advertencia visible a la psicóloga en el panel para que las revise o gestione.\n\n# Preguntas abiertas y riesgos\n- Riesgo técnico: El cálculo dinámico del solapamiento sumando el tiempo de descanso activo sobre citas existentes y nuevas puede generar sobrecarga en consultas si no se indexan correctamente los campos de fecha, hora y modalidad en MySQL.",
+          "momento": "2026-12-09T18:59:18-03:00"
+        }
+      ],
+      "estimacion": null
+    },
+    {
+      "numero": "7",
+      "nombre": "Cierre",
+      "tipo": "cierre",
+      "story": null,
+      "termino_por": "completo",
+      "turnos": [
+        {
+          "numero": 102,
+          "agente": "sm",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "**Decisiones**\n- Se procesaron y completaron exitosamente las 3 user stories del Backlog Refinement (US-1, US-3 y US-2), cumpliendo los 10 criterios del DoR y estableciendo sus story points.\n- Todas las stories (US-1, US-3 y US-2) quedaron en estado Ready para su selección en el próximo Sprint Planning.\n\n**Pendiente**\n- Ninguna user story quedó pendiente; todas alcanzaron el estado Ready en esta sesión.",
+          "momento": "2026-12-09T18:59:20-03:00"
+        }
+      ],
+      "estimacion": null
+    }
+  ],
+  "resultados": [
+    {
+      "story": "US-1",
+      "titulo": "Configurar la disponibilidad semanal",
+      "estado_final": "Ready",
+      "story_points": 5,
+      "dor": {
+        "1": {
+          "cumplido": true,
+          "motivo": "La story está escrita con el formato correcto de user story (rol, acción y valor de negocio).",
+          "registrado_por": "dev-ana"
+        },
+        "2": {
+          "cumplido": true,
+          "motivo": "La prioridad está definida como 1 (Critical) en el backlog.",
+          "registrado_por": "dev-ana"
+        },
+        "3": {
+          "cumplido": true,
+          "motivo": "El valor de negocio está explicado y el equipo lo entiende claramente.",
+          "registrado_por": "dev-ana"
+        },
+        "4": {
+          "cumplido": true,
+          "motivo": "La story está estimada en 5 story points y cabe perfectamente dentro de la capacidad del sprint.",
+          "registrado_por": "dev-bruno"
+        },
+        "5": {
+          "cumplido": true,
+          "motivo": "Los criterios de aceptación son claros, verificables y cubren los casos de cálculo de huecos con duración y descanso.",
+          "registrado_por": "qe"
+        },
+        "6": {
+          "cumplido": true,
+          "motivo": "Las dependencias y riesgos técnicos de desarrollo han sido identificados y registrados correctamente.",
+          "registrado_por": "dev-bruno"
+        },
+        "7": {
+          "cumplido": true,
+          "motivo": "Existe un enfoque técnico claro y de alto nivel basado en vistas y formularios robustos de Django para la validación de turnos, duraciones, descansos y cálculo de la rejilla semanal.",
+          "registrado_por": "ta"
+        },
+        "8": {
+          "cumplido": true,
+          "motivo": "El equipo entiende cómo testear la funcionalidad mediante pruebas unitarias, de integración y E2E con pytest y Selenium.",
+          "registrado_por": "qe"
+        },
+        "9": {
+          "cumplido": true,
+          "motivo": "El equipo sabe cómo mostrar la configuración y rejilla semanal en la Review.",
+          "registrado_por": "dev-ana"
+        },
+        "10": {
+          "cumplido": true,
+          "motivo": "Hay personas disponibles del equipo para trabajar en US-1 durante el próximo sprint.",
+          "registrado_por": "sm"
+        }
+      },
+      "criterios_faltantes": [],
+      "pendiente": null,
+      "prioridad": 1,
+      "motivo_dropped": null
+    },
+    {
+      "story": "US-3",
+      "titulo": "Gestionar citas y agenda con datos de pacientes",
+      "estado_final": "Ready",
+      "story_points": 8,
+      "dor": {
+        "1": {
+          "cumplido": true,
+          "motivo": "La story está correctamente redactada como user story con rol, acción y valor de negocio.",
+          "registrado_por": "dev-ana"
+        },
+        "2": {
+          "cumplido": true,
+          "motivo": "La prioridad está definida como 1 (Critical) en el backlog.",
+          "registrado_por": "dev-ana"
+        },
+        "3": {
+          "cumplido": true,
+          "motivo": "El valor de negocio está explicado y el equipo lo entiende claramente.",
+          "registrado_por": "dev-ana"
+        },
+        "4": {
+          "cumplido": true,
+          "motivo": "La story está estimada en 8 story points y cabe perfectamente dentro de la capacidad del sprint.",
+          "registrado_por": "dev-bruno"
+        },
+        "5": {
+          "cumplido": true,
+          "motivo": "Los criterios de aceptación de US-3 son claros y verificables, cubriendo CRUD, solapamiento con descanso activo y privacidad.",
+          "registrado_por": "qe"
+        },
+        "6": {
+          "cumplido": true,
+          "motivo": "Las dependencias técnicas con US-1 y los registros de riesgos y action items han sido identificados correctamente.",
+          "registrado_por": "dev-bruno"
+        },
+        "7": {
+          "cumplido": true,
+          "motivo": "Existe un enfoque técnico claro y de alto nivel respaldado por la arquitectura de Django, garantizando acceso privado bajo autenticación HTTPS y protección de datos personales.",
+          "registrado_por": "ta"
+        },
+        "8": {
+          "cumplido": true,
+          "motivo": "El equipo entiende cómo testear US-3 mediante pruebas unitarias, de integración y E2E (Selenium).",
+          "registrado_por": "qe"
+        },
+        "9": {
+          "cumplido": true,
+          "motivo": "El equipo sabe cómo mostrar la gestión segura de citas y solapamientos en la Review.",
+          "registrado_por": "dev-ana"
+        },
+        "10": {
+          "cumplido": true,
+          "motivo": "Hay personas disponibles del equipo para trabajar en US-3 durante el próximo sprint.",
+          "registrado_por": "sm"
+        }
+      },
+      "criterios_faltantes": [],
+      "pendiente": null,
+      "prioridad": 1,
+      "motivo_dropped": null
+    },
+    {
+      "story": "US-2",
+      "titulo": "Gestionar vacaciones y periodos de pausa",
+      "estado_final": "Ready",
+      "story_points": 3,
+      "dor": {
+        "1": {
+          "cumplido": true,
+          "motivo": "La story está redactada correctamente como user story especificando rol, acción y valor de negocio.",
+          "registrado_por": "dev-ana"
+        },
+        "2": {
+          "cumplido": true,
+          "motivo": "La prioridad está definida como 2 (High) en el backlog.",
+          "registrado_por": "dev-ana"
+        },
+        "3": {
+          "cumplido": true,
+          "motivo": "El valor de negocio está explicado y el equipo entiende la importancia de pausar la agenda.",
+          "registrado_por": "dev-ana"
+        },
+        "4": {
+          "cumplido": true,
+          "motivo": "La story está estimada en 3 story points y cabe perfectamente en la capacidad del sprint.",
+          "registrado_por": "dev-bruno"
+        },
+        "5": {
+          "cumplido": true,
+          "motivo": "Los criterios de aceptación de US-2 son claros, verificables y cubren validación de fechas y pausa de huecos.",
+          "registrado_por": "qe"
+        },
+        "6": {
+          "cumplido": true,
+          "motivo": "Las dependencias, riesgos (R-8) y action items (R-7, R-9) están identificados y registrados correctamente.",
+          "registrado_por": "dev-bruno"
+        },
+        "7": {
+          "cumplido": true,
+          "motivo": "Existe un enfoque técnico claro y de alto nivel basado en la persistencia de rangos de fechas de pausa en el modelo de datos para invalidar dinámicamente la generación de huecos.",
+          "registrado_por": "ta"
+        },
+        "8": {
+          "cumplido": true,
+          "motivo": "El equipo comprende cómo testear US-2 mediante pruebas funcionales de rangos y validación de huecos bloqueados.",
+          "registrado_por": "qe"
+        },
+        "9": {
+          "cumplido": true,
+          "motivo": "El equipo sabe cómo mostrar el funcionamiento de la pausa de vacaciones y la validación de fechas en la Review.",
+          "registrado_por": "dev-ana"
+        },
+        "10": {
+          "cumplido": true,
+          "motivo": "Hay personas disponibles del equipo para trabajar en US-2 durante el próximo sprint.",
+          "registrado_por": "sm"
+        }
+      },
+      "criterios_faltantes": [],
+      "pendiente": null,
+      "prioridad": 2,
+      "motivo_dropped": null
+    }
+  ],
+  "cierre": {
+    "disponible": true,
+    "resumen": "**Decisiones**\n- Se procesaron y completaron exitosamente las 3 user stories del Backlog Refinement (US-1, US-3 y US-2), cumpliendo los 10 criterios del DoR y estableciendo sus story points.\n- Todas las stories (US-1, US-3 y US-2) quedaron en estado Ready para su selección en el próximo Sprint Planning.\n\n**Pendiente**\n- Ninguna user story quedó pendiente; todas alcanzaron el estado Ready en esta sesión."
+  },
+  "cambios_tablero": [
+    {
+      "id": 14,
+      "momento": "2026-12-09T18:46:45-03:00",
+      "agente": "po",
+      "rol": "PO",
+      "ceremonia": "2026-12-09_18-46-34_refinement",
+      "elemento": "US-1",
+      "accion": "cambiar_estado",
+      "cambios": [
+        {
+          "campo": "estado",
+          "antes": "Prioritized",
+          "despues": "Refining"
+        }
+      ],
+      "pedido": {
+        "story": "US-1",
+        "estado": "Refining",
+        "motivo_excepcion_dor": null
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    },
+    {
+      "id": 15,
+      "momento": "2026-12-09T18:46:47-03:00",
+      "agente": "po",
+      "rol": "PO",
+      "ceremonia": "2026-12-09_18-46-34_refinement",
+      "elemento": "US-3",
+      "accion": "cambiar_estado",
+      "cambios": [
+        {
+          "campo": "estado",
+          "antes": "Prioritized",
+          "despues": "Refining"
+        }
+      ],
+      "pedido": {
+        "story": "US-3",
+        "estado": "Refining",
+        "motivo_excepcion_dor": null
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    },
+    {
+      "id": 16,
+      "momento": "2026-12-09T18:46:48-03:00",
+      "agente": "po",
+      "rol": "PO",
+      "ceremonia": "2026-12-09_18-46-34_refinement",
+      "elemento": "US-2",
+      "accion": "cambiar_estado",
+      "cambios": [
+        {
+          "campo": "estado",
+          "antes": "Prioritized",
+          "despues": "Refining"
+        }
+      ],
+      "pedido": {
+        "story": "US-2",
+        "estado": "Refining",
+        "motivo_excepcion_dor": null
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    },
+    {
+      "id": 17,
+      "momento": "2026-12-09T18:47:57-03:00",
+      "agente": "dev-ana",
+      "rol": "Dev",
+      "ceremonia": "2026-12-09_18-46-34_refinement",
+      "elemento": "US-1",
+      "accion": "estimar_story",
+      "cambios": [
+        {
+          "campo": "story_points",
+          "antes": null,
+          "despues": 5
+        }
+      ],
+      "pedido": {
+        "story": "US-1",
+        "story_points": 5,
+        "riesgo": null
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    },
+    {
+      "id": 18,
+      "momento": "2026-12-09T18:48:01-03:00",
+      "agente": "ta",
+      "rol": "TA",
+      "ceremonia": "2026-12-09_18-46-34_refinement",
+      "elemento": "US-1",
+      "accion": "crear_registro",
+      "cambios": [
+        {
+          "campo": "registro R-1",
+          "antes": null,
+          "despues": {
+            "tipo": "riesgo",
+            "descripcion": "Riesgo técnico: la generación dinámica de la rejilla semanal con múltiples combinaciones de duración y descanso puede requerir optimización de consultas en MySQL para evitar latencia en el panel.",
+            "responsable": "ta",
+            "estado": "abierto"
+          }
+        }
+      ],
+      "pedido": {
+        "story": "US-1",
+        "tipo": "riesgo",
+        "descripcion": "Riesgo técnico: la generación dinámica de la rejilla semanal con múltiples combinaciones de duración y descanso puede requerir optimización de consultas en MySQL para evitar latencia en el panel.",
+        "responsable": "ta"
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    },
+    {
+      "id": 19,
+      "momento": "2026-12-09T18:48:07-03:00",
+      "agente": "dev-bruno",
+      "rol": "Dev",
+      "ceremonia": "2026-12-09_18-46-34_refinement",
+      "elemento": "US-1",
+      "accion": "crear_registro",
+      "cambios": [
+        {
+          "campo": "registro R-2",
+          "antes": null,
+          "despues": {
+            "tipo": "action item",
+            "descripcion": "Verificar la correcta validación de superposiciones de turnos y el cálculo con descanso activo para evitar huecos inválidos al configurar la disponibilidad semanal.",
+            "responsable": "dev-bruno",
+            "estado": "abierto"
+          }
+        }
+      ],
+      "pedido": {
+        "story": "US-1",
+        "tipo": "action item",
+        "descripcion": "Verificar la correcta validación de superposiciones de turnos y el cálculo con descanso activo para evitar huecos inválidos al configurar la disponibilidad semanal.",
+        "responsable": "dev-bruno"
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    },
+    {
+      "id": 20,
+      "momento": "2026-12-09T18:48:12-03:00",
+      "agente": "qe",
+      "rol": "QE",
+      "ceremonia": "2026-12-09_18-46-34_refinement",
+      "elemento": "US-1",
+      "accion": "crear_registro",
+      "cambios": [
+        {
+          "campo": "registro R-3",
+          "antes": null,
+          "despues": {
+            "tipo": "action item",
+            "descripcion": "Verificar con pruebas E2E (Selenium) que el aviso de revisión de huecos aparezca correctamente al modificar la duración o el descanso.",
+            "responsable": "qe",
+            "estado": "abierto"
+          }
+        }
+      ],
+      "pedido": {
+        "story": "US-1",
+        "tipo": "action item",
+        "descripcion": "Verificar con pruebas E2E (Selenium) que el aviso de revisión de huecos aparezca correctamente al modificar la duración o el descanso.",
+        "responsable": "qe"
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    },
+    {
+      "id": 21,
+      "momento": "2026-12-09T18:49:02-03:00",
+      "agente": "qe",
+      "rol": "QE",
+      "ceremonia": "2026-12-09_18-46-34_refinement",
+      "elemento": "US-1",
+      "accion": "registrar_dor",
+      "cambios": [
+        {
+          "campo": "dor criterio 5",
+          "antes": null,
+          "despues": {
+            "cumplido": true,
+            "motivo": "Los criterios de aceptación son claros, verificables y cubren los casos de cálculo de huecos con duración y descanso.",
+            "agente": "qe",
+            "rol": "QE"
+          }
+        }
+      ],
+      "pedido": {
+        "story": "US-1",
+        "criterio": 5,
+        "cumplido": true,
+        "motivo": "Los criterios de aceptación son claros, verificables y cubren los casos de cálculo de huecos con duración y descanso."
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    },
+    {
+      "id": 22,
+      "momento": "2026-12-09T18:49:05-03:00",
+      "agente": "qe",
+      "rol": "QE",
+      "ceremonia": "2026-12-09_18-46-34_refinement",
+      "elemento": "US-1",
+      "accion": "registrar_dor",
+      "cambios": [
+        {
+          "campo": "dor criterio 8",
+          "antes": null,
+          "despues": {
+            "cumplido": true,
+            "motivo": "El equipo entiende cómo testear la funcionalidad mediante pruebas unitarias, de integración y E2E con pytest y Selenium.",
+            "agente": "qe",
+            "rol": "QE"
+          }
+        }
+      ],
+      "pedido": {
+        "story": "US-1",
+        "criterio": 8,
+        "cumplido": true,
+        "motivo": "El equipo entiende cómo testear la funcionalidad mediante pruebas unitarias, de integración y E2E con pytest y Selenium."
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    },
+    {
+      "id": 23,
+      "momento": "2026-12-09T18:49:11-03:00",
+      "agente": "ta",
+      "rol": "TA",
+      "ceremonia": "2026-12-09_18-46-34_refinement",
+      "elemento": "US-1",
+      "accion": "registrar_dor",
+      "cambios": [
+        {
+          "campo": "dor criterio 7",
+          "antes": null,
+          "despues": {
+            "cumplido": true,
+            "motivo": "Existe un enfoque técnico claro y de alto nivel basado en vistas y formularios robustos de Django para la validación de turnos, duraciones, descansos y cálculo de la rejilla semanal.",
+            "agente": "ta",
+            "rol": "TA"
+          }
+        }
+      ],
+      "pedido": {
+        "story": "US-1",
+        "criterio": 7,
+        "cumplido": true,
+        "motivo": "Existe un enfoque técnico claro y de alto nivel basado en vistas y formularios robustos de Django para la validación de turnos, duraciones, descansos y cálculo de la rejilla semanal."
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    },
+    {
+      "id": 24,
+      "momento": "2026-12-09T18:49:15-03:00",
+      "agente": "dev-ana",
+      "rol": "Dev",
+      "ceremonia": "2026-12-09_18-46-34_refinement",
+      "elemento": "US-1",
+      "accion": "registrar_dor",
+      "cambios": [
+        {
+          "campo": "dor criterio 1",
+          "antes": null,
+          "despues": {
+            "cumplido": true,
+            "motivo": "La story está escrita con el formato correcto de user story (rol, acción y valor de negocio).",
+            "agente": "dev-ana",
+            "rol": "Dev"
+          }
+        }
+      ],
+      "pedido": {
+        "story": "US-1",
+        "criterio": 1,
+        "cumplido": true,
+        "motivo": "La story está escrita con el formato correcto de user story (rol, acción y valor de negocio)."
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    },
+    {
+      "id": 25,
+      "momento": "2026-12-09T18:49:48-03:00",
+      "agente": "dev-ana",
+      "rol": "Dev",
+      "ceremonia": "2026-12-09_18-46-34_refinement",
+      "elemento": "US-1",
+      "accion": "registrar_dor",
+      "cambios": [
+        {
+          "campo": "dor criterio 2",
+          "antes": null,
+          "despues": {
+            "cumplido": true,
+            "motivo": "La prioridad está definida como 1 (Critical) en el backlog.",
+            "agente": "dev-ana",
+            "rol": "Dev"
+          }
+        }
+      ],
+      "pedido": {
+        "story": "US-1",
+        "criterio": 2,
+        "cumplido": true,
+        "motivo": "La prioridad está definida como 1 (Critical) en el backlog."
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    },
+    {
+      "id": 26,
+      "momento": "2026-12-09T18:49:53-03:00",
+      "agente": "dev-ana",
+      "rol": "Dev",
+      "ceremonia": "2026-12-09_18-46-34_refinement",
+      "elemento": "US-1",
+      "accion": "registrar_dor",
+      "cambios": [
+        {
+          "campo": "dor criterio 3",
+          "antes": null,
+          "despues": {
+            "cumplido": true,
+            "motivo": "El valor de negocio está explicado y el equipo lo entiende claramente.",
+            "agente": "dev-ana",
+            "rol": "Dev"
+          }
+        }
+      ],
+      "pedido": {
+        "story": "US-1",
+        "criterio": 3,
+        "cumplido": true,
+        "motivo": "El valor de negocio está explicado y el equipo lo entiende claramente."
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    },
+    {
+      "id": 27,
+      "momento": "2026-12-09T18:49:55-03:00",
+      "agente": "dev-ana",
+      "rol": "Dev",
+      "ceremonia": "2026-12-09_18-46-34_refinement",
+      "elemento": "US-1",
+      "accion": "registrar_dor",
+      "cambios": [
+        {
+          "campo": "dor criterio 9",
+          "antes": null,
+          "despues": {
+            "cumplido": true,
+            "motivo": "El equipo sabe cómo mostrar la configuración y rejilla semanal en la Review.",
+            "agente": "dev-ana",
+            "rol": "Dev"
+          }
+        }
+      ],
+      "pedido": {
+        "story": "US-1",
+        "criterio": 9,
+        "cumplido": true,
+        "motivo": "El equipo sabe cómo mostrar la configuración y rejilla semanal en la Review."
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    },
+    {
+      "id": 28,
+      "momento": "2026-12-09T18:50:00-03:00",
+      "agente": "dev-bruno",
+      "rol": "Dev",
+      "ceremonia": "2026-12-09_18-46-34_refinement",
+      "elemento": "US-1",
+      "accion": "registrar_dor",
+      "cambios": [
+        {
+          "campo": "dor criterio 4",
+          "antes": null,
+          "despues": {
+            "cumplido": true,
+            "motivo": "La story está estimada en 5 story points y cabe perfectamente dentro de la capacidad del sprint.",
+            "agente": "dev-bruno",
+            "rol": "Dev"
+          }
+        }
+      ],
+      "pedido": {
+        "story": "US-1",
+        "criterio": 4,
+        "cumplido": true,
+        "motivo": "La story está estimada en 5 story points y cabe perfectamente dentro de la capacidad del sprint."
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    },
+    {
+      "id": 29,
+      "momento": "2026-12-09T18:50:02-03:00",
+      "agente": "dev-bruno",
+      "rol": "Dev",
+      "ceremonia": "2026-12-09_18-46-34_refinement",
+      "elemento": "US-1",
+      "accion": "registrar_dor",
+      "cambios": [
+        {
+          "campo": "dor criterio 6",
+          "antes": null,
+          "despues": {
+            "cumplido": true,
+            "motivo": "Las dependencias y riesgos técnicos de desarrollo han sido identificados y registrados correctamente.",
+            "agente": "dev-bruno",
+            "rol": "Dev"
+          }
+        }
+      ],
+      "pedido": {
+        "story": "US-1",
+        "criterio": 6,
+        "cumplido": true,
+        "motivo": "Las dependencias y riesgos técnicos de desarrollo han sido identificados y registrados correctamente."
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    },
+    {
+      "id": 30,
+      "momento": "2026-12-09T18:50:07-03:00",
+      "agente": "sm",
+      "rol": "SM",
+      "ceremonia": "2026-12-09_18-46-34_refinement",
+      "elemento": "US-1",
+      "accion": "registrar_dor",
+      "cambios": [
+        {
+          "campo": "dor criterio 10",
+          "antes": null,
+          "despues": {
+            "cumplido": true,
+            "motivo": "Hay personas disponibles del equipo para trabajar en US-1 durante el próximo sprint.",
+            "agente": "sm",
+            "rol": "SM"
+          }
+        }
+      ],
+      "pedido": {
+        "story": "US-1",
+        "criterio": 10,
+        "cumplido": true,
+        "motivo": "Hay personas disponibles del equipo para trabajar en US-1 durante el próximo sprint."
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    },
+    {
+      "id": 31,
+      "momento": "2026-12-09T18:50:13-03:00",
+      "agente": "sm",
+      "rol": "SM",
+      "ceremonia": "2026-12-09_18-46-34_refinement",
+      "elemento": "US-1",
+      "accion": "cambiar_estado",
+      "cambios": [
+        {
+          "campo": "estado",
+          "antes": "Refining",
+          "despues": "Ready"
+        }
+      ],
+      "pedido": {
+        "story": "US-1",
+        "estado": "Ready",
+        "motivo_excepcion_dor": null
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    },
+    {
+      "id": 32,
+      "momento": "2026-12-09T18:51:59-03:00",
+      "agente": "dev-ana",
+      "rol": "Dev",
+      "ceremonia": "2026-12-09_18-46-34_refinement",
+      "elemento": "US-3",
+      "accion": "estimar_story",
+      "cambios": [
+        {
+          "campo": "story_points",
+          "antes": null,
+          "despues": 8
+        }
+      ],
+      "pedido": {
+        "story": "US-3",
+        "story_points": 8,
+        "riesgo": null
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    },
+    {
+      "id": 33,
+      "momento": "2026-12-09T18:52:02-03:00",
+      "agente": "ta",
+      "rol": "TA",
+      "ceremonia": "2026-12-09_18-46-34_refinement",
+      "elemento": "US-3",
+      "accion": "crear_registro",
+      "cambios": [
+        {
+          "campo": "registro R-4",
+          "antes": null,
+          "despues": {
+            "tipo": "dependencia",
+            "descripcion": "Dependencia técnica: US-3 depende del correcto funcionamiento del cálculo de huecos y de la configuración de disponibilidad semanal establecida en US-1.",
+            "responsable": "ta",
+            "estado": "abierto"
+          }
+        }
+      ],
+      "pedido": {
+        "story": "US-3",
+        "tipo": "dependencia",
+        "descripcion": "Dependencia técnica: US-3 depende del correcto funcionamiento del cálculo de huecos y de la configuración de disponibilidad semanal establecida en US-1.",
+        "responsable": "ta"
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    },
+    {
+      "id": 34,
+      "momento": "2026-12-09T18:52:05-03:00",
+      "agente": "dev-ana",
+      "rol": "Dev",
+      "ceremonia": "2026-12-09_18-46-34_refinement",
+      "elemento": "US-3",
+      "accion": "crear_registro",
+      "cambios": [
+        {
+          "campo": "registro R-5",
+          "antes": null,
+          "despues": {
+            "tipo": "action item",
+            "descripcion": "Verificar la validación estricta de solapamientos con descanso activo al crear o editar citas en la agenda.",
+            "responsable": "dev-ana",
+            "estado": "abierto"
+          }
+        }
+      ],
+      "pedido": {
+        "story": "US-3",
+        "tipo": "action item",
+        "descripcion": "Verificar la validación estricta de solapamientos con descanso activo al crear o editar citas en la agenda.",
+        "responsable": "dev-ana"
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    },
+    {
+      "id": 35,
+      "momento": "2026-12-09T18:52:12-03:00",
+      "agente": "qe",
+      "rol": "QE",
+      "ceremonia": "2026-12-09_18-46-34_refinement",
+      "elemento": "US-3",
+      "accion": "crear_registro",
+      "cambios": [
+        {
+          "campo": "registro R-6",
+          "antes": null,
+          "despues": {
+            "tipo": "action item",
+            "descripcion": "Verificar mediante pruebas de seguridad e integración que los datos personales de pacientes en US-3 se almacenen y transmitan cifrados y bajo estricto control de acceso.",
+            "responsable": "qe",
+            "estado": "abierto"
+          }
+        }
+      ],
+      "pedido": {
+        "story": "US-3",
+        "tipo": "action item",
+        "descripcion": "Verificar mediante pruebas de seguridad e integración que los datos personales de pacientes en US-3 se almacenen y transmitan cifrados y bajo estricto control de acceso.",
+        "responsable": "qe"
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    },
+    {
+      "id": 36,
+      "momento": "2026-12-09T18:53:09-03:00",
+      "agente": "qe",
+      "rol": "QE",
+      "ceremonia": "2026-12-09_18-46-34_refinement",
+      "elemento": "US-3",
+      "accion": "registrar_dor",
+      "cambios": [
+        {
+          "campo": "dor criterio 5",
+          "antes": null,
+          "despues": {
+            "cumplido": true,
+            "motivo": "Los criterios de aceptación de US-3 son claros y verificables, cubriendo CRUD, solapamiento con descanso activo y privacidad.",
+            "agente": "qe",
+            "rol": "QE"
+          }
+        }
+      ],
+      "pedido": {
+        "story": "US-3",
+        "criterio": 5,
+        "cumplido": true,
+        "motivo": "Los criterios de aceptación de US-3 son claros y verificables, cubriendo CRUD, solapamiento con descanso activo y privacidad."
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    },
+    {
+      "id": 37,
+      "momento": "2026-12-09T18:53:11-03:00",
+      "agente": "qe",
+      "rol": "QE",
+      "ceremonia": "2026-12-09_18-46-34_refinement",
+      "elemento": "US-3",
+      "accion": "registrar_dor",
+      "cambios": [
+        {
+          "campo": "dor criterio 8",
+          "antes": null,
+          "despues": {
+            "cumplido": true,
+            "motivo": "El equipo entiende cómo testear US-3 mediante pruebas unitarias, de integración y E2E (Selenium).",
+            "agente": "qe",
+            "rol": "QE"
+          }
+        }
+      ],
+      "pedido": {
+        "story": "US-3",
+        "criterio": 8,
+        "cumplido": true,
+        "motivo": "El equipo entiende cómo testear US-3 mediante pruebas unitarias, de integración y E2E (Selenium)."
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    },
+    {
+      "id": 38,
+      "momento": "2026-12-09T18:53:31-03:00",
+      "agente": "ta",
+      "rol": "TA",
+      "ceremonia": "2026-12-09_18-46-34_refinement",
+      "elemento": "US-3",
+      "accion": "registrar_dor",
+      "cambios": [
+        {
+          "campo": "dor criterio 7",
+          "antes": null,
+          "despues": {
+            "cumplido": true,
+            "motivo": "Existe un enfoque técnico claro y de alto nivel respaldado por la arquitectura de Django, garantizando acceso privado bajo autenticación HTTPS y protección de datos personales.",
+            "agente": "ta",
+            "rol": "TA"
+          }
+        }
+      ],
+      "pedido": {
+        "story": "US-3",
+        "criterio": 7,
+        "cumplido": true,
+        "motivo": "Existe un enfoque técnico claro y de alto nivel respaldado por la arquitectura de Django, garantizando acceso privado bajo autenticación HTTPS y protección de datos personales."
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    },
+    {
+      "id": 39,
+      "momento": "2026-12-09T18:53:37-03:00",
+      "agente": "dev-ana",
+      "rol": "Dev",
+      "ceremonia": "2026-12-09_18-46-34_refinement",
+      "elemento": "US-3",
+      "accion": "registrar_dor",
+      "cambios": [
+        {
+          "campo": "dor criterio 1",
+          "antes": null,
+          "despues": {
+            "cumplido": true,
+            "motivo": "La story está correctamente redactada como user story con rol, acción y valor de negocio.",
+            "agente": "dev-ana",
+            "rol": "Dev"
+          }
+        }
+      ],
+      "pedido": {
+        "story": "US-3",
+        "criterio": 1,
+        "cumplido": true,
+        "motivo": "La story está correctamente redactada como user story con rol, acción y valor de negocio."
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    },
+    {
+      "id": 40,
+      "momento": "2026-12-09T18:53:40-03:00",
+      "agente": "dev-ana",
+      "rol": "Dev",
+      "ceremonia": "2026-12-09_18-46-34_refinement",
+      "elemento": "US-3",
+      "accion": "registrar_dor",
+      "cambios": [
+        {
+          "campo": "dor criterio 2",
+          "antes": null,
+          "despues": {
+            "cumplido": true,
+            "motivo": "La prioridad está definida como 1 (Critical) en el backlog.",
+            "agente": "dev-ana",
+            "rol": "Dev"
+          }
+        }
+      ],
+      "pedido": {
+        "story": "US-3",
+        "criterio": 2,
+        "cumplido": true,
+        "motivo": "La prioridad está definida como 1 (Critical) en el backlog."
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    },
+    {
+      "id": 41,
+      "momento": "2026-12-09T18:53:43-03:00",
+      "agente": "dev-ana",
+      "rol": "Dev",
+      "ceremonia": "2026-12-09_18-46-34_refinement",
+      "elemento": "US-3",
+      "accion": "registrar_dor",
+      "cambios": [
+        {
+          "campo": "dor criterio 3",
+          "antes": null,
+          "despues": {
+            "cumplido": true,
+            "motivo": "El valor de negocio está explicado y el equipo lo entiende claramente.",
+            "agente": "dev-ana",
+            "rol": "Dev"
+          }
+        }
+      ],
+      "pedido": {
+        "story": "US-3",
+        "criterio": 3,
+        "cumplido": true,
+        "motivo": "El valor de negocio está explicado y el equipo lo entiende claramente."
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    },
+    {
+      "id": 42,
+      "momento": "2026-12-09T18:53:52-03:00",
+      "agente": "dev-ana",
+      "rol": "Dev",
+      "ceremonia": "2026-12-09_18-46-34_refinement",
+      "elemento": "US-3",
+      "accion": "registrar_dor",
+      "cambios": [
+        {
+          "campo": "dor criterio 9",
+          "antes": null,
+          "despues": {
+            "cumplido": true,
+            "motivo": "El equipo sabe cómo mostrar la gestión segura de citas y solapamientos en la Review.",
+            "agente": "dev-ana",
+            "rol": "Dev"
+          }
+        }
+      ],
+      "pedido": {
+        "story": "US-3",
+        "criterio": 9,
+        "cumplido": true,
+        "motivo": "El equipo sabe cómo mostrar la gestión segura de citas y solapamientos en la Review."
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    },
+    {
+      "id": 43,
+      "momento": "2026-12-09T18:53:57-03:00",
+      "agente": "dev-bruno",
+      "rol": "Dev",
+      "ceremonia": "2026-12-09_18-46-34_refinement",
+      "elemento": "US-3",
+      "accion": "registrar_dor",
+      "cambios": [
+        {
+          "campo": "dor criterio 4",
+          "antes": null,
+          "despues": {
+            "cumplido": true,
+            "motivo": "La story está estimada en 8 story points y cabe perfectamente dentro de la capacidad del sprint.",
+            "agente": "dev-bruno",
+            "rol": "Dev"
+          }
+        }
+      ],
+      "pedido": {
+        "story": "US-3",
+        "criterio": 4,
+        "cumplido": true,
+        "motivo": "La story está estimada en 8 story points y cabe perfectamente dentro de la capacidad del sprint."
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    },
+    {
+      "id": 44,
+      "momento": "2026-12-09T18:53:59-03:00",
+      "agente": "dev-bruno",
+      "rol": "Dev",
+      "ceremonia": "2026-12-09_18-46-34_refinement",
+      "elemento": "US-3",
+      "accion": "registrar_dor",
+      "cambios": [
+        {
+          "campo": "dor criterio 6",
+          "antes": null,
+          "despues": {
+            "cumplido": true,
+            "motivo": "Las dependencias técnicas con US-1 y los registros de riesgos y action items han sido identificados correctamente.",
+            "agente": "dev-bruno",
+            "rol": "Dev"
+          }
+        }
+      ],
+      "pedido": {
+        "story": "US-3",
+        "criterio": 6,
+        "cumplido": true,
+        "motivo": "Las dependencias técnicas con US-1 y los registros de riesgos y action items han sido identificados correctamente."
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    },
+    {
+      "id": 45,
+      "momento": "2026-12-09T18:54:03-03:00",
+      "agente": "sm",
+      "rol": "SM",
+      "ceremonia": "2026-12-09_18-46-34_refinement",
+      "elemento": "US-3",
+      "accion": "registrar_dor",
+      "cambios": [
+        {
+          "campo": "dor criterio 10",
+          "antes": null,
+          "despues": {
+            "cumplido": true,
+            "motivo": "Hay personas disponibles del equipo para trabajar en US-3 durante el próximo sprint.",
+            "agente": "sm",
+            "rol": "SM"
+          }
+        }
+      ],
+      "pedido": {
+        "story": "US-3",
+        "criterio": 10,
+        "cumplido": true,
+        "motivo": "Hay personas disponibles del equipo para trabajar en US-3 durante el próximo sprint."
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    },
+    {
+      "id": 46,
+      "momento": "2026-12-09T18:54:18-03:00",
+      "agente": "sm",
+      "rol": "SM",
+      "ceremonia": "2026-12-09_18-46-34_refinement",
+      "elemento": "US-3",
+      "accion": "cambiar_estado",
+      "cambios": [
+        {
+          "campo": "estado",
+          "antes": "Refining",
+          "despues": "Ready"
+        }
+      ],
+      "pedido": {
+        "story": "US-3",
+        "estado": "Ready",
+        "motivo_excepcion_dor": null
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    },
+    {
+      "id": 47,
+      "momento": "2026-12-09T18:56:14-03:00",
+      "agente": "dev-ana",
+      "rol": "Dev",
+      "ceremonia": "2026-12-09_18-46-34_refinement",
+      "elemento": "US-2",
+      "accion": "estimar_story",
+      "cambios": [
+        {
+          "campo": "story_points",
+          "antes": null,
+          "despues": 3
+        }
+      ],
+      "pedido": {
+        "story": "US-2",
+        "story_points": 3,
+        "riesgo": null
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    },
+    {
+      "id": 48,
+      "momento": "2026-12-09T18:56:29-03:00",
+      "agente": "dev-ana",
+      "rol": "Dev",
+      "ceremonia": "2026-12-09_18-46-34_refinement",
+      "elemento": "US-2",
+      "accion": "crear_registro",
+      "cambios": [
+        {
+          "campo": "registro R-7",
+          "antes": null,
+          "despues": {
+            "tipo": "action item",
+            "descripcion": "Verificar que la activación de vacaciones bloquee correctamente la generación de huecos y la toma de citas en US-3.",
+            "responsable": "dev-ana",
+            "estado": "abierto"
+          }
+        }
+      ],
+      "pedido": {
+        "story": "US-2",
+        "tipo": "action item",
+        "descripcion": "Verificar que la activación de vacaciones bloquee correctamente la generación de huecos y la toma de citas en US-3.",
+        "responsable": "dev-ana"
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    },
+    {
+      "id": 49,
+      "momento": "2026-12-09T18:56:40-03:00",
+      "agente": "dev-bruno",
+      "rol": "Dev",
+      "ceremonia": "2026-12-09_18-46-34_refinement",
+      "elemento": "US-2",
+      "accion": "crear_registro",
+      "cambios": [
+        {
+          "campo": "registro R-8",
+          "antes": null,
+          "despues": {
+            "tipo": "riesgo",
+            "descripcion": "Riesgo técnico: posibles solapamientos o conflictos con citas ya confirmadas al activar periodos de vacaciones en US-2.",
+            "responsable": "ta",
+            "estado": "abierto"
+          }
+        }
+      ],
+      "pedido": {
+        "story": "US-2",
+        "tipo": "riesgo",
+        "descripcion": "Riesgo técnico: posibles solapamientos o conflictos con citas ya confirmadas al activar periodos de vacaciones en US-2.",
+        "responsable": "ta"
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    },
+    {
+      "id": 50,
+      "momento": "2026-12-09T18:56:52-03:00",
+      "agente": "qe",
+      "rol": "QE",
+      "ceremonia": "2026-12-09_18-46-34_refinement",
+      "elemento": "US-2",
+      "accion": "crear_registro",
+      "cambios": [
+        {
+          "campo": "registro R-9",
+          "antes": null,
+          "despues": {
+            "tipo": "action item",
+            "descripcion": "Validar mediante pruebas de integración que la activación de vacaciones impida correctamente la reserva de nuevos huecos y maneje avisos si existen citas previas.",
+            "responsable": "qe",
+            "estado": "abierto"
+          }
+        }
+      ],
+      "pedido": {
+        "story": "US-2",
+        "tipo": "action item",
+        "descripcion": "Validar mediante pruebas de integración que la activación de vacaciones impida correctamente la reserva de nuevos huecos y maneje avisos si existen citas previas.",
+        "responsable": "qe"
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    },
+    {
+      "id": 51,
+      "momento": "2026-12-09T18:57:39-03:00",
+      "agente": "qe",
+      "rol": "QE",
+      "ceremonia": "2026-12-09_18-46-34_refinement",
+      "elemento": "US-2",
+      "accion": "registrar_dor",
+      "cambios": [
+        {
+          "campo": "dor criterio 5",
+          "antes": null,
+          "despues": {
+            "cumplido": true,
+            "motivo": "Los criterios de aceptación de US-2 son claros, verificables y cubren validación de fechas y pausa de huecos.",
+            "agente": "qe",
+            "rol": "QE"
+          }
+        }
+      ],
+      "pedido": {
+        "story": "US-2",
+        "criterio": 5,
+        "cumplido": true,
+        "motivo": "Los criterios de aceptación de US-2 son claros, verificables y cubren validación de fechas y pausa de huecos."
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    },
+    {
+      "id": 52,
+      "momento": "2026-12-09T18:57:40-03:00",
+      "agente": "qe",
+      "rol": "QE",
+      "ceremonia": "2026-12-09_18-46-34_refinement",
+      "elemento": "US-2",
+      "accion": "registrar_dor",
+      "cambios": [
+        {
+          "campo": "dor criterio 8",
+          "antes": null,
+          "despues": {
+            "cumplido": true,
+            "motivo": "El equipo comprende cómo testear US-2 mediante pruebas funcionales de rangos y validación de huecos bloqueados.",
+            "agente": "qe",
+            "rol": "QE"
+          }
+        }
+      ],
+      "pedido": {
+        "story": "US-2",
+        "criterio": 8,
+        "cumplido": true,
+        "motivo": "El equipo comprende cómo testear US-2 mediante pruebas funcionales de rangos y validación de huecos bloqueados."
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    },
+    {
+      "id": 53,
+      "momento": "2026-12-09T18:57:53-03:00",
+      "agente": "ta",
+      "rol": "TA",
+      "ceremonia": "2026-12-09_18-46-34_refinement",
+      "elemento": "US-2",
+      "accion": "registrar_dor",
+      "cambios": [
+        {
+          "campo": "dor criterio 7",
+          "antes": null,
+          "despues": {
+            "cumplido": true,
+            "motivo": "Existe un enfoque técnico claro y de alto nivel basado en la persistencia de rangos de fechas de pausa en el modelo de datos para invalidar dinámicamente la generación de huecos.",
+            "agente": "ta",
+            "rol": "TA"
+          }
+        }
+      ],
+      "pedido": {
+        "story": "US-2",
+        "criterio": 7,
+        "cumplido": true,
+        "motivo": "Existe un enfoque técnico claro y de alto nivel basado en la persistencia de rangos de fechas de pausa en el modelo de datos para invalidar dinámicamente la generación de huecos."
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    },
+    {
+      "id": 54,
+      "momento": "2026-12-09T18:58:05-03:00",
+      "agente": "dev-ana",
+      "rol": "Dev",
+      "ceremonia": "2026-12-09_18-46-34_refinement",
+      "elemento": "US-2",
+      "accion": "registrar_dor",
+      "cambios": [
+        {
+          "campo": "dor criterio 1",
+          "antes": null,
+          "despues": {
+            "cumplido": true,
+            "motivo": "La story está redactada correctamente como user story especificando rol, acción y valor de negocio.",
+            "agente": "dev-ana",
+            "rol": "Dev"
+          }
+        }
+      ],
+      "pedido": {
+        "story": "US-2",
+        "criterio": 1,
+        "cumplido": true,
+        "motivo": "La story está redactada correctamente como user story especificando rol, acción y valor de negocio."
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    },
+    {
+      "id": 55,
+      "momento": "2026-12-09T18:58:12-03:00",
+      "agente": "dev-ana",
+      "rol": "Dev",
+      "ceremonia": "2026-12-09_18-46-34_refinement",
+      "elemento": "US-2",
+      "accion": "registrar_dor",
+      "cambios": [
+        {
+          "campo": "dor criterio 2",
+          "antes": null,
+          "despues": {
+            "cumplido": true,
+            "motivo": "La prioridad está definida como 2 (High) en el backlog.",
+            "agente": "dev-ana",
+            "rol": "Dev"
+          }
+        }
+      ],
+      "pedido": {
+        "story": "US-2",
+        "criterio": 2,
+        "cumplido": true,
+        "motivo": "La prioridad está definida como 2 (High) en el backlog."
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    },
+    {
+      "id": 56,
+      "momento": "2026-12-09T18:58:17-03:00",
+      "agente": "dev-ana",
+      "rol": "Dev",
+      "ceremonia": "2026-12-09_18-46-34_refinement",
+      "elemento": "US-2",
+      "accion": "registrar_dor",
+      "cambios": [
+        {
+          "campo": "dor criterio 3",
+          "antes": null,
+          "despues": {
+            "cumplido": true,
+            "motivo": "El valor de negocio está explicado y el equipo entiende la importancia de pausar la agenda.",
+            "agente": "dev-ana",
+            "rol": "Dev"
+          }
+        }
+      ],
+      "pedido": {
+        "story": "US-2",
+        "criterio": 3,
+        "cumplido": true,
+        "motivo": "El valor de negocio está explicado y el equipo entiende la importancia de pausar la agenda."
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    },
+    {
+      "id": 57,
+      "momento": "2026-12-09T18:58:23-03:00",
+      "agente": "dev-ana",
+      "rol": "Dev",
+      "ceremonia": "2026-12-09_18-46-34_refinement",
+      "elemento": "US-2",
+      "accion": "registrar_dor",
+      "cambios": [
+        {
+          "campo": "dor criterio 9",
+          "antes": null,
+          "despues": {
+            "cumplido": true,
+            "motivo": "El equipo sabe cómo mostrar el funcionamiento de la pausa de vacaciones y la validación de fechas en la Review.",
+            "agente": "dev-ana",
+            "rol": "Dev"
+          }
+        }
+      ],
+      "pedido": {
+        "story": "US-2",
+        "criterio": 9,
+        "cumplido": true,
+        "motivo": "El equipo sabe cómo mostrar el funcionamiento de la pausa de vacaciones y la validación de fechas en la Review."
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    },
+    {
+      "id": 58,
+      "momento": "2026-12-09T18:58:33-03:00",
+      "agente": "dev-bruno",
+      "rol": "Dev",
+      "ceremonia": "2026-12-09_18-46-34_refinement",
+      "elemento": "US-2",
+      "accion": "registrar_dor",
+      "cambios": [
+        {
+          "campo": "dor criterio 4",
+          "antes": null,
+          "despues": {
+            "cumplido": true,
+            "motivo": "La story está estimada en 3 story points y cabe perfectamente en la capacidad del sprint.",
+            "agente": "dev-bruno",
+            "rol": "Dev"
+          }
+        }
+      ],
+      "pedido": {
+        "story": "US-2",
+        "criterio": 4,
+        "cumplido": true,
+        "motivo": "La story está estimada en 3 story points y cabe perfectamente en la capacidad del sprint."
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    },
+    {
+      "id": 59,
+      "momento": "2026-12-09T18:58:35-03:00",
+      "agente": "dev-bruno",
+      "rol": "Dev",
+      "ceremonia": "2026-12-09_18-46-34_refinement",
+      "elemento": "US-2",
+      "accion": "registrar_dor",
+      "cambios": [
+        {
+          "campo": "dor criterio 6",
+          "antes": null,
+          "despues": {
+            "cumplido": true,
+            "motivo": "Las dependencias, riesgos (R-8) y action items (R-7, R-9) están identificados y registrados correctamente.",
+            "agente": "dev-bruno",
+            "rol": "Dev"
+          }
+        }
+      ],
+      "pedido": {
+        "story": "US-2",
+        "criterio": 6,
+        "cumplido": true,
+        "motivo": "Las dependencias, riesgos (R-8) y action items (R-7, R-9) están identificados y registrados correctamente."
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    },
+    {
+      "id": 60,
+      "momento": "2026-12-09T18:58:55-03:00",
+      "agente": "sm",
+      "rol": "SM",
+      "ceremonia": "2026-12-09_18-46-34_refinement",
+      "elemento": "US-2",
+      "accion": "registrar_dor",
+      "cambios": [
+        {
+          "campo": "dor criterio 10",
+          "antes": null,
+          "despues": {
+            "cumplido": true,
+            "motivo": "Hay personas disponibles del equipo para trabajar en US-2 durante el próximo sprint.",
+            "agente": "sm",
+            "rol": "SM"
+          }
+        }
+      ],
+      "pedido": {
+        "story": "US-2",
+        "criterio": 10,
+        "cumplido": true,
+        "motivo": "Hay personas disponibles del equipo para trabajar en US-2 durante el próximo sprint."
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    },
+    {
+      "id": 61,
+      "momento": "2026-12-09T18:59:09-03:00",
+      "agente": "sm",
+      "rol": "SM",
+      "ceremonia": "2026-12-09_18-46-34_refinement",
+      "elemento": "US-2",
+      "accion": "cambiar_estado",
+      "cambios": [
+        {
+          "campo": "estado",
+          "antes": "Refining",
+          "despues": "Ready"
+        }
+      ],
+      "pedido": {
+        "story": "US-2",
+        "estado": "Ready",
+        "motivo_excepcion_dor": null
+      },
+      "resultado": "aceptado",
+      "motivo_rechazo": null,
+      "intervencion_humana": false
+    }
+  ],
+  "cadena": "2026-12-09_18-42-45_cadena",
+  "vuelta": 1,
+  "contexto_recortado": [],
+  "documento": "fundamentos.md",
+  "compuerta": null,
+  "sprint": null,
+  "rechazos_motor": []
+}

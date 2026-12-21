@@ -1,0 +1,158 @@
+{
+  "version": 1,
+  "id": "2026-12-06_11-32-30_fundamentos",
+  "ceremonia": "fundamentos",
+  "objetivo": "Definir los fundamentos técnicos de la Feature: principios técnicos, decisiones y preguntas abiertas, a partir de la Feature y de los requerimientos técnicos dados, y dejarlos en un documento que usan las ceremonias siguientes.",
+  "participantes": {
+    "ta": "Tech Architect",
+    "qe": "Quality Engineer",
+    "po": "Product Owner",
+    "sm": "Scrum Master"
+  },
+  "inicio": "2026-12-06T11:32:30-03:00",
+  "fin": "2026-12-06T11:32:48-03:00",
+  "proveedor": "compatible",
+  "modelo": "gemini-3.5-flash-lite",
+  "limites": {
+    "max_turnos": 20,
+    "max_stories": null,
+    "pasos": {
+      "Aportes": {
+        "max_vueltas": 2
+      }
+    },
+    "max_fallidos_seguidos": 6
+  },
+  "como_termino": "completa",
+  "motivo": null,
+  "turnos_usados": 9,
+  "candidatas": [],
+  "no_tratadas": [],
+  "pasos": [
+    {
+      "numero": "1",
+      "nombre": "Propuesta técnica",
+      "tipo": "exposicion",
+      "story": null,
+      "termino_por": "completo",
+      "turnos": [
+        {
+          "numero": 1,
+          "agente": "ta",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Principios técnicos:\n- Código limpio y mantenible con Python 3.13 y formato estricto usando ruff.\n- Persistencia local y liviana con SQLite en un archivo local, utilizando una base de datos en memoria para pruebas aisladas con pytest.\n- Arquitectura simple de un solo archivo de arranque con un framework web liviano.\n\nDecisiones:\n- Utilizar SQLite y SQLAlchemy (o sqlite3 nativo) para la persistencia de tareas con vencimiento opcional.\n- Estructurar las pruebas con pytest para garantizar la cobertura de creación, completado, ordenamiento y borrado de tareas.\n\nPreguntas abiertas y riesgos:\n- Riesgo: Definir el framework web exacto (por ejemplo, Flask o FastAPI) para asegurar la compatibilidad con el formato de un solo archivo de arranque.\n- Pregunta: ¿Existe algún requerimiento específico de paginación o límite de visualización para la lista de tareas?",
+          "momento": "2026-12-06T11:32:34-03:00"
+        }
+      ],
+      "estimacion": null
+    },
+    {
+      "numero": "2",
+      "nombre": "Aportes",
+      "tipo": "discusion",
+      "story": null,
+      "termino_por": "sin_aportes",
+      "turnos": [
+        {
+          "numero": 2,
+          "agente": "qe",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Para asegurar la calidad desde el inicio, propongo que definamos un estándar de cobertura mínima del 80% con `pytest` y que utilicemos pruebas unitarias y de integración sobre la base en memoria en cada ejecución. Además, sugiero incluir casos de prueba específicos para fechas límite (vencidas, hoy, futuras) y verificar que `ruff` pase sin errores de estilo antes de cada entrega.",
+          "momento": "2026-12-06T11:32:36-03:00"
+        },
+        {
+          "numero": 3,
+          "agente": "po",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Los requisitos no funcionales propuestos por el QE (cobertura mínima del 80%, pruebas con base en memoria y validación con `ruff`) me parecen adecuados y alineados con la simplicidad de la Feature F-1. Para el negocio, es clave que el rendimiento al ordenar y destacar las tareas vencidas sea inmediato (sin demoras perceptibles) y que la validación de fechas (vencidas, hoy, futuras) sea totalmente robusta para evitar confusiones al usuario. Por mi parte, no tengo más agregados.",
+          "momento": "2026-12-06T11:32:38-03:00"
+        },
+        {
+          "numero": 4,
+          "agente": "ta",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Integro los aportes del QE y del PO: adoptamos el estándar de cobertura mínima del 80% con `pytest`, la validación de estilo con `ruff` y aseguramos que las consultas de ordenamiento y filtrado de tareas vencidas sean eficientes y robustas en SQLite.",
+          "momento": "2026-12-06T11:32:39-03:00"
+        },
+        {
+          "numero": 5,
+          "agente": "qe",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-06T11:32:40-03:00"
+        },
+        {
+          "numero": 6,
+          "agente": "po",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-06T11:32:42-03:00"
+        },
+        {
+          "numero": 7,
+          "agente": "ta",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-06T11:32:44-03:00"
+        }
+      ],
+      "estimacion": null
+    },
+    {
+      "numero": "3",
+      "nombre": "Documento de fundamentos",
+      "tipo": "documento",
+      "story": null,
+      "termino_por": "completo",
+      "turnos": [
+        {
+          "numero": 8,
+          "agente": "ta",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "# Principios técnicos\n- Código limpio, mantenible y verificado estrictamente con Python 3.13 y `ruff`.\n- Arquitectura simple basada en un framework web liviano de un solo archivo de arranque.\n- Calidad respaldada por `pytest` con un objetivo de cobertura mínima del 80% y uso de bases de datos en memoria para pruebas aisladas.\n- Rendimiento óptimo en el ordenamiento y filtrado de tareas vencidas, del día y futuras.\n\n# Decisiones\n- Utilizar SQLite para la persistencia local y una base en memoria para la ejecución de pruebas.\n- Incorporar validaciones estrictas de fechas y estados de tareas para asegurar una experiencia de usuario clara y sin demoras.\n- Mantener la solución sin servicios externos, corriendo íntegramente en la máquina de desarrollo.\n\n# Preguntas abiertas y riesgos\n- Riesgo: Definir el framework web exacto (por ejemplo, Flask o FastAPI) para ajustarse al formato de un solo archivo de arranque.\n- Pregunta: ¿Se requerirá algún manejo especial de zonas horarias para las fechas de vencimiento de las tareas?",
+          "momento": "2026-12-06T11:32:46-03:00"
+        }
+      ],
+      "estimacion": null
+    },
+    {
+      "numero": "4",
+      "nombre": "Cierre",
+      "tipo": "cierre",
+      "story": null,
+      "termino_por": "completo",
+      "turnos": [
+        {
+          "numero": 9,
+          "agente": "sm",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "**Decisiones**\n- Se revisaron los requerimientos técnicos para la Feature F-1 (Python 3.13, framework liviano, SQLite, pytest, ruff, sin servicios externos).\n\n**Pendiente**\n- Ninguna pregunta abierta al finalizar la sesión.",
+          "momento": "2026-12-06T11:32:48-03:00"
+        }
+      ],
+      "estimacion": null
+    }
+  ],
+  "resultados": [],
+  "cierre": {
+    "disponible": true,
+    "resumen": "**Decisiones**\n- Se revisaron los requerimientos técnicos para la Feature F-1 (Python 3.13, framework liviano, SQLite, pytest, ruff, sin servicios externos).\n\n**Pendiente**\n- Ninguna pregunta abierta al finalizar la sesión."
+  },
+  "cambios_tablero": [],
+  "cadena": "2026-12-06_11-32-30_cadena",
+  "vuelta": 1,
+  "contexto_recortado": [],
+  "documento": "fundamentos.md",
+  "compuerta": null,
+  "sprint": null,
+  "rechazos_motor": []
+}

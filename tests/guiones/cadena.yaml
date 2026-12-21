@@ -1,0 +1,728 @@
+# Guion del modelo falso para la cadena completa (spec 004, tests/test_cadena_punta_a_punta.py).
+# Dos tramos, como dos días con la cuota diaria: en el `tramo-1` el guion no tiene respuestas para
+# el paso "Aclaración" del Refinement #1, así que los seis turnos fallan y la cadena se corta; en el
+# `tramo-2` se vuelven a levantar los agentes con el guion completo y la cadena sigue.
+# Tablero: una Feature de prueba (F-1) y ninguna story; la cadena corre con `--stories 2`.
+# Cada respuesta se usa una sola vez, en orden, cuando su `cuando` está en el mensaje: los turnos
+# de cada paso traen "Paso: <nombre>". Una respuesta con `llamadas` necesita otra a continuación
+# con el texto final del turno. Textos de prueba propios (sala limpia).
+tramo-1:
+  sm:
+  - cuando: 'Paso: Preguntas con dueño'
+    texto: Paso.
+  - cuando: 'Paso: Preguntas con dueño'
+    texto: Paso.
+  - cuando: 'Paso: Preguntas con dueño'
+    texto: Paso.
+  - cuando: 'Paso: Cierre'
+    texto: 'Decisiones: base simple y pruebas automáticas. Pendiente: nada.'
+  - cuando: 'Paso: Cierre'
+    texto: 'Decisiones: dos stories nuevas. Pendiente: prioridades.'
+  - cuando: 'Paso: Cierre'
+    texto: 'Decisiones: US-1 y US-2 aprobadas. Pendiente: refinamiento.'
+  - cuando: 'Paso: Ajuste de candidatas'
+    texto: Paso.
+  po:
+  - cuando: 'Paso: Preguntas con dueño'
+    texto: Paso.
+  - cuando: 'Paso: Preguntas con dueño'
+    texto: Paso.
+  - cuando: 'Paso: Preguntas con dueño'
+    texto: Paso.
+  - cuando: 'Paso: Criterio 9'
+    texto: Paso.
+  - cuando: 'Paso: Criterio 9'
+    texto: Paso.
+  - cuando: 'Paso: Criterio 9'
+    texto: Paso.
+  - cuando: 'Paso: Aportes'
+    texto: Paso.
+  - cuando: 'Paso: Aportes'
+    texto: Paso.
+  - cuando: 'Paso: Escritura'
+    llamadas:
+    - herramienta: crear_story
+      argumentos:
+        feature: F-1
+        titulo: Tarea de prueba 1
+        descripcion: Como persona de prueba, quiero la capacidad 1, para organizar mis tareas.
+        criterios_aceptacion: Dado que abro la lista, cuando uso la capacidad 1, entonces la veo.
+    - herramienta: crear_story
+      argumentos:
+        feature: F-1
+        titulo: Tarea de prueba 2
+        descripcion: Como persona de prueba, quiero la capacidad 2, para organizar mis tareas.
+        criterios_aceptacion: Dado que abro la lista, cuando uso la capacidad 2, entonces la veo.
+    - herramienta: crear_story
+      argumentos:
+        feature: F-1
+        titulo: Tarea de prueba 3
+        descripcion: Como persona de prueba, quiero la capacidad 3, para organizar mis tareas.
+        criterios_aceptacion: Dado que abro la lista, cuando uso la capacidad 3, entonces la veo.
+  - cuando: 'Paso: Escritura'
+    texto: Creé las stories de la Feature.
+  - cuando: 'Paso: Revisión'
+    texto: Paso.
+  - cuando: 'Paso: Propuesta de prioridades'
+    llamadas:
+    - herramienta: editar_story
+      argumentos:
+        story: US-1
+        prioridad: 1
+    - herramienta: editar_story
+      argumentos:
+        story: US-2
+        prioridad: 2
+  - cuando: 'Paso: Propuesta de prioridades'
+    texto: Propongo US-1 primero y US-2 después.
+  - cuando: 'Paso: Opiniones'
+    texto: Paso.
+  - cuando: 'Paso: Decisión'
+    llamadas:
+    - herramienta: cambiar_estado
+      argumentos:
+        story: US-1
+        estado: Prioritized
+    - herramienta: cambiar_estado
+      argumentos:
+        story: US-2
+        estado: Prioritized
+  - cuando: 'Paso: Decisión'
+    texto: 'Aprobé las dos.
+
+      US-1: Prioritized, prioridad 1
+
+      US-2: Prioritized, prioridad 2'
+  - cuando: 'Paso: Presentación de candidatas'
+    llamadas:
+    - herramienta: cambiar_estado
+      argumentos:
+        story: US-1
+        estado: Refining
+    - herramienta: cambiar_estado
+      argumentos:
+        story: US-2
+        estado: Refining
+  - cuando: 'Paso: Presentación de candidatas'
+    texto: Presento US-1 y US-2 en orden de prioridad. Las pasé a Refining.
+  - cuando: 'Paso: Ajuste de candidatas'
+    texto: Paso.
+  ta:
+  - cuando: 'Paso: Preguntas con dueño'
+    texto: Paso.
+  - cuando: 'Paso: Preguntas con dueño'
+    texto: Paso.
+  - cuando: 'Paso: Preguntas con dueño'
+    texto: Paso.
+  - cuando: 'Paso: Registrar respuestas'
+    texto: Paso.
+  - cuando: 'Paso: Registrar respuestas'
+    texto: Paso.
+  - cuando: 'Paso: Registrar respuestas'
+    texto: Paso.
+  - cuando: 'Paso: Actualizar fundamentos'
+    texto: "# Fundamentos técnicos\n\n## Principios técnicos\n\n- Actualizado en Story Writing 1."
+  - cuando: 'Paso: Propuesta técnica'
+    texto: Propongo una base simple y pruebas automáticas.
+  - cuando: 'Paso: Aportes'
+    texto: Paso.
+  - cuando: 'Paso: Aportes'
+    texto: Paso.
+  - cuando: 'Paso: Documento de fundamentos'
+    texto: '# Fundamentos técnicos
+
+
+      ## Principios técnicos
+
+      - Lo más simple que funcione.
+
+
+      ## Decisiones
+
+      - Base de datos local.
+
+
+      ## Preguntas abiertas y riesgos
+
+      - Ninguna.'
+  - cuando: 'Paso: Revisión'
+    texto: Paso.
+  - cuando: 'Paso: Opiniones'
+    texto: Paso.
+  - cuando: 'Paso: Ajuste de candidatas'
+    texto: Paso.
+  qe:
+  - cuando: 'Paso: Aportes'
+    texto: Propongo pruebas automáticas con una base en memoria.
+  - cuando: 'Paso: Aportes'
+    texto: Paso.
+  - cuando: 'Paso: Revisión'
+    texto: Paso.
+  - cuando: 'Paso: Opiniones'
+    texto: Paso.
+  - cuando: 'Paso: Ajuste de candidatas'
+    texto: Paso.
+  dev-ana:
+  - cuando: 'Paso: Revisión del DoR'
+    texto: Paso.
+  - cuando: 'Paso: Revisión del DoR'
+    texto: Paso.
+  - cuando: 'Paso: Revisión del DoR'
+    texto: Paso.
+  - cuando: 'Paso: Criterio 9'
+    texto: Paso.
+  - cuando: 'Paso: Criterio 9'
+    texto: Paso.
+  - cuando: 'Paso: Criterio 9'
+    texto: Paso.
+  - cuando: 'Paso: Ajuste de candidatas'
+    texto: Paso.
+  dev-bruno:
+  - cuando: 'Paso: Revisión del DoR'
+    texto: Paso.
+  - cuando: 'Paso: Revisión del DoR'
+    texto: Paso.
+  - cuando: 'Paso: Revisión del DoR'
+    texto: Paso.
+  - cuando: 'Paso: Ajuste de candidatas'
+    texto: Paso.
+tramo-2:
+  sm:
+  - cuando: 'Paso: Preguntas con dueño'
+    texto: Paso.
+  - cuando: 'Paso: Preguntas con dueño'
+    texto: Paso.
+  - cuando: 'Paso: Preguntas con dueño'
+    texto: Paso.
+  - cuando: 'Paso: Ajuste de candidatas'
+    texto: Paso.
+  - cuando: 'Paso: Aclaración'
+    texto: Paso.
+  - cuando: 'Paso: Dependencias'
+    texto: Paso.
+  - cuando: 'Paso: Registro del DoR'
+    llamadas:
+    - herramienta: registrar_dor
+      argumentos:
+        story: US-1
+        criterio: 10
+        cumplido: true
+        motivo: Revisado en la prueba.
+  - cuando: 'Paso: Registro del DoR'
+    texto: Registré el criterio 10.
+  - cuando: 'Paso: Ready'
+    llamadas:
+    - herramienta: cambiar_estado
+      argumentos:
+        story: US-1
+        estado: Ready
+  - cuando: 'Paso: Ready'
+    texto: US-1 cumple el DoR y tiene story points. La pasé a Ready.
+  - cuando: 'Paso: Aclaración'
+    texto: Paso.
+  - cuando: 'Paso: Dependencias'
+    texto: Paso.
+  - cuando: 'Paso: Registro del DoR'
+    texto: Paso.
+  - cuando: 'Paso: Ready'
+    texto: 'US-2 no cumple todavía el DoR: falta el criterio 8. Queda en Refining.'
+  - cuando: 'Paso: Cierre'
+    texto: 'Decisiones: US-1 quedó Ready. Pendiente: US-2 falta el criterio 8.'
+  - cuando: 'Paso: Cierre'
+    texto: 'Decisiones: US-2 corregida. Pendiente: refinarla de nuevo.'
+  - cuando: 'Paso: Ajuste de candidatas'
+    texto: Paso.
+  - cuando: 'Paso: Aclaración'
+    texto: Paso.
+  - cuando: 'Paso: Dependencias'
+    texto: Paso.
+  - cuando: 'Paso: Registro del DoR'
+    llamadas:
+    - herramienta: registrar_dor
+      argumentos:
+        story: US-2
+        criterio: 10
+        cumplido: true
+        motivo: Revisado en la prueba.
+  - cuando: 'Paso: Registro del DoR'
+    texto: Registré el criterio 10.
+  - cuando: 'Paso: Ready'
+    llamadas:
+    - herramienta: cambiar_estado
+      argumentos:
+        story: US-2
+        estado: Ready
+  - cuando: 'Paso: Ready'
+    texto: US-2 cumple el DoR y tiene story points. La pasé a Ready.
+  - cuando: 'Paso: Cierre'
+    texto: 'Decisiones: US-2 quedó Ready. Pendiente: nada.'
+  - cuando: 'Paso: Compuerta y faltantes'
+    texto: 'La compuerta se cumplió: las dos candidatas están listas.'
+  - cuando: 'Paso: Creación del sprint'
+    llamadas:
+    - herramienta: crear_sprint
+      argumentos:
+        nombre: Sprint 1
+        inicio: '2026-12-07'
+        fin: '2026-12-20'
+        capacity: 24
+  - cuando: 'Paso: Creación del sprint'
+    texto: Creé el sprint de la ceremonia.
+  - cuando: 'Paso: Sprint goal'
+    texto: Paso.
+  - cuando: 'Paso: Registro del sprint goal'
+    llamadas:
+    - herramienta: editar_sprint
+      argumentos:
+        sprint: S-1
+        sprint_goal: Usar la lista de tareas de punta a punta.
+  - cuando: 'Paso: Registro del sprint goal'
+    texto: Registré el sprint goal.
+  - cuando: 'Paso: Cierre'
+    texto: 'Decisiones: sprint creado y dos stories comprometidas. Pendiente: nada.'
+  po:
+  - cuando: 'Paso: Preguntas con dueño'
+    texto: Paso.
+  - cuando: 'Paso: Preguntas con dueño'
+    texto: Paso.
+  - cuando: 'Paso: Preguntas con dueño'
+    texto: Paso.
+  - cuando: 'Paso: Criterio 9'
+    texto: Paso.
+  - cuando: 'Paso: Criterio 9'
+    texto: Paso.
+  - cuando: 'Paso: Criterio 9'
+    texto: Paso.
+  - cuando: 'Paso: Presentación de candidatas'
+    texto: Presento las candidatas en orden.
+  - cuando: 'Paso: Ajuste de candidatas'
+    texto: Paso.
+  - cuando: 'Paso: Aclaración'
+    texto: Paso.
+  - cuando: 'Paso: Dependencias'
+    texto: Paso.
+  - cuando: 'Paso: Aclaración'
+    texto: Paso.
+  - cuando: 'Paso: Dependencias'
+    texto: Paso.
+  - cuando: 'Paso: Escritura'
+    llamadas:
+    - herramienta: editar_story
+      argumentos:
+        story: US-2
+        criterios_aceptacion: Dado que abro la lista, cuando falla la carga, entonces veo un mensaje de
+          error. Dado que abro la lista, cuando uso la capacidad 2, entonces la veo.
+  - cuando: 'Paso: Escritura'
+    texto: Corregí los criterios de US-2.
+  - cuando: 'Paso: Revisión'
+    texto: Paso.
+  - cuando: 'Paso: Presentación de candidatas'
+    texto: Presento las candidatas en orden.
+  - cuando: 'Paso: Ajuste de candidatas'
+    texto: Paso.
+  - cuando: 'Paso: Aclaración'
+    texto: Paso.
+  - cuando: 'Paso: Dependencias'
+    texto: Paso.
+  - cuando: 'Paso: Compuerta y faltantes'
+    texto: 'Entendido: no falta nada.'
+  - cuando: 'Paso: Objetivo y candidatas'
+    texto: El objetivo es poder usar la lista. Primero US-1 y después US-2.
+  - cuando: 'Paso: Sprint goal'
+    texto: 'Propongo: la lista de tareas se puede usar de punta a punta.'
+  ta:
+  - cuando: 'Paso: Preguntas con dueño'
+    texto: Paso.
+  - cuando: 'Paso: Preguntas con dueño'
+    texto: Paso.
+  - cuando: 'Paso: Preguntas con dueño'
+    texto: Paso.
+  - cuando: 'Paso: Registrar respuestas'
+    texto: Paso.
+  - cuando: 'Paso: Registrar respuestas'
+    texto: Paso.
+  - cuando: 'Paso: Registrar respuestas'
+    texto: Paso.
+  - cuando: 'Paso: Actualizar fundamentos'
+    texto: "# Fundamentos técnicos\n\n## Principios técnicos\n\n- Actualizado en Refinement 1."
+  - cuando: 'Paso: Actualizar fundamentos'
+    texto: "# Fundamentos técnicos\n\n## Principios técnicos\n\n- Actualizado en Story Writing 2."
+  - cuando: 'Paso: Actualizar fundamentos'
+    texto: "# Fundamentos técnicos\n\n## Principios técnicos\n\n- Actualizado en Refinement 2."
+  - cuando: 'Paso: Ajuste de candidatas'
+    texto: Paso.
+  - cuando: 'Paso: Aclaración'
+    texto: Paso.
+  - cuando: 'Paso: Estimación'
+    texto: 'Estimación: 5
+
+      Es de tamaño medio.'
+  - cuando: 'Paso: Dependencias'
+    llamadas:
+    - herramienta: crear_registro
+      argumentos:
+        story: US-1
+        tipo: riesgo
+        descripcion: Con muchas tareas la lista puede tardar en cargar.
+        responsable: TA
+  - cuando: 'Paso: Dependencias'
+    texto: Registré un riesgo de rendimiento.
+  - cuando: 'Paso: Registro del DoR'
+    llamadas:
+    - herramienta: registrar_dor
+      argumentos:
+        story: US-1
+        criterio: 7
+        cumplido: true
+        motivo: Revisado en la prueba.
+  - cuando: 'Paso: Registro del DoR'
+    texto: Registré el criterio 7.
+  - cuando: 'Paso: Aclaración'
+    texto: Paso.
+  - cuando: 'Paso: Estimación'
+    texto: 'Estimación: 5
+
+      Es de tamaño medio.'
+  - cuando: 'Paso: Dependencias'
+    texto: Paso.
+  - cuando: 'Paso: Registro del DoR'
+    texto: Paso.
+  - cuando: 'Paso: Revisión'
+    texto: Paso.
+  - cuando: 'Paso: Ajuste de candidatas'
+    texto: Paso.
+  - cuando: 'Paso: Aclaración'
+    texto: Paso.
+  - cuando: 'Paso: Estimación'
+    texto: 'Estimación: 5
+
+      Es de tamaño medio.'
+  - cuando: 'Paso: Dependencias'
+    texto: Paso.
+  - cuando: 'Paso: Registro del DoR'
+    llamadas:
+    - herramienta: registrar_dor
+      argumentos:
+        story: US-2
+        criterio: 7
+        cumplido: true
+        motivo: Revisado en la prueba.
+  - cuando: 'Paso: Registro del DoR'
+    texto: Registré el criterio 7.
+  - cuando: 'Paso: Sprint goal'
+    texto: Paso.
+  qe:
+  - cuando: 'Paso: Ajuste de candidatas'
+    texto: Paso.
+  - cuando: 'Paso: Aclaración'
+    texto: Paso.
+  - cuando: 'Paso: Estimación'
+    texto: 'Estimación: 5
+
+      Es de tamaño medio.'
+  - cuando: 'Paso: Dependencias'
+    texto: Paso.
+  - cuando: 'Paso: Registro del DoR'
+    llamadas:
+    - herramienta: registrar_dor
+      argumentos:
+        story: US-1
+        criterio: 5
+        cumplido: true
+        motivo: Revisado en la prueba.
+    - herramienta: registrar_dor
+      argumentos:
+        story: US-1
+        criterio: 8
+        cumplido: true
+        motivo: Los casos de prueba están claros.
+  - cuando: 'Paso: Registro del DoR'
+    texto: Registré los criterios 5 y 8.
+  - cuando: 'Paso: Aclaración'
+    texto: Paso.
+  - cuando: 'Paso: Estimación'
+    texto: 'Estimación: 5
+
+      Es de tamaño medio.'
+  - cuando: 'Paso: Dependencias'
+    texto: Paso.
+  - cuando: 'Paso: Registro del DoR'
+    llamadas:
+    - herramienta: registrar_dor
+      argumentos:
+        story: US-2
+        criterio: 5
+        cumplido: true
+        motivo: Revisado en la prueba.
+    - herramienta: registrar_dor
+      argumentos:
+        story: US-2
+        criterio: 8
+        cumplido: false
+        motivo: Falta el caso de error.
+  - cuando: 'Paso: Registro del DoR'
+    texto: Registré los criterios 5 y 8.
+  - cuando: 'Paso: Revisión'
+    texto: Paso.
+  - cuando: 'Paso: Ajuste de candidatas'
+    texto: Paso.
+  - cuando: 'Paso: Aclaración'
+    texto: Paso.
+  - cuando: 'Paso: Estimación'
+    texto: 'Estimación: 5
+
+      Es de tamaño medio.'
+  - cuando: 'Paso: Dependencias'
+    texto: Paso.
+  - cuando: 'Paso: Registro del DoR'
+    llamadas:
+    - herramienta: registrar_dor
+      argumentos:
+        story: US-2
+        criterio: 5
+        cumplido: true
+        motivo: Revisado en la prueba.
+    - herramienta: registrar_dor
+      argumentos:
+        story: US-2
+        criterio: 8
+        cumplido: true
+        motivo: Los casos de prueba están claros.
+  - cuando: 'Paso: Registro del DoR'
+    texto: Registré los criterios 5 y 8.
+  - cuando: 'Paso: Pull'
+    texto: 'Tomo: US-2'
+  - cuando: 'Paso: Pull'
+    llamadas:
+    - herramienta: asignar_sprint
+      argumentos:
+        story: US-2
+        sprint: S-1
+    - herramienta: cambiar_estado
+      argumentos:
+        story: US-2
+        estado: Committed
+  - cuando: 'Paso: Pull'
+    texto: Registré US-2 en el sprint.
+  - cuando: 'Paso: Sprint goal'
+    texto: Paso.
+  dev-ana:
+  - cuando: 'Paso: Revisión del DoR'
+    texto: Paso.
+  - cuando: 'Paso: Revisión del DoR'
+    texto: Paso.
+  - cuando: 'Paso: Revisión del DoR'
+    texto: Paso.
+  - cuando: 'Paso: Criterio 9'
+    texto: Paso.
+  - cuando: 'Paso: Criterio 9'
+    texto: Paso.
+  - cuando: 'Paso: Criterio 9'
+    texto: Paso.
+  - cuando: 'Paso: Ajuste de candidatas'
+    texto: Paso.
+  - cuando: 'Paso: Aclaración'
+    texto: Paso.
+  - cuando: 'Paso: Estimación'
+    texto: 'Estimación: 5
+
+      Es de tamaño medio.'
+  - cuando: El equipo acordó
+    llamadas:
+    - herramienta: estimar_story
+      argumentos:
+        story: US-1
+        story_points: 5
+  - cuando: El equipo acordó
+    texto: Registré 5 story points.
+  - cuando: 'Paso: Dependencias'
+    texto: Paso.
+  - cuando: 'Paso: Registro del DoR'
+    llamadas:
+    - herramienta: registrar_dor
+      argumentos:
+        story: US-1
+        criterio: 1
+        cumplido: true
+        motivo: Revisado en la prueba.
+    - herramienta: registrar_dor
+      argumentos:
+        story: US-1
+        criterio: 2
+        cumplido: true
+        motivo: Revisado en la prueba.
+    - herramienta: registrar_dor
+      argumentos:
+        story: US-1
+        criterio: 3
+        cumplido: true
+        motivo: Revisado en la prueba.
+  - cuando: 'Paso: Registro del DoR'
+    texto: Registré los criterios 1, 2 y 3.
+  - cuando: 'Paso: Aclaración'
+    texto: Paso.
+  - cuando: 'Paso: Estimación'
+    texto: 'Estimación: 5
+
+      Es de tamaño medio.'
+  - cuando: El equipo acordó
+    llamadas:
+    - herramienta: estimar_story
+      argumentos:
+        story: US-2
+        story_points: 5
+  - cuando: El equipo acordó
+    texto: Registré 5 story points.
+  - cuando: 'Paso: Dependencias'
+    texto: Paso.
+  - cuando: 'Paso: Registro del DoR'
+    texto: Paso.
+  - cuando: 'Paso: Ajuste de candidatas'
+    texto: Paso.
+  - cuando: 'Paso: Aclaración'
+    texto: Paso.
+  - cuando: 'Paso: Estimación'
+    texto: 'Estimación: 5
+
+      Es de tamaño medio.'
+  - cuando: El equipo acordó
+    llamadas:
+    - herramienta: estimar_story
+      argumentos:
+        story: US-2
+        story_points: 5
+  - cuando: El equipo acordó
+    texto: Registré 5 story points.
+  - cuando: 'Paso: Dependencias'
+    texto: Paso.
+  - cuando: 'Paso: Registro del DoR'
+    llamadas:
+    - herramienta: registrar_dor
+      argumentos:
+        story: US-2
+        criterio: 1
+        cumplido: true
+        motivo: Revisado en la prueba.
+    - herramienta: registrar_dor
+      argumentos:
+        story: US-2
+        criterio: 2
+        cumplido: true
+        motivo: Revisado en la prueba.
+    - herramienta: registrar_dor
+      argumentos:
+        story: US-2
+        criterio: 3
+        cumplido: true
+        motivo: Revisado en la prueba.
+  - cuando: 'Paso: Registro del DoR'
+    texto: Registré los criterios 1, 2 y 3.
+  - cuando: 'Paso: Pull'
+    texto: 'Tomo: US-9'
+  - cuando: 'Paso: Sprint goal'
+    llamadas:
+    - herramienta: crear_registro
+      argumentos:
+        story: US-1
+        tipo: dependencia
+        descripcion: Hace falta la base de datos local antes de la lista.
+        responsable: Dev
+  - cuando: 'Paso: Sprint goal'
+    texto: Registré una dependencia.
+  dev-bruno:
+  - cuando: 'Paso: Revisión del DoR'
+    texto: Paso.
+  - cuando: 'Paso: Revisión del DoR'
+    texto: Paso.
+  - cuando: 'Paso: Revisión del DoR'
+    texto: Paso.
+  - cuando: 'Paso: Ajuste de candidatas'
+    texto: Paso.
+  - cuando: 'Paso: Aclaración'
+    texto: Paso.
+  - cuando: 'Paso: Estimación'
+    texto: 'Estimación: 5
+
+      Es de tamaño medio.'
+  - cuando: 'Paso: Dependencias'
+    texto: Paso.
+  - cuando: 'Paso: Registro del DoR'
+    llamadas:
+    - herramienta: registrar_dor
+      argumentos:
+        story: US-1
+        criterio: 4
+        cumplido: true
+        motivo: Revisado en la prueba.
+    - herramienta: registrar_dor
+      argumentos:
+        story: US-1
+        criterio: 6
+        cumplido: true
+        motivo: Revisado en la prueba.
+    - herramienta: registrar_dor
+      argumentos:
+        story: US-1
+        criterio: 9
+        cumplido: true
+        motivo: Revisado en la prueba.
+  - cuando: 'Paso: Registro del DoR'
+    texto: Registré los criterios 4, 6 y 9.
+  - cuando: 'Paso: Aclaración'
+    texto: Paso.
+  - cuando: 'Paso: Estimación'
+    texto: 'Estimación: 5
+
+      Es de tamaño medio.'
+  - cuando: 'Paso: Dependencias'
+    texto: Paso.
+  - cuando: 'Paso: Registro del DoR'
+    texto: Paso.
+  - cuando: 'Paso: Ajuste de candidatas'
+    texto: Paso.
+  - cuando: 'Paso: Aclaración'
+    texto: Paso.
+  - cuando: 'Paso: Estimación'
+    texto: 'Estimación: 5
+
+      Es de tamaño medio.'
+  - cuando: 'Paso: Dependencias'
+    texto: Paso.
+  - cuando: 'Paso: Registro del DoR'
+    llamadas:
+    - herramienta: registrar_dor
+      argumentos:
+        story: US-2
+        criterio: 4
+        cumplido: true
+        motivo: Revisado en la prueba.
+    - herramienta: registrar_dor
+      argumentos:
+        story: US-2
+        criterio: 6
+        cumplido: true
+        motivo: Revisado en la prueba.
+    - herramienta: registrar_dor
+      argumentos:
+        story: US-2
+        criterio: 9
+        cumplido: true
+        motivo: Revisado en la prueba.
+  - cuando: 'Paso: Registro del DoR'
+    texto: Registré los criterios 4, 6 y 9.
+  - cuando: 'Paso: Pull'
+    texto: 'Tomo: US-1'
+  - cuando: 'Paso: Pull'
+    llamadas:
+    - herramienta: asignar_sprint
+      argumentos:
+        story: US-1
+        sprint: S-1
+    - herramienta: cambiar_estado
+      argumentos:
+        story: US-1
+        estado: Committed
+  - cuando: 'Paso: Pull'
+    texto: Registré US-1 en el sprint.
+  - cuando: 'Paso: Sprint goal'
+    texto: Paso.

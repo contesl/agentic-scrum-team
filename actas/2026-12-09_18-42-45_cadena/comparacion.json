@@ -1,0 +1,388 @@
+{
+  "version": 1,
+  "nuevas": [
+    "2026-12-09_18-42-45_cadena"
+  ],
+  "base": [
+    "2026-12-06_11-51-51_cadena"
+  ],
+  "limitaciones": [
+    "una sola corrida de la versión base",
+    "una sola corrida de la versión nueva"
+  ],
+  "cadenas": {
+    "2026-12-09_18-42-45_cadena": {
+      "estado": "terminada",
+      "codigo": {
+        "commit": "1c4247f4864e895f0e43f59f20c4afc28a41200f",
+        "cambios_sin_commitear": false
+      },
+      "stories": 3
+    },
+    "2026-12-06_11-51-51_cadena": {
+      "estado": "terminada",
+      "codigo": null,
+      "stories": 3
+    }
+  },
+  "metricas": [
+    {
+      "id": "M1",
+      "nombre": "Decisiones registradas en el tablero",
+      "meta": {
+        "tipo": "fija",
+        "valor": 1.0,
+        "sentido": "mayor"
+      },
+      "base": {
+        "minimo": 0.0,
+        "maximo": 0.0,
+        "promedio": 0.0,
+        "valores": [
+          0.0
+        ],
+        "por_story": 0.0
+      },
+      "nueva": {
+        "minimo": 0.0,
+        "maximo": 0.0,
+        "promedio": 0.0,
+        "valores": [
+          0.0
+        ],
+        "por_story": 0.0
+      },
+      "diferencia": 0.0,
+      "conclusion": "no se distingue",
+      "cumple_meta": false
+    },
+    {
+      "id": "M2",
+      "nombre": "Criterios de aceptación con caso de error o límite",
+      "meta": {
+        "tipo": "relativa",
+        "valor": null,
+        "sentido": "mayor"
+      },
+      "base": {
+        "minimo": 0.3333333333333333,
+        "maximo": 0.3333333333333333,
+        "promedio": 0.3333333333333333,
+        "valores": [
+          0.3333333333333333
+        ],
+        "por_story": 0.1111111111111111
+      },
+      "nueva": {
+        "minimo": 1.0,
+        "maximo": 1.0,
+        "promedio": 1.0,
+        "valores": [
+          1.0
+        ],
+        "por_story": 0.3333333333333333
+      },
+      "diferencia": 0.6666666666666667,
+      "conclusion": "mejoró",
+      "cumple_meta": null
+    },
+    {
+      "id": "M3",
+      "nombre": "DoR con variedad",
+      "meta": {
+        "tipo": "relativa",
+        "valor": null,
+        "sentido": "mayor"
+      },
+      "base": {
+        "minimo": 0.9666666666666667,
+        "maximo": 0.9666666666666667,
+        "promedio": 0.9666666666666667,
+        "valores": [
+          0.9666666666666667
+        ],
+        "por_story": 0.32222222222222224
+      },
+      "nueva": {
+        "minimo": 0.9333333333333333,
+        "maximo": 0.9333333333333333,
+        "promedio": 0.9333333333333333,
+        "valores": [
+          0.9333333333333333
+        ],
+        "por_story": 0.3111111111111111
+      },
+      "diferencia": -0.033333333333333326,
+      "conclusion": "empeoró",
+      "cumple_meta": null
+    },
+    {
+      "id": "M4",
+      "nombre": "Registros duplicados",
+      "meta": {
+        "tipo": "relativa",
+        "valor": null,
+        "sentido": "menor"
+      },
+      "base": {
+        "minimo": 0,
+        "maximo": 0,
+        "promedio": 0.0,
+        "valores": [
+          0
+        ],
+        "por_story": 0.0
+      },
+      "nueva": {
+        "minimo": 0,
+        "maximo": 0,
+        "promedio": 0.0,
+        "valores": [
+          0
+        ],
+        "por_story": 0.0
+      },
+      "diferencia": 0.0,
+      "conclusion": "no se distingue",
+      "cumple_meta": null
+    },
+    {
+      "id": "M5",
+      "nombre": "Contexto recortado",
+      "meta": {
+        "tipo": "fija",
+        "valor": 0,
+        "sentido": "menor"
+      },
+      "base": {
+        "minimo": 6,
+        "maximo": 6,
+        "promedio": 6.0,
+        "valores": [
+          6
+        ],
+        "por_story": 2.0
+      },
+      "nueva": {
+        "minimo": 0,
+        "maximo": 0,
+        "promedio": 0.0,
+        "valores": [
+          0
+        ],
+        "por_story": 0.0
+      },
+      "diferencia": -6.0,
+      "conclusion": "mejoró",
+      "cumple_meta": true
+    },
+    {
+      "id": "M6",
+      "nombre": "Segunda ronda del planning poker",
+      "meta": {
+        "tipo": "relativa",
+        "valor": null,
+        "sentido": "mayor"
+      },
+      "base": {
+        "minimo": 0.0,
+        "maximo": 0.0,
+        "promedio": 0.0,
+        "valores": [
+          0.0
+        ],
+        "por_story": 0.0
+      },
+      "nueva": {
+        "minimo": null,
+        "maximo": null,
+        "promedio": null,
+        "valores": [],
+        "por_story": null
+      },
+      "diferencia": null,
+      "conclusion": "no aplica",
+      "cumple_meta": null
+    },
+    {
+      "id": "M7",
+      "nombre": "Fundamentos sin cerrar",
+      "meta": {
+        "tipo": "relativa",
+        "valor": null,
+        "sentido": "menor"
+      },
+      "base": {
+        "minimo": 3,
+        "maximo": 3,
+        "promedio": 3.0,
+        "valores": [
+          3
+        ],
+        "por_story": 1.0
+      },
+      "nueva": {
+        "minimo": 1,
+        "maximo": 1,
+        "promedio": 1.0,
+        "valores": [
+          1
+        ],
+        "por_story": 0.3333333333333333
+      },
+      "diferencia": -2.0,
+      "conclusion": "mejoró",
+      "cumple_meta": null
+    },
+    {
+      "id": "M3b.a",
+      "nombre": "DoR verificado en el tablero",
+      "meta": {
+        "tipo": "relativa",
+        "valor": null,
+        "sentido": "mayor"
+      },
+      "base": {
+        "minimo": 0.23333333333333334,
+        "maximo": 0.23333333333333334,
+        "promedio": 0.23333333333333334,
+        "valores": [
+          0.23333333333333334
+        ],
+        "por_story": 0.07777777777777778
+      },
+      "nueva": {
+        "minimo": 1.0,
+        "maximo": 1.0,
+        "promedio": 1.0,
+        "valores": [
+          1.0
+        ],
+        "por_story": 0.3333333333333333
+      },
+      "diferencia": 0.7666666666666666,
+      "conclusion": "mejoró",
+      "cumple_meta": null
+    },
+    {
+      "id": "M3b.b",
+      "nombre": "Criterios de equipo hablados",
+      "meta": {
+        "tipo": "relativa",
+        "valor": null,
+        "sentido": "mayor"
+      },
+      "base": {
+        "minimo": 0.0,
+        "maximo": 0.0,
+        "promedio": 0.0,
+        "valores": [
+          0.0
+        ],
+        "por_story": 0.0
+      },
+      "nueva": {
+        "minimo": 1.0,
+        "maximo": 1.0,
+        "promedio": 1.0,
+        "valores": [
+          1.0
+        ],
+        "por_story": 0.3333333333333333
+      },
+      "diferencia": 1.0,
+      "conclusion": "mejoró",
+      "cumple_meta": null
+    },
+    {
+      "id": "M3b.c",
+      "nombre": "Criterio 9 hablado",
+      "meta": {
+        "tipo": "relativa",
+        "valor": null,
+        "sentido": "mayor"
+      },
+      "base": {
+        "minimo": 0.0,
+        "maximo": 0.0,
+        "promedio": 0.0,
+        "valores": [
+          0.0
+        ],
+        "por_story": 0.0
+      },
+      "nueva": {
+        "minimo": 1.0,
+        "maximo": 1.0,
+        "promedio": 1.0,
+        "valores": [
+          1.0
+        ],
+        "por_story": 0.3333333333333333
+      },
+      "diferencia": 1.0,
+      "conclusion": "mejoró",
+      "cumple_meta": null
+    },
+    {
+      "id": "M4b",
+      "nombre": "Pares candidatos a duplicado",
+      "meta": {
+        "tipo": "informativa",
+        "valor": null,
+        "sentido": "menor"
+      },
+      "base": {
+        "minimo": 5,
+        "maximo": 5,
+        "promedio": 5.0,
+        "valores": [
+          5
+        ],
+        "por_story": 1.6666666666666667
+      },
+      "nueva": {
+        "minimo": 5,
+        "maximo": 5,
+        "promedio": 5.0,
+        "valores": [
+          5
+        ],
+        "por_story": 1.6666666666666667
+      },
+      "diferencia": 0.0,
+      "conclusion": "se lee a mano",
+      "cumple_meta": null
+    },
+    {
+      "id": "M8",
+      "nombre": "Preguntas del PO sin decidir",
+      "meta": {
+        "tipo": "relativa",
+        "valor": null,
+        "sentido": "menor"
+      },
+      "base": {
+        "minimo": 2,
+        "maximo": 2,
+        "promedio": 2.0,
+        "valores": [
+          2
+        ],
+        "por_story": 0.6666666666666666
+      },
+      "nueva": {
+        "minimo": 0,
+        "maximo": 0,
+        "promedio": 0.0,
+        "valores": [
+          0
+        ],
+        "por_story": 0.0
+      },
+      "diferencia": -2.0,
+      "conclusion": "mejoró",
+      "cumple_meta": null
+    }
+  ]
+}
