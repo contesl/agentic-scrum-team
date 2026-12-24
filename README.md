@@ -13,7 +13,7 @@ Conversan por A2A, trabajan sobre un tablero MCP y dejan un acta de cada ceremon
 ![Tests](https://img.shields.io/badge/tests-2000%2B-2da44e)
 ![Licencia](https://img.shields.io/badge/licencia-MIT-blue)
 
-[Qué es](#-qué-es) · [Cómo fluye](#-cómo-fluye) · [Arquitectura](#-arquitectura) · [Inicio rápido](#-inicio-rápido) · [Resultados](#-resultados-de-la-validación) · [Responsible AI](#️-responsible-ai-nist-ai-rmf-y-eu-ai-act) · [Límites](#-límites-declarados) · [Hoja de ruta](#-hoja-de-ruta)
+[Qué es](#-qué-es) · [Caso de prueba](#-el-caso-de-prueba-qué-entra-y-qué-sale) · [Cómo fluye](#-cómo-fluye) · [Arquitectura](#-arquitectura) · [Inicio rápido](#-inicio-rápido) · [Resultados](#-resultados-de-la-validación) · [Responsible AI](#️-responsible-ai-nist-ai-rmf-y-eu-ai-act) · [Límites](#-límites-declarados) · [Hoja de ruta](#-hoja-de-ruta)
 
 </div>
 
@@ -32,6 +32,27 @@ Un proyecto de aprendizaje sobre IA generativa: ¿puede un equipo de agentes **i
 
 > [!IMPORTANT]
 > **Alcance honesto.** El equipo llega hasta el comienzo del desarrollo: parte de una Feature y termina con un sprint planificado (con goal y capacity) y sus stories comprometidas. **No ejecuta el sprint** (no hay Daily, desarrollo, pruebas ni Review) y los agentes **no programan** el producto. Este repositorio es el **primer kit**: estamos preparando un **segundo kit** que continúa con las ceremonias restantes (Daily, desarrollo del sprint, Review y Retrospectiva). Ver [Límites declarados](#-límites-declarados).
+
+## 🧪 El caso de prueba: qué entra y qué sale
+
+El equipo trabaja sobre un **producto ficticio**: una aplicación web para una psicóloga independiente, con su agenda, sus citas y un panel privado. Nadie programa ese producto en este repositorio: los agentes solo preparan su backlog.
+
+**Lo que entra** (carpeta [`experimento/`](experimento/)):
+
+- **Una Feature**, escrita por la persona: *"Disponibilidad y citas en el panel de la psicóloga"*. Pide configurar la disponibilidad semanal, gestionar vacaciones y administrar citas sin solapamientos, con reglas y ejemplos concretos, y deja dos preguntas abiertas a propósito para que el equipo las resuelva.
+- **Los requerimientos técnicos** de la organización: Python, Django, MySQL, pruebas con pytest y Selenium, y evidencia de cada ejecución de pruebas.
+
+**Lo que sale**, por ejemplo en la corrida del 24/12/2026 desde un clon limpio de este repositorio:
+
+| Story | Título | Story points |
+|---|---|---|
+| US-1 | Configurar la disponibilidad semanal | 5 |
+| US-2 | Gestionar vacaciones y paradas de agenda | 3 |
+| US-3 | Gestionar citas en el panel | 5 |
+
+Las tres llegaron a Ready con su DoR verificado y quedaron comprometidas en el Sprint 1 (13 de 24 puntos de capacity), con este goal: *"Implementar la configuración de disponibilidad semanal, la gestión de vacaciones y la administración de citas en el panel de la psicóloga con soporte de solapamientos y pruebas automatizadas"*. Además quedan el documento de fundamentos técnicos, el resumen de la cadena y un acta por ceremonia.
+
+Para probar con otro producto, se escribe otra Feature con el mismo formato y se carga con `tablero.admin cargar-feature`.
 
 ## 🔄 Cómo fluye
 
