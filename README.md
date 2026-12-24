@@ -200,6 +200,7 @@ Con **Spec-Driven Development (SDD)**: primero se escribe la especificación y r
 | 004 | La cadena de ocho ceremonias, compuerta, capacity y sistema pull |
 | 005 | Validación de los agentes: métricas, corridas antes y después |
 | 006 | Calidad del trabajo del equipo (DoR verificado, preguntas con dueño) |
+| 008 | Identidad por agente: clave por agente y tablero que rechaza a quien no la tiene (primera spec de gobierno) |
 
 La [constitución](.specify/memory/constitution.md) fija las reglas:
 
@@ -244,7 +245,7 @@ Lo que sigue forma parte del **segundo kit**, en preparación, que continúa con
 | | Qué | Estado |
 |---|---|---|
 | 007 | Desarrollo del sprint, Daily y aceptación | Entrada escrita, en pausa |
-| 008 | Review, Demo y Retrospectiva | Pendiente |
+| — | Review, Demo y Retrospectiva | Pendiente (la 008 pasó a ser la identidad por agente) |
 | — | Entrada variable de Features | Propuesta |
 | — | Feature verificada y decisiones trazables (origen de cada decisión, validación del SM, informe para la persona) | Propuesta |
 | 009 | Segundo sprint con capacity por velocidad | Pendiente |

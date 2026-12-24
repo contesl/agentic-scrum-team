@@ -66,31 +66,30 @@ async def test_no_hay_herramientas_para_cambiar_features(servidor):
 
 
 async def test_pedido_sin_identidad_se_rechaza_y_queda_en_historial(servidor):
-    """FR-001, FR-028: sin X-Agente no se atiende el pedido y el rechazo se registra."""
+    """FR-001, FR-028: sin clave no se atiende el pedido y el rechazo se registra."""
     url, almacen = servidor
 
     resultado = await llamar(url, "listar_features")
 
-    assert texto_error(resultado) == (
-        "Pedido rechazado: no se indicó qué agente lo hace. "
-        "El programa del agente tiene que enviar su identidad."
-    )
+    assert texto_error(resultado) == "Pedido rechazado: falta la clave del agente."
     [entrada] = almacen.listar_historial()
-    assert entrada["agente"] == "(sin identidad)"
+    assert entrada["agente"] == "no autenticado"
+    assert "no dijo quién era" in entrada["motivo_rechazo"]
     assert entrada["rol"] == ""
     assert entrada["accion"] == "listar_features"
     assert entrada["resultado"] == "rechazado"
 
 
 async def test_agente_desconocido_se_rechaza(servidor):
-    """FR-001: un X-Agente que no está en el equipo se rechaza nombrando el id."""
+    """FR-001: un agente que no es del equipo se rechaza; el id declarado queda en el motivo."""
     url, almacen = servidor
 
-    resultado = await llamar(url, "listar_features", agente="intruso")
+    resultado = await llamar(url, "listar_features", agente="intruso", clave="inventada")
 
-    assert "intruso" in texto_error(resultado)
+    assert texto_error(resultado) == "Pedido rechazado: la identidad no pudo comprobarse."
     [entrada] = almacen.listar_historial()
-    assert entrada["agente"] == "intruso"
+    assert entrada["agente"] == "no autenticado"
+    assert "intruso" in entrada["motivo_rechazo"]
     assert entrada["resultado"] == "rechazado"
 
 

@@ -97,26 +97,70 @@ def equipo_chico():
     }
 
 
+CLAVES_CHICAS = {"sm": "clave-de-prueba-sm", "dev-ana": "clave-de-prueba-dev-ana"}
+
+
+def pedido(agente, clave):
+    return {"X-Agente": agente, "Authorization": f"Bearer {clave}"}
+
+
 def test_resolver_identidad_valida(equipo_chico):
-    identidad = resolver_identidad({"X-Agente": "dev-ana"}, equipo_chico)
+    identidad = resolver_identidad(
+        pedido("dev-ana", CLAVES_CHICAS["dev-ana"]), equipo_chico, CLAVES_CHICAS
+    )
     assert identidad == Identidad("dev-ana", "Dev Ana", "Dev")
 
 
-def test_resolver_identidad_sin_encabezado(equipo_chico):
-    motivo = resolver_identidad({}, equipo_chico)
-    assert isinstance(motivo, str)
-    assert "no se indicó qué agente lo hace" in motivo
+@pytest.mark.parametrize(
+    "encabezados",
+    [
+        {},
+        {"X-Agente": "sm"},
+        {"X-Agente": "sm", "Authorization": ""},
+        {"X-Agente": "sm", "Authorization": "Bearer"},
+        {"X-Agente": "sm", "Authorization": "Bearer   "},
+        {"X-Agente": "sm", "Authorization": "clave-de-prueba-sm"},
+        {"X-Agente": "sm", "Authorization": "Basic clave-de-prueba-sm"},
+    ],
+)
+def test_resolver_identidad_sin_clave(equipo_chico, encabezados):
+    motivo = resolver_identidad(encabezados, equipo_chico, CLAVES_CHICAS)
+    assert motivo == "Pedido rechazado: falta la clave del agente."
 
 
-def test_resolver_identidad_id_desconocido(equipo_chico):
-    motivo = resolver_identidad({"X-Agente": "intruso"}, equipo_chico)
-    assert isinstance(motivo, str)
-    assert "intruso" in motivo
+@pytest.mark.parametrize(
+    "encabezados",
+    [
+        pedido("sm", "inventada"),
+        pedido("sm", CLAVES_CHICAS["dev-ana"]),  # la clave de otro agente
+        pedido("intruso", "inventada"),
+        {"Authorization": f"Bearer {CLAVES_CHICAS['sm']}"},  # sin decir quién es
+    ],
+)
+def test_resolver_identidad_no_comprobada_da_siempre_el_mismo_mensaje(equipo_chico, encabezados):
+    motivo = resolver_identidad(encabezados, equipo_chico, CLAVES_CHICAS)
+    assert motivo == "Pedido rechazado: la identidad no pudo comprobarse."
 
 
-@pytest.mark.parametrize("nombre", ["x-agente", "X-AGENTE", "X-Agente"])
-def test_resolver_identidad_encabezado_sin_distinguir_mayusculas(equipo_chico, nombre):
-    assert resolver_identidad({nombre: "sm"}, equipo_chico).rol == "SM"
+def test_resolver_identidad_clave_de_un_agente_que_no_es_del_equipo(equipo_chico):
+    claves = CLAVES_CHICAS | {"fantasma": "clave-de-prueba-fantasma"}
+    motivo = resolver_identidad(pedido("fantasma", claves["fantasma"]), equipo_chico, claves)
+    assert motivo == "Pedido rechazado: la identidad no pudo comprobarse."
+
+
+@pytest.mark.parametrize(
+    ("agente", "autorizacion"),
+    [
+        ("x-agente", "authorization"),
+        ("X-AGENTE", "AUTHORIZATION"),
+        ("X-Agente", "Authorization"),
+    ],
+)
+def test_resolver_identidad_encabezados_sin_distinguir_mayusculas(
+    equipo_chico, agente, autorizacion
+):
+    encabezados = {agente: "sm", autorizacion: "bearer clave-de-prueba-sm"}
+    assert resolver_identidad(encabezados, equipo_chico, CLAVES_CHICAS).rol == "SM"
 
 
 # --- validar_ceremonia ---

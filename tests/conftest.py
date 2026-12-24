@@ -72,6 +72,15 @@ EQUIPO = {
     "dev-bruno": Identidad("dev-bruno", "Dev Bruno", "Dev"),
 }
 
+# Claves de prueba propias (spec 008): una por agente, con texto reconocible. Ninguna es real.
+CLAVES = {id: f"clave-de-prueba-{id}" for id in EQUIPO}
+DE_PRUEBA = object()  # "mandá la clave de prueba del agente"
+
+
+def cargar_agente_de_prueba(raiz, id):
+    """La config del agente con su clave de prueba, como la deja el lanzador en un proceso real."""
+    return replace(cargar_agente(raiz, id), clave_tablero=CLAVES[id])
+
 
 # --- almacén e identidades ---
 
@@ -211,7 +220,7 @@ def _puerto_libre():
 def servidor(tmp_path):
     """Levanta el tablero por HTTP en un puerto libre. Devuelve (url, almacen)."""
     almacen = AlmacenSqlite(tmp_path / "tablero.db")
-    app = crear_servidor(almacen, dict(EQUIPO)).streamable_http_app()
+    app = crear_servidor(almacen, dict(EQUIPO), dict(CLAVES)).streamable_http_app()
     puerto = _puerto_libre()
     with servir_en_hilo(app, puerto):
         yield f"http://127.0.0.1:{puerto}/mcp", almacen
@@ -238,10 +247,16 @@ def servir_en_hilo(app, puerto):
 
 
 @asynccontextmanager
-async def conectar(url, agente=None, ceremonia=None):
+async def conectar(url, agente=None, ceremonia=None, clave=DE_PRUEBA):
+    """Cliente del tablero. `clave`: la de prueba del agente (por defecto), otra, o None para no
+    mandar ninguna."""
     encabezados = {}
     if agente is not None:
         encabezados["X-Agente"] = agente
+    if clave is DE_PRUEBA:
+        clave = CLAVES.get(agente)
+    if clave is not None:
+        encabezados["Authorization"] = f"Bearer {clave}"
     if ceremonia is not None:
         encabezados["X-Ceremonia"] = ceremonia
     async with httpx2.AsyncClient(headers=encabezados, timeout=30) as http:
@@ -249,8 +264,8 @@ async def conectar(url, agente=None, ceremonia=None):
             yield cliente
 
 
-async def llamar(url, herramienta, argumentos=None, agente=None, ceremonia=None):
-    async with conectar(url, agente, ceremonia) as cliente:
+async def llamar(url, herramienta, argumentos=None, agente=None, ceremonia=None, clave=DE_PRUEBA):
+    async with conectar(url, agente, ceremonia, clave) as cliente:
         return await cliente.call_tool(herramienta, argumentos or {})
 
 
@@ -373,13 +388,15 @@ def levantar_agente(proyecto, servidor):
     """
     usar_tablero(proyecto, servidor[0])
     with ThreadPoolExecutor(1) as hilo:  # aparte, por si el test ya tiene un bucle de eventos
-        listar = hilo.submit(lambda: asyncio.run(listar_herramientas_tablero(servidor[0], "po")))
+        listar = hilo.submit(
+            lambda: asyncio.run(listar_herramientas_tablero(servidor[0], "po", CLAVES["po"]))
+        )
         disponibles = listar.result()
     with ExitStack() as levantados:
 
         def levantar(id, guion, envolver=None, **cambios_entorno):
-            config = cargar_agente(proyecto, id)
-            entorno = replace(cargar_entorno(proyecto), **cambios_entorno)
+            config = cargar_agente_de_prueba(proyecto, id)
+            entorno = replace(cargar_entorno(proyecto), clave_tablero=CLAVES[id], **cambios_entorno)
             proveedor = crear_falso(id, guion)
             if envolver is not None:
                 proveedor = replace(proveedor, responder=envolver(proveedor.responder))

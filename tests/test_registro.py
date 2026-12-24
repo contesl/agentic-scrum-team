@@ -65,6 +65,17 @@ def test_la_api_key_se_enmascara(tmp_path):
     assert "***" in registro.salida.getvalue()
 
 
+def test_la_clave_del_tablero_se_enmascara(tmp_path):
+    """Spec 008: la clave de un agente ante el tablero, si aparece en un texto, no se escribe."""
+    clave = "clave-de-prueba-po-0123"
+    registro = Registro(
+        "po", "Product Owner", "PO", tmp_path, secretos=[clave], salida=io.StringIO()
+    )
+    registro.evento("error", f"Falló con {clave}", PEDIDO, detalle=f"Bearer {clave}")
+    todo = registro.salida.getvalue() + "\n".join(lineas(tmp_path))
+    assert clave not in todo and "***" in todo
+
+
 # --- terminal (US7, contracts/comandos-y-log.md) ---
 
 

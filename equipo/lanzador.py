@@ -1,6 +1,7 @@
 """Levanta y detiene el tablero y los agentes como procesos (research R15)."""
 
 import asyncio
+import json
 import os
 import signal
 import socket
@@ -10,6 +11,7 @@ import threading
 import time
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
+from dataclasses import replace
 from pathlib import Path
 
 import httpx2
@@ -18,6 +20,11 @@ from agente.__main__ import cargar
 from agente.configuracion import SISTEMA_YAML, ConfigAgente, leer_direcciones, puerto_libre
 from agente.entorno import Entorno, ErrorConfiguracion
 from agente.herramientas import listar_herramientas_tablero
+from tablero.claves import (
+    NOMBRE_VARIABLE_AGENTE,
+    NOMBRE_VARIABLE_TABLERO,
+    generar_claves,
+)
 
 HOST_CONTROL = "127.0.0.1"
 SALUDO = b"scrum-agentico\n"
@@ -108,14 +115,27 @@ def detener(raiz: Path) -> int:
 # --- procesos ---
 
 
-def lanzar(raiz: Path, nombre: str, argumentos: list[str]) -> subprocess.Popen:
-    """Proceso en su propio grupo, para que Ctrl+C le llegue solo al lanzador."""
+def lanzar(
+    raiz: Path, nombre: str, argumentos: list[str], entorno_extra: dict[str, str] | None = None
+) -> subprocess.Popen:
+    """Proceso en su propio grupo, para que Ctrl+C le llegue solo al lanzador.
+
+    `entorno_extra` es lo que solo ese proceso tiene que ver (su clave). Las claves que el propio
+    lanzador hubiera heredado no pasan a los hijos: cada uno recibe únicamente la suya.
+    """
     repo = str(Path(__file__).resolve().parent.parent)
     rutas = [repo, *filter(None, [os.environ.get("PYTHONPATH")])]
+    heredado = {
+        k: v
+        for k, v in os.environ.items()
+        if k not in (NOMBRE_VARIABLE_AGENTE, NOMBRE_VARIABLE_TABLERO)
+    }
     opciones = {
         "args": [sys.executable, "-m", "equipo.hijo", *argumentos],
         "cwd": raiz,
-        "env": os.environ | {"PYTHONUTF8": "1", "PYTHONPATH": os.pathsep.join(rutas)},
+        "env": heredado
+        | {"PYTHONUTF8": "1", "PYTHONPATH": os.pathsep.join(rutas)}
+        | (entorno_extra or {}),
         "stdin": subprocess.PIPE,
     }
     if os.name == "nt":
@@ -166,7 +186,11 @@ def tablero_listo(config: ConfigAgente) -> bool:
     if not _acepta_conexiones(url.host, url.port):
         return False
     try:
-        asyncio.run(listar_herramientas_tablero(config.url_tablero, config.identidad.agente))
+        asyncio.run(
+            listar_herramientas_tablero(
+                config.url_tablero, config.identidad.agente, config.clave_tablero
+            )
+        )
     except ErrorConfiguracion:
         return False
     return True
@@ -286,8 +310,13 @@ def arrancar(
     """Levanta el tablero y después los agentes, con un único plazo. Devuelve el problema."""
     tiempo = entorno.tiempo_maximo_arranque
     limite = time.monotonic() + tiempo
+    # Claves de esta levantada, solo de los agentes que se levantan: no se escriben en ningún lado.
+    claves = generar_claves([config.identidad.agente for config in configs])
+    configs = [replace(config, clave_tablero=claves[config.identidad.agente]) for config in configs]
     print("Levantando el tablero...", flush=True)
-    procesos[TABLERO] = lanzar(raiz, TABLERO, ["tablero.servidor_mcp"])
+    procesos[TABLERO] = lanzar(
+        raiz, TABLERO, ["tablero.servidor_mcp"], {NOMBRE_VARIABLE_TABLERO: json.dumps(claves)}
+    )
     tablero = {"El tablero": (procesos[TABLERO], lambda: tablero_listo(configs[0]))}
     problema = esperar_listos(tablero, limite, tiempo, cerrar)
     if problema is not None:
@@ -301,7 +330,9 @@ def arrancar(
     pendientes = {}
     for config in configs:
         id = config.identidad.agente
-        procesos[id] = lanzar(raiz, id, ["agente", "--agente", id])
+        procesos[id] = lanzar(
+            raiz, id, ["agente", "--agente", id], {NOMBRE_VARIABLE_AGENTE: claves[id]}
+        )
         pendientes[config.identidad.nombre] = (
             procesos[id],
             lambda config=config: agente_listo(config),

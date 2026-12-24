@@ -1,6 +1,7 @@
 """Recorrido de las secciones 4 y 5 de specs/001-tablero-mcp/quickstart.md (parte de T060).
 
-Requiere el servidor levantado (uv run python -m tablero.servidor_mcp). Uso, desde la raíz:
+Levanta su propio tablero con las claves de esta corrida (spec 008): el puerto del tablero de
+config/sistema.yaml tiene que estar libre (el equipo, detenido). Uso, desde la raíz:
 
     uv run python scripts/recorrido_quickstart.py
 
@@ -12,9 +13,12 @@ No es un test de pytest.
 import asyncio
 import json
 import os
+import socket
 import subprocess
 import sys
-from collections.abc import Callable
+import time
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -24,6 +28,13 @@ from mcp import Client
 from mcp.client.streamable_http import streamable_http_client
 
 RAIZ = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(RAIZ))
+
+from tablero.claves import NOMBRE_VARIABLE_TABLERO, generar_claves  # noqa: E402
+from tablero.configuracion import cargar_equipo  # noqa: E402
+
+TIEMPO_ARRANQUE = 60
+CLAVES: dict[str, str] = {}  # id de agente -> clave de esta corrida; solo en memoria
 CEREMONIA = "2026-11-13_10-00-00_refinement"
 
 # Dueño de cada criterio del DoR en el paso 7 (5 y 8: QE; 7: TA; 10: SM; el resto, compartidos).
@@ -80,10 +91,60 @@ class Respuesta:
     datos: dict
 
 
-def url_servidor() -> str:
+def datos_del_tablero() -> dict:
     with open(RAIZ / "config" / "sistema.yaml", encoding="utf-8") as archivo:
-        tablero = yaml.safe_load(archivo)["tablero"]
+        return yaml.safe_load(archivo)["tablero"]
+
+
+def url_servidor() -> str:
+    tablero = datos_del_tablero()
     return f"http://{tablero['host']}:{tablero['puerto']}/mcp"
+
+
+def _acepta_conexiones(host: str, puerto: int) -> bool:
+    with socket.socket() as s:
+        s.settimeout(0.5)
+        return s.connect_ex((host, puerto)) == 0
+
+
+@contextmanager
+def tablero_propio() -> Iterator[None]:
+    """Levanta el tablero con claves nuevas para los agentes del equipo y lo cierra al salir."""
+    tablero = datos_del_tablero()
+    host, puerto = tablero["host"], tablero["puerto"]
+    if _acepta_conexiones(host, puerto):
+        raise RuntimeError(
+            f"El puerto {puerto} del tablero ya está en uso: detené el equipo "
+            "(uv run python -m equipo detener) y reintentá."
+        )
+    CLAVES.clear()
+    CLAVES.update(generar_claves(cargar_equipo(RAIZ / "config" / "equipo.yaml")))
+    entorno = os.environ | {
+        "PYTHONUTF8": "1",
+        "PYTHONPATH": str(RAIZ),
+        NOMBRE_VARIABLE_TABLERO: json.dumps(CLAVES),
+    }
+    proceso = subprocess.Popen(
+        [sys.executable, "-m", "tablero.servidor_mcp"],
+        cwd=RAIZ,
+        env=entorno,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+    try:
+        limite = time.monotonic() + TIEMPO_ARRANQUE
+        while not _acepta_conexiones(host, puerto):
+            if proceso.poll() is not None or time.monotonic() > limite:
+                raise RuntimeError("El tablero no arrancó.")
+            time.sleep(0.2)
+        yield
+    finally:
+        proceso.terminate()
+        try:
+            proceso.wait(timeout=10)
+        except subprocess.TimeoutExpired:
+            proceso.kill()
+        CLAVES.clear()
 
 
 async def llamar(
@@ -96,6 +157,8 @@ async def llamar(
     encabezados = {}
     if agente is not None:
         encabezados["X-Agente"] = agente
+        if agente in CLAVES:
+            encabezados["Authorization"] = f"Bearer {CLAVES[agente]}"
     if ceremonia is not None:
         encabezados["X-Ceremonia"] = ceremonia
     async with httpx2.AsyncClient(headers=encabezados, timeout=30) as http:
@@ -527,11 +590,15 @@ def main() -> int:
             return 1
 
     url = url_servidor()
-    print(f"\nServidor: {url}")
-    recorrido = Recorrido(url)
-    asyncio.run(seccion_4(recorrido))
-
-    comandos = seccion_5()
+    print(f"\nServidor: {url} (se levanta con claves nuevas y se cierra al terminar)")
+    try:
+        with tablero_propio():
+            recorrido = Recorrido(url)
+            asyncio.run(seccion_4(recorrido))
+            comandos = seccion_5()
+    except RuntimeError as problema:
+        print(f"\n{problema}")
+        return 1
 
     ok = sum(paso.ok for paso in recorrido.pasos)
     total = len(recorrido.pasos)

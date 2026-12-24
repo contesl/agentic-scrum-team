@@ -45,11 +45,12 @@ class Entorno:
     max_caracteres_conocimiento: int
     max_caracteres_contexto: int
     max_entradas_historial: int
+    clave_tablero: str | None = field(default=None, repr=False)  # spec 008
 
     @property
     def secretos(self) -> list[str | None]:
         """Lo que no puede aparecer en respuestas, terminal ni logs."""
-        return [self.compatible_api_key, self.anthropic_api_key]
+        return [self.compatible_api_key, self.anthropic_api_key, self.clave_tablero]
 
 
 # --- validadores: devuelven el valor convertido o levantan ValueError con lo que se espera ---

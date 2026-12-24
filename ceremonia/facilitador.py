@@ -97,7 +97,9 @@ def _tablero(config: ConfigAgente, id: str) -> Tablero:
     """Lecturas del tablero con la identidad del facilitador y la ceremonia en curso."""
 
     async def llamar(herramienta: str, argumentos: dict) -> dict:
-        async with conectar_tablero(config.url_tablero, config.identidad.agente, id) as cliente:
+        async with conectar_tablero(
+            config.url_tablero, config.identidad.agente, config.clave_tablero, id
+        ) as cliente:
             respuesta = await cliente.call_tool(herramienta, argumentos)
         texto = "".join(p.text for p in respuesta.content if isinstance(p, TextContent))
         if respuesta.is_error:

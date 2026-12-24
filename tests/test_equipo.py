@@ -1,5 +1,6 @@
 """Comandos del usuario: levantar y detener el equipo, y mandar mensajes (US8 y US9)."""
 
+import json
 import os
 import signal
 import socket
@@ -289,7 +290,7 @@ def equipo_falso(monkeypatch):
     listo = threading.Event()
     hilos = []
 
-    def lanzar(raiz, nombre, argumentos):
+    def lanzar(raiz, nombre, argumentos, entorno_extra=None):
         lanzados.append(argumentos)
         procesos[nombre] = ProcesoFalso(al_cerrar=lambda: cerrados.append(nombre))
         return procesos[nombre]
@@ -489,3 +490,83 @@ def test_mensaje_con_configuracion_invalida(proyecto, capsys):
     escribir_yaml(proyecto / "config" / "equipo.yaml", {"agentes": []})
     assert main(["mensaje", "po", "Hola"], raiz=proyecto) == 1
     assert "config/equipo.yaml" in capsys.readouterr().err
+
+
+# --- claves por agente (spec 008, Historia 1) ---
+
+
+def levantar_sin_procesos(proyecto, monkeypatch, *ids):
+    """Corre `arrancar` con procesos falsos. Devuelve lo que recibió cada proceso en su entorno."""
+    entornos = {}
+
+    def lanzar(raiz, nombre, argumentos, entorno_extra=None):
+        entornos[nombre] = dict(entorno_extra or {})
+        return ProcesoFalso()
+
+    monkeypatch.setattr(lanzador, "lanzar", lanzar)
+    monkeypatch.setattr(lanzador, "tablero_listo", lambda *_: True)
+    monkeypatch.setattr(lanzador, "agente_listo", lambda *_: True)
+    configs, entorno, modelo, _ = lanzador.validar(proyecto, list(ids))
+    assert lanzador.arrancar(proyecto, configs, entorno, modelo, {}, threading.Event()) is None
+    return entornos
+
+
+def claves_del_tablero(entornos):
+    return json.loads(entornos["tablero"]["TABLERO_CLAVES"])
+
+
+def test_cada_agente_recibe_solo_su_clave_y_el_tablero_las_de_todos(proyecto, monkeypatch, capsys):
+    entornos = levantar_sin_procesos(proyecto, monkeypatch)
+    claves = claves_del_tablero(entornos)
+    assert set(claves) == set(EQUIPO)
+    assert len(set(claves.values())) == len(EQUIPO)  # una distinta por agente
+    assert set(entornos["tablero"]) == {"TABLERO_CLAVES"}
+    for id in EQUIPO:
+        assert entornos[id] == {"AGENTE_CLAVE": claves[id]}  # solo la suya
+    salida = capsys.readouterr()
+    assert not any(clave in salida.out + salida.err for clave in claves.values())
+
+
+def test_levantar_un_subconjunto_solo_da_clave_a_los_que_se_levantan(proyecto, monkeypatch):
+    entornos = levantar_sin_procesos(proyecto, monkeypatch, "sm", "po")
+    assert set(claves_del_tablero(entornos)) == {"sm", "po"}
+    assert set(entornos) == {"tablero", "sm", "po"}
+
+
+def test_dos_levantadas_seguidas_generan_claves_distintas(proyecto, monkeypatch):
+    primera = claves_del_tablero(levantar_sin_procesos(proyecto, monkeypatch))
+    segunda = claves_del_tablero(levantar_sin_procesos(proyecto, monkeypatch))
+    assert not set(primera.values()) & set(segunda.values())
+
+
+def test_el_tablero_listo_se_comprueba_con_la_clave_de_un_agente(proyecto, monkeypatch):
+    recibidas = []
+    monkeypatch.setattr(lanzador, "tablero_listo", lambda config: recibidas.append(config) or True)
+    monkeypatch.setattr(lanzador, "agente_listo", lambda *_: True)
+    monkeypatch.setattr(lanzador, "lanzar", lambda *_: ProcesoFalso())
+    configs, entorno, modelo, _ = lanzador.validar(proyecto, ["po"])
+    lanzador.arrancar(proyecto, configs, entorno, modelo, {}, threading.Event())
+    assert recibidas[0].clave_tablero and recibidas[0].identidad.agente == "po"
+
+
+def test_el_lanzador_no_pasa_claves_heredadas_ni_por_la_linea_de_comandos(proyecto, monkeypatch):
+    """Cada hijo recibe solo lo suyo; una clave que el lanzador tuviera en su entorno no pasa."""
+    monkeypatch.setenv("AGENTE_CLAVE", "heredada-del-lanzador")
+    monkeypatch.setenv("TABLERO_CLAVES", '{"po": "heredada"}')
+    lanzados = []
+
+    def popen(**opciones):
+        lanzados.append(opciones)
+        return ProcesoFalso()
+
+    monkeypatch.setattr(lanzador.subprocess, "Popen", popen)
+    lanzador.lanzar(proyecto, "po", ["agente", "--agente", "po"], {"AGENTE_CLAVE": "la-de-po"})
+    lanzador.lanzar(proyecto, "tablero", ["tablero.servidor_mcp"], {"TABLERO_CLAVES": "{}"})
+    agente, tablero = lanzados
+    assert agente["env"]["AGENTE_CLAVE"] == "la-de-po"
+    assert "TABLERO_CLAVES" not in agente["env"]
+    assert tablero["env"]["TABLERO_CLAVES"] == "{}"
+    assert "AGENTE_CLAVE" not in tablero["env"]
+    for opciones in lanzados:
+        assert "heredada" not in " ".join(opciones["args"])
+        assert "la-de-po" not in " ".join(opciones["args"])

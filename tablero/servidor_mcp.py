@@ -1,5 +1,6 @@
 """Servidor MCP del tablero: herramientas delgadas sobre el servicio (research R1, R2, R4)."""
 
+import os
 import sys
 from collections.abc import Callable, Mapping
 from typing import Any
@@ -10,7 +11,9 @@ from mcp_types import CallToolResult, TextContent
 from tablero import servicio
 from tablero.almacen import Almacen
 from tablero.almacen_sqlite import AlmacenSqlite
+from tablero.claves import leer_claves
 from tablero.configuracion import (
+    ACTOR_NO_AUTENTICADO,
     Identidad,
     cargar_equipo,
     cargar_sistema,
@@ -36,16 +39,30 @@ def contexto(
     ctx: Context,
     almacen: Almacen,
     equipo: Mapping[str, Identidad],
+    claves: Mapping[str, str],
     accion: str,
     pedido: dict,
 ) -> tuple[Identidad, str | None]:
-    """Identidad (X-Agente) y ceremonia (X-Ceremonia) del pedido; si no sirven, Rechazo."""
+    """Identidad (clave) y ceremonia (X-Ceremonia) del pedido; si no sirven, Rechazo.
+
+    El rechazo de identidad se registra con el actor neutro y el nombre declarado en el motivo;
+    nunca la clave recibida.
+    """
     encabezados = ctx.headers or {}
-    identidad = resolver_identidad(encabezados, equipo)
+    identidad = resolver_identidad(encabezados, equipo, claves)
     ceremonia = _encabezado(encabezados, "X-Ceremonia")
     if isinstance(identidad, str):
-        agente = (_encabezado(encabezados, "X-Agente") or "").strip() or "(sin identidad)"
-        servicio.registrar_rechazo(almacen, agente, "", ceremonia, accion, pedido, identidad)
+        declarado = (_encabezado(encabezados, "X-Agente") or "").strip()
+        detalle = f"decía ser '{declarado}'" if declarado else "no dijo quién era"
+        servicio.registrar_rechazo(
+            almacen,
+            ACTOR_NO_AUTENTICADO,
+            "",
+            ceremonia,
+            accion,
+            pedido,
+            f"{identidad} ({detalle})",
+        )
         raise servicio.Rechazo(identidad)
     motivo = validar_ceremonia(ceremonia)
     if motivo is not None:
@@ -68,6 +85,7 @@ def llamar(
     ctx: Context,
     almacen: Almacen,
     equipo: Mapping[str, Identidad],
+    claves: Mapping[str, str],
     accion: str,
     funcion: Callable[..., Any],
     respuesta: Callable[[Any], dict[str, Any]],
@@ -75,7 +93,7 @@ def llamar(
 ) -> Any:
     """Resuelve identidad y ceremonia, llama al servicio y arma la respuesta o el error."""
     try:
-        identidad, ceremonia = contexto(ctx, almacen, equipo, accion, params)
+        identidad, ceremonia = contexto(ctx, almacen, equipo, claves, accion, params)
         datos = funcion(almacen, identidad, ceremonia, **params)
     except servicio.Rechazo as rechazo:
         return error(str(rechazo))
@@ -98,11 +116,14 @@ def _encontradas(cantidad: int, *filtros: str | None) -> str:
     return f"Hay {cantidad} stories que cumplen los filtros."
 
 
-def crear_servidor(almacen: Almacen, equipo: Mapping[str, Identidad]) -> MCPServer:
+def crear_servidor(
+    almacen: Almacen, equipo: Mapping[str, Identidad], claves: Mapping[str, str]
+) -> MCPServer:
+    """`claves` es obligatorio: no hay forma de levantar el tablero sin comprobar identidades."""
     servidor = MCPServer("tablero", instructions=INSTRUCCIONES)
 
     def atender(ctx, accion, funcion, respuesta, **params):
-        return llamar(ctx, almacen, equipo, accion, funcion, respuesta, **params)
+        return llamar(ctx, almacen, equipo, claves, accion, funcion, respuesta, **params)
 
     # Forma de respuesta de toda lectura: {"mensaje": ..., "<datos>": ...}, nunca una lista suelta.
 
@@ -547,8 +568,13 @@ def main() -> None:
     sys.stderr.reconfigure(encoding="utf-8")
     sistema = cargar_sistema("config/sistema.yaml")["tablero"]
     equipo = cargar_equipo("config/equipo.yaml")
+    try:
+        claves = leer_claves(os.environ, equipo)
+    except ValueError as problema:
+        print(f"El tablero no arranca: {problema}", file=sys.stderr, flush=True)
+        raise SystemExit(1) from None
     almacen = AlmacenSqlite(sistema["base_datos"])
-    servidor = crear_servidor(almacen, equipo)
+    servidor = crear_servidor(almacen, equipo, claves)
     print(f"Tablero escuchando en http://{sistema['host']}:{sistema['puerto']}/mcp", flush=True)
     servidor.run("streamable-http", host=sistema["host"], port=sistema["puerto"])
 

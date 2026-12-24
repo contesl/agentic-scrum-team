@@ -7,6 +7,7 @@ from types import SimpleNamespace
 import anyio
 import pytest
 from conftest import (
+    CLAVES,
     EQUIPO,
     editar_yaml,
     llamar,
@@ -15,10 +16,12 @@ from conftest import (
     servir_en_hilo,
     usar_tablero,
 )
+from conftest import (
+    cargar_agente_de_prueba as cargar_agente,
+)
 
 from agente.__main__ import armar_app
 from agente.bucle import Pedido
-from agente.configuracion import cargar_agente
 from agente.entorno import cargar_entorno
 from agente.herramientas import (
     herramientas_consulta,
@@ -59,7 +62,7 @@ def tablero(proyecto, servidor):
 
     async def armar(id):
         config = cargar_agente(proyecto, id)
-        disponibles = await listar_herramientas_tablero(url, id)
+        disponibles = await listar_herramientas_tablero(url, id, CLAVES[id])
         return {h.nombre: h for h in herramientas_tablero(config, disponibles)}
 
     return armar
@@ -95,7 +98,7 @@ async def _story_con_historial(servidor, tablero, entradas):
 async def _ver_story(proyecto, servidor, limite):
     url, _ = servidor
     config = cargar_agente(proyecto, "ta")
-    disponibles = await listar_herramientas_tablero(url, "ta")
+    disponibles = await listar_herramientas_tablero(url, "ta", CLAVES["ta"])
     herramientas = {h.nombre: h for h in herramientas_tablero(config, disponibles, limite)}
     resultado = await herramientas["ver_story"].ejecutar({"story": "US-1"}, pedido())
     assert not resultado.error
@@ -144,7 +147,7 @@ async def test_se_ofrecen_las_de_agente_yaml_sin_cambios(proyecto, servidor, tab
     """SC-002: ni una más ni una menos, con la descripción y el esquema del tablero."""
     herramientas = await tablero(id)
     assert tuple(herramientas) == cargar_agente(proyecto, id).herramientas
-    originales = await listar_herramientas_tablero(servidor[0], id)
+    originales = await listar_herramientas_tablero(servidor[0], id, CLAVES[id])
     for nombre, herramienta in herramientas.items():
         assert herramienta.descripcion == originales[nombre].description
         assert herramienta.esquema == originales[nombre].input_schema
@@ -207,10 +210,10 @@ async def test_tablero_caido_y_de_vuelta(proyecto):
     puerto = int(config.url_tablero.split(":")[2].split("/")[0])
 
     def app():
-        return crear_servidor(almacen, dict(EQUIPO)).streamable_http_app()
+        return crear_servidor(almacen, dict(EQUIPO), dict(CLAVES)).streamable_http_app()
 
     with servir_en_hilo(app(), puerto):
-        disponibles = await listar_herramientas_tablero(config.url_tablero, "po")
+        disponibles = await listar_herramientas_tablero(config.url_tablero, "po", CLAVES["po"])
     [listar, *_] = herramientas_tablero(config, disponibles)
     caido = await listar.ejecutar({}, pedido())
     assert caido.error
@@ -225,7 +228,7 @@ async def test_tablero_caido_y_de_vuelta(proyecto):
 async def test_la_ceremonia_sale_como_encabezado(proyecto):
     recibidos = []
     almacen = AlmacenSqlite(proyecto / "tablero.db")
-    app = crear_servidor(almacen, dict(EQUIPO)).streamable_http_app()
+    app = crear_servidor(almacen, dict(EQUIPO), dict(CLAVES)).streamable_http_app()
 
     async def app_espia(scope, receive, send):
         if scope["type"] == "http":
@@ -235,7 +238,7 @@ async def test_la_ceremonia_sale_como_encabezado(proyecto):
     config = cargar_agente(proyecto, "po")
     puerto = int(config.url_tablero.split(":")[2].split("/")[0])
     with servir_en_hilo(app_espia, puerto):
-        disponibles = await listar_herramientas_tablero(config.url_tablero, "po")
+        disponibles = await listar_herramientas_tablero(config.url_tablero, "po", CLAVES["po"])
         [listar, *_] = herramientas_tablero(config, disponibles)
         recibidos.clear()
         await listar.ejecutar({}, pedido(ceremonia=CEREMONIA))

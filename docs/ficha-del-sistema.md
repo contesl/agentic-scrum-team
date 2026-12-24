@@ -69,7 +69,7 @@ Master y la capacity. Hoy no hay aprobaciones humanas intermedias: está en el t
   variación del modelo.
 - Una cadena puede terminar como "terminada" con un resultado que no cuadra (falla silenciosa,
   vista en una prueba de escala propia).
-- La identidad de cada agente ante el tablero se toma de un encabezado que no se autentica.
+- La clave de cada agente vive en el entorno de su proceso durante la corrida: otro programa del mismo usuario, en la misma computadora, podría leerla (riesgo residual de R-03).
 - Los riesgos y su tratamiento están en `docs/registro-de-riesgos.md`.
 
 ## Sesgo y equidad

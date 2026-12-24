@@ -52,5 +52,11 @@ Se completa a medida que se corrige; una fila por cambio.
 | `roles/po/instrucciones.md`, `roles/po/conocimiento/refinement-po.md`, `roles/po/conocimiento/planning-po.md` (contestar o posponer con razón) | D20 | M8 | 015a443 |
 | `roles/ta/instrucciones.md`, `roles/ta/conocimiento/refinement-ta.md`, `roles/ta/conocimiento/planning-ta.md`, `roles/ta/conocimiento/fundamentos-ta.md` (numerar y registrar respuestas) | D20 | M8 | 015a443 |
 | `ceremonias/planning.yaml`, `roles/sm/conocimiento/planning-sm.md`, `roles/sm/conocimiento/refinement-sm.md` (el SM copia solo las preguntas abiertas, con su número original; nada de "Decisiones"; se comprueba leyendo el paso 1 del acta de Planning, con M8 de apoyo) | D21 | revisión, M8 | pendiente |
+| `tablero/claves.py` (spec 008, R-03: identidad por clave; generar, leer y comparar en tiempo constante) | ninguna | revisión | ea0109c |
+| `tablero/configuracion.py`, `tablero/servidor_mcp.py` (spec 008, R-03: el tablero deduce la identidad de la clave; rechazo como "no autenticado"; no arranca sin claves) | ninguna | revisión | ea0109c |
+| `equipo/lanzador.py` (spec 008, R-03: genera y reparte una clave por agente en el entorno de cada proceso) | ninguna | revisión | dd63ecf |
+| `agente/__main__.py`, `agente/configuracion.py`, `agente/entorno.py`, `agente/herramientas.py`, `ceremonia/facilitador.py` (spec 008, R-03: el agente toma su clave del entorno y la manda en cada pedido; el registro la oculta) | ninguna | revisión | dd63ecf |
+| `scripts/recorrido_equipo.py`, `scripts/recorrido_ceremonia.py`, `scripts/recorrido_quickstart.py` (spec 008, R-03: los recorridos leen la base en solo lectura o levantan su tablero con claves propias) | ninguna | revisión | d740ea2 |
 
 Las filas con debilidad "ninguna" no atacan una debilidad: son instrumentación para comparar versiones o configuración.
+Las de la spec 008 atacan el riesgo R-03 de `docs/registro-de-riesgos.md` (la identidad del agente ante el tablero no se comprobaba), que no es una debilidad de los agentes: la prueba que lo comprueba es `tests/test_identidad.py`, no una métrica.

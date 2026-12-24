@@ -1,12 +1,13 @@
 """Configuración de roles y agentes, y validación al arrancar (US1)."""
 
 import ast
+import os
 import shutil
 import socket
 from pathlib import Path
 
 import pytest
-from conftest import EQUIPO, editar_yaml, escribir_env, usar_tablero
+from conftest import CLAVES, EQUIPO, editar_yaml, escribir_env, usar_tablero
 
 from agente.__main__ import main
 from agente.configuracion import cargar_agente, validar_herramientas
@@ -319,7 +320,7 @@ def test_configuracion_real(id):
 @pytest.mark.anyio
 async def test_las_herramientas_reales_existen_en_el_tablero(servidor):
     url, _ = servidor
-    disponibles = await listar_herramientas_tablero(url, "po")
+    disponibles = await listar_herramientas_tablero(url, "po", CLAVES["po"])
     for id in EQUIPO:
         assert validar_herramientas(cargar_agente(RAIZ_REPO, id), disponibles) == []
 
@@ -334,8 +335,26 @@ def test_sala_limpia():
             assert palabra not in texto, f"{ruta} menciona {palabra}"
 
 
+# Del tablero, los agentes y el lanzador solo importan la configuración y las claves (spec 008:
+# nombres de las variables de entorno y generación de las claves de cada levantada).
+PERMITIDOS_DEL_TABLERO = {"tablero.configuracion", "tablero.claves"}
+
+
+def test_el_modulo_de_claves_no_depende_del_resto_del_tablero():
+    """Por eso se puede importar desde los agentes sin tocar el almacén (principio I)."""
+    arbol = ast.parse((RAIZ_REPO / "tablero" / "claves.py").read_text(encoding="utf-8"))
+    for nodo in ast.walk(arbol):
+        if isinstance(nodo, ast.Import):
+            modulos = [alias.name for alias in nodo.names]
+        elif isinstance(nodo, ast.ImportFrom):
+            modulos = [nodo.module or ""]
+        else:
+            continue
+        assert all(modulo.split(".")[0] != "tablero" for modulo in modulos)
+
+
 def test_los_agentes_no_acceden_al_almacen_del_tablero():
-    """Principio I: del tablero solo se importa la lectura de configuración."""
+    """Principio I: del tablero solo se importa la lectura de configuración y las claves."""
     for ruta in [*(RAIZ_REPO / "agente").glob("*.py"), *(RAIZ_REPO / "equipo").glob("*.py")]:
         for nodo in ast.walk(ast.parse(ruta.read_text(encoding="utf-8"))):
             if isinstance(nodo, ast.Import):
@@ -348,10 +367,16 @@ def test_los_agentes_no_acceden_al_almacen_del_tablero():
                 continue
             for modulo in modulos:
                 if modulo.split(".")[0] == "tablero":
-                    assert modulo == "tablero.configuracion", f"{ruta} importa {modulo}"
+                    assert modulo in PERMITIDOS_DEL_TABLERO, f"{ruta} importa {modulo}"
 
 
 # --- arranque: python -m agente --agente <id> ---
+
+
+@pytest.fixture(autouse=True)
+def clave_del_lanzador(monkeypatch):
+    """El lanzador le entrega a cada agente su clave en el entorno del proceso (spec 008)."""
+    monkeypatch.setenv("AGENTE_CLAVE", CLAVES["po"])
 
 
 def no_servir(*_):
@@ -380,7 +405,7 @@ def test_arranque_con_guion_invalido(proyecto, capsys):
 
 def test_arranque_sin_tablero(proyecto, capsys):
     assert main(["--agente", "po"], raiz=proyecto, servir=no_servir) == 1
-    assert "uv run python -m tablero.servidor_mcp" in capsys.readouterr().err
+    assert "uv run python -m equipo levantar" in capsys.readouterr().err
 
 
 def test_arranque_con_herramienta_inexistente(proyecto, servidor, capsys):
@@ -414,6 +439,31 @@ def test_arranque_correcto(proyecto, servidor, capsys):
     config = cargar_agente(proyecto, "po")
     for texto in ("Product Owner", config.url, "falso", "guion.yaml"):
         assert texto in salida
+
+
+def test_arranque_sin_clave_del_lanzador(proyecto, servidor, monkeypatch, capsys):
+    """Spec 008: sin AGENTE_CLAVE el agente no arranca (un agente caído vuelve al levantar el
+    equipo de nuevo, con claves nuevas)."""
+    usar_tablero(proyecto, servidor[0])
+    monkeypatch.delenv("AGENTE_CLAVE")
+    assert main(["--agente", "po"], raiz=proyecto, servir=no_servir) == 1
+    error = capsys.readouterr().err
+    assert "AGENTE_CLAVE" in error and "equipo levantar" in error
+
+
+def test_arranque_toma_la_clave_y_la_saca_del_entorno(proyecto, servidor):
+    usar_tablero(proyecto, servidor[0])
+    servidos = []
+    assert main(["--agente", "po"], raiz=proyecto, servir=lambda *a: servidos.append(a)) == 0
+    config, entorno, *_ = servidos[0]
+    assert config.clave_tablero == CLAVES["po"]
+    assert CLAVES["po"] in entorno.secretos  # el registro la oculta
+    assert CLAVES["po"] not in repr(config) + repr(entorno)
+    assert "AGENTE_CLAVE" not in os.environ
+
+
+def test_cargar_agente_no_lee_el_entorno(proyecto):
+    assert cargar_agente(proyecto, "po").clave_tablero == ""
 
 
 # --- facilita (spec 003, T022) ---

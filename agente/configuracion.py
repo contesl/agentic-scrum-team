@@ -3,7 +3,7 @@
 import os
 import socket
 from collections.abc import Collection, Iterable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
@@ -43,6 +43,9 @@ class ConfigAgente:
     sistema: str
     facilita: tuple[str, ...] = ()  # ceremonias que facilita (spec 003)
     caracteres_conocimiento: int = 0  # suma de roles/<rol>/conocimiento/
+    # Clave del agente ante el tablero (spec 008). La entrega el lanzador en el entorno del proceso;
+    # cargar_agente no la lee.
+    clave_tablero: str = field(default="", repr=False)
 
 
 def ruta_rol(rol: str) -> str:

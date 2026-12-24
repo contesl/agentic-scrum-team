@@ -24,8 +24,8 @@ Otros: `python -m equipo ceremonia <nombre>`, `python -m equipo mensaje <id> "<t
 Tests:
 
 ```bash
-uv run pytest -m "not lento"   # suite rápida: 1890 tests, unos 6 minutos (sin levantar servidores)
-uv run pytest                  # suite completa: 2056 tests, unos 13 minutos; los `modelo_real` se saltean por defecto
+uv run pytest -m "not lento"   # suite rápida: 1962 tests, unos 6 minutos (sin levantar servidores)
+uv run pytest                  # suite completa: 2133 tests, unos 13 minutos; los `modelo_real` se saltean por defecto
 uv run pytest --modelo-real    # solo a propósito: usa un modelo real
 uv run ruff check              # lint (línea de 100)
 ```
@@ -43,7 +43,7 @@ uv run ruff check              # lint (línea de 100)
 - `experimento/` — la Feature de entrada y los requerimientos técnicos.
 - `scripts/` — recorridos y `correr_experimento.py`.
 - `tests/` — pytest con proveedor de modelo falso (`tests/guiones/`).
-- `specs/` — especificaciones de Spec Kit (001 a 006); `.specify/memory/constitution.md` es la constitución.
+- `specs/` — especificaciones de Spec Kit (001 a 006 y 008); `.specify/memory/constitution.md` es la constitución.
 - `docs/` — diseño, informe de validación, debilidades, registro de cambios.
 - `actas/` — las cinco cadenas de la validación (ver `actas/LEEME.md`).
 - `datos/` y `logs/` — resultados locales de las corridas; no se versionan.
@@ -53,6 +53,7 @@ uv run ruff check              # lint (línea de 100)
 - **Sala limpia (no negociable):** las instrucciones y el conocimiento de los roles describen solo el rol y el proceso. Nada del dominio de la Feature (casos borde, reglas de negocio, decisiones esperadas). No agregar al repo specs, planes ni código de PsicoCMS ni el material de comparación.
 - **Cuando algo falla, corregir en este orden:** primero las instrucciones (`roles/*/instrucciones.md`, `conocimiento/`, `agente.yaml`) y las agendas (`ceremonias/*.yaml`). Solo después el código, y únicamente con la causa demostrada en el sistema. Ese cambio lleva test con el proveedor falso y una fila en `docs/cambios-validacion.md` (archivo, debilidad que ataca, métrica que lo comprueba, commit).
 - **Nombres en el código en español sin acentos ni ñ** (`periodo`, `anio`, `mover_story`). Nombres impuestos por un SDK o términos técnicos sin traducción, en inglés.
+- **Identidad por clave (spec 008):** el tablero deduce quién llama de `Authorization: Bearer <clave>`; `X-Agente` solo declara. `equipo levantar` genera una clave por agente en cada levantada y la entrega por el entorno del proceso: nunca en disco, actas ni logs. El tablero no arranca sin `TABLERO_CLAVES`, así que se levanta con `equipo levantar`, no a mano.
 - **Secretos solo en `.env`**, nunca en código, actas ni logs. `.env.example` lista las variables sin valores.
 - Una tarea no está terminada si `uv run pytest` no está en verde. Todo en UTF-8.
 

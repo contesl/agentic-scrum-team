@@ -45,10 +45,14 @@ class Herramienta:
 
 @asynccontextmanager
 async def conectar_tablero(
-    url: str, id_agente: str, ceremonia: str | None = None, tiempo: float = TIEMPO_TABLERO
+    url: str,
+    id_agente: str,
+    clave: str,
+    ceremonia: str | None = None,
+    tiempo: float = TIEMPO_TABLERO,
 ) -> AsyncIterator[Client]:
-    """Conexión al tablero con la identidad del agente y la ceremonia en los encabezados."""
-    encabezados = {"X-Agente": id_agente}
+    """Conexión al tablero: quién dice ser, su clave y la ceremonia, en los encabezados."""
+    encabezados = {"X-Agente": id_agente, "Authorization": f"Bearer {clave}"}
     if ceremonia is not None:
         encabezados["X-Ceremonia"] = ceremonia
     async with httpx2.AsyncClient(headers=encabezados, timeout=tiempo) as http:
@@ -56,15 +60,15 @@ async def conectar_tablero(
             yield cliente
 
 
-async def listar_herramientas_tablero(url: str, id_agente: str) -> dict[str, Tool]:
+async def listar_herramientas_tablero(url: str, id_agente: str, clave: str) -> dict[str, Tool]:
     try:
-        async with conectar_tablero(url, id_agente) as cliente:
+        async with conectar_tablero(url, id_agente, clave) as cliente:
             herramientas = (await cliente.list_tools()).tools
     except Exception:  # sin conexión, el SDK levanta un ExceptionGroup
         raise ErrorConfiguracion(
             [
-                f"El tablero no responde en {url}. Levantalo antes que los agentes con: "
-                "uv run python -m tablero.servidor_mcp"
+                f"El tablero no responde en {url}. Levantá el equipo, que reparte las claves "
+                "de los agentes, con: uv run python -m equipo levantar"
             ]
         ) from None
     return {herramienta.name: herramienta for herramienta in herramientas}
@@ -98,7 +102,10 @@ def _herramienta_tablero(
         respuesta = None
         try:
             async with conectar_tablero(
-                config.url_tablero, config.identidad.agente, pedido.ceremonia
+                config.url_tablero,
+                config.identidad.agente,
+                config.clave_tablero,
+                pedido.ceremonia,
             ) as cliente:
                 respuesta = await cliente.call_tool(original.name, argumentos)
         except Exception:

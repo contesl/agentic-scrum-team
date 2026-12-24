@@ -11,8 +11,8 @@ también si algo falla. No es un test de pytest.
 
 import asyncio
 import difflib
-import json
 import os
+import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -27,9 +27,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from agente.cliente_a2a import ErrorConsulta, enviar
 from agente.configuracion import ConfigAgente, puerto_libre
 from agente.entorno import Entorno, ErrorConfiguracion
-from agente.herramientas import conectar_tablero
 from agente.proveedor_compatible import traducir_error
 from equipo import lanzador
+from tablero.configuracion import cargar_sistema
 
 REPO = Path(__file__).resolve().parent.parent
 RAIZ = Path(".")
@@ -219,10 +219,24 @@ def mandar(
     return respuesta, conversacion
 
 
-async def leer_historial(config: ConfigAgente, ceremonia: str) -> list[dict]:
-    async with conectar_tablero(config.url_tablero, config.identidad.agente) as cliente:
-        resultado = await cliente.call_tool("ver_historial", {"ceremonia": ceremonia})
-    return json.loads(resultado.content[0].text)["historial"]
+def leer_base(consulta: str, valores: tuple = ()) -> list[dict]:
+    """Una consulta a la base del tablero, abierta en solo lectura (como tablero.admin).
+
+    El tablero exige la clave de un agente a quien le habla (spec 008). Estos recorridos no son
+    agentes y su clave de cada levantada no sale del lanzador, así que leen la base directamente.
+    """
+    sistema = cargar_sistema(RAIZ / "config" / "sistema.yaml")["tablero"]
+    ruta = (RAIZ / sistema["base_datos"]).resolve()
+    conexion = sqlite3.connect(f"{ruta.as_uri()}?mode=ro", uri=True)
+    conexion.row_factory = sqlite3.Row
+    try:
+        return [dict(fila) for fila in conexion.execute(consulta, valores)]
+    finally:
+        conexion.close()
+
+
+def leer_historial(ceremonia: str) -> list[dict]:
+    return leer_base("SELECT * FROM historial WHERE ceremonia = ? ORDER BY id", (ceremonia,))
 
 
 # --- recorrido ---
@@ -240,7 +254,7 @@ def recorrer(agentes: dict[str, ConfigAgente], entorno: Entorno) -> dict[str, bo
         recuerdo, _ = mandar(agentes["po"], RECORDAR, ceremonia, entorno, conversacion)
 
     titulo(f"Historial del tablero en la ceremonia {ceremonia}")
-    historial = asyncio.run(leer_historial(agentes["sm"], ceremonia))
+    historial = leer_historial(ceremonia)
     for entrada in historial:
         motivo = f": {entrada['motivo_rechazo']}" if entrada["resultado"] == "rechazado" else ""
         print(

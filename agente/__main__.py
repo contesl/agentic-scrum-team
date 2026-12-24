@@ -2,8 +2,10 @@
 
 import argparse
 import asyncio
+import os
 import sys
 from collections.abc import Callable, Mapping
+from dataclasses import replace
 from pathlib import Path
 
 import uvicorn
@@ -31,6 +33,7 @@ from agente.servidor_a2a import crear_app
 from ceremonia.agenda import CADENA, cargar_agenda
 from ceremonia.cadena import cargar_cadena
 from ceremonia.facilitador import crear_facilitador, rechazar_ceremonias
+from tablero.claves import NOMBRE_VARIABLE_AGENTE
 
 
 def cargar(raiz: Path, id: str) -> tuple[ConfigAgente, Entorno, Proveedor]:
@@ -70,6 +73,20 @@ def cargar(raiz: Path, id: str) -> tuple[ConfigAgente, Entorno, Proveedor]:
     return config, entorno, proveedor
 
 
+def tomar_clave() -> str:
+    """La clave que el lanzador le entregó a este proceso. La saca del entorno: no queda a mano
+    de nada que este proceso lance después."""
+    clave = os.environ.pop(NOMBRE_VARIABLE_AGENTE, "").strip()
+    if not clave:
+        raise ErrorConfiguracion(
+            [
+                f"Falta la variable de entorno {NOMBRE_VARIABLE_AGENTE}: la clave de este agente "
+                "se la entrega el lanzador. Levantalo con `uv run python -m equipo levantar`."
+            ]
+        )
+    return clave
+
+
 def consultar_tablero(config: ConfigAgente) -> Mapping[str, Tool]:
     """Lo que necesita red: puerto libre, tablero levantado y herramientas existentes."""
     id = config.identidad.agente
@@ -80,7 +97,9 @@ def consultar_tablero(config: ConfigAgente) -> Mapping[str, Tool]:
                 "¿El agente ya está levantado?"
             ]
         )
-    disponibles = asyncio.run(listar_herramientas_tablero(config.url_tablero, id))
+    disponibles = asyncio.run(
+        listar_herramientas_tablero(config.url_tablero, id, config.clave_tablero)
+    )
     problemas = validar_herramientas(config, disponibles)
     if problemas:
         raise ErrorConfiguracion(problemas)
@@ -144,6 +163,9 @@ def main(
     id = parser.parse_args(argv).agente
     try:
         config, entorno, proveedor = cargar(raiz, id)
+        clave = tomar_clave()
+        config = replace(config, clave_tablero=clave)
+        entorno = replace(entorno, clave_tablero=clave)
         disponibles = consultar_tablero(config)
     except ErrorConfiguracion as error:
         print(f"No se pudo levantar el agente '{id}':", file=sys.stderr)

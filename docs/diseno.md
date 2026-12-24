@@ -126,10 +126,11 @@ Un solo repo. Specs previstas:
 4. **004** Cadena completa con los 6 agentes (Paso 0 → Writing → Prioritization → Refinement ×2 → Planning).
 5. **005** Validación de los agentes (fase Validate: test cases con ground truth, consistency, role based, dialog flow, routing, regresión).
 6. **006** Calidad del equipo (`specs/006-calidad-equipo`).
+7. **008** Identidad por agente (`specs/008-identidad-agentes`): cada agente prueba quién es con una clave generada al levantar el equipo. Es la primera spec de la etapa 2 de gobierno (`docs/gobierno-ia.md`).
 
 Orden de la hoja de ruta (a partir de la 007):
 - **007** Desarrollo del sprint, Daily y aceptación (entrada escrita, en pausa desde el 21/12).
-- **008** Review/Demo/Retro.
+- **Review/Demo/Retro** (sin número todavía: la 008 pasó a ser la identidad por agente, así que la numeración del segundo kit corre; se asigna al escribir su entrada).
 - **Entrada variable de Features** (sin número todavía): el equipo acepta una o más Features como entrada (hoy es una sola, F-1).
   - Pregunta abierta: ¿cómo se reparte la capacity entre Features?
   - Pregunta abierta: ¿cómo se divide la ejecución con la cuota diaria?

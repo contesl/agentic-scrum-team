@@ -1,5 +1,6 @@
 """Lectura y validación de .env (FR-026, FR-028, FR-029, FR-031)."""
 
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -205,6 +206,12 @@ def test_la_api_key_no_se_muestra(tmp_path):
 
     escribir(tmp_path, f"MODELO_PROVEEDOR=otro\nANTHROPIC_API_KEY={CLAVE}\n")
     assert CLAVE not in "\n".join(problemas(tmp_path))
+
+
+def test_la_clave_del_tablero_no_se_muestra_y_es_un_secreto(tmp_path):
+    entorno = replace(cargar_entorno(escribir(tmp_path, "")), clave_tablero="clave-de-tablero")
+    assert "clave-de-tablero" in entorno.secretos
+    assert "clave-de-tablero" not in repr(entorno)
 
 
 def test_la_api_key_compatible_no_se_muestra(tmp_path):

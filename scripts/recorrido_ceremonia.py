@@ -9,7 +9,6 @@ al PO que cree y apruebe dos stories, dispara un Backlog Refinement de una story
 el acta. Detiene todo al terminar, también si algo falla. No es un test de pytest.
 """
 
-import asyncio
 import json
 import subprocess
 import sys
@@ -25,6 +24,7 @@ from recorrido_equipo import (  # noqa: E402
     detener,
     esperar_equipo,
     lanzar_equipo,
+    leer_base,
     mandar,
     preparar_tablero,
     puertos,
@@ -32,9 +32,8 @@ from recorrido_equipo import (  # noqa: E402
     titulo,
 )
 
-from agente.configuracion import ConfigAgente, puerto_libre  # noqa: E402
+from agente.configuracion import puerto_libre  # noqa: E402
 from agente.entorno import Entorno, ErrorConfiguracion  # noqa: E402
-from agente.herramientas import conectar_tablero  # noqa: E402
 from ceremonia.agenda import POR_STORY, cargar_agenda  # noqa: E402
 from equipo import lanzador  # noqa: E402
 
@@ -46,10 +45,12 @@ PREPARAR = (
 COMPROBACIONES = 6
 
 
-async def stories_aprobadas(config: ConfigAgente) -> list[str]:
-    async with conectar_tablero(config.url_tablero, config.identidad.agente) as cliente:
-        resultado = await cliente.call_tool("listar_stories", {"estado": "Prioritized"})
-    return [story["id"] for story in json.loads(resultado.content[0].text)["stories"]]
+def stories_aprobadas() -> list[str]:
+    """Los ids de las stories en Prioritized, leídos de la base en solo lectura."""
+    filas = leer_base(
+        "SELECT id FROM stories WHERE estado = ? ORDER BY prioridad, id", ("Prioritized",)
+    )
+    return [fila["id"] for fila in filas]
 
 
 def disparar() -> tuple[int, str | None]:
@@ -133,7 +134,7 @@ def main() -> int:
             agentes = {config.identidad.agente: config for config in configs}
             preparacion = f"{datetime.now():%Y-%m-%d_%H-%M-%S}_preparacion"
             mandar(agentes["po"], PREPARAR, preparacion, entorno)
-            aprobadas = asyncio.run(stories_aprobadas(agentes["sm"]))
+            aprobadas = stories_aprobadas()
             print(f"Stories en Prioritized: {', '.join(aprobadas) or 'ninguna'}")
             if not aprobadas:
                 raise ErrorConfiguracion(

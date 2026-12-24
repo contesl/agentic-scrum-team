@@ -5,11 +5,11 @@ la ceremonia en curso. Usa el tablero real por HTTP y ningún agente.
 """
 
 import pytest
+from conftest import cargar_agente_de_prueba as cargar_agente
 from conftest import llamar, sembrar_feature, usar_tablero
 from test_motor import agenda, cierre, correr, paso
 from test_servidor_mcp import STORY
 
-from agente.configuracion import cargar_agente
 from ceremonia.compuerta import Parametros
 from ceremonia.facilitador import _tablero
 
