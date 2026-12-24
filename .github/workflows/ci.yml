@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+
+      - name: Instalar (uv sync)
+        run: uv sync --locked
+
+      - name: Estilo (ruff)
+        run: uv run ruff check .
+
+      - name: Pruebas rápidas
+        run: uv run pytest -m "not lento"
+
+      - name: Demo del equipo con el modelo falso (sin clave)
+        run: uv run python scripts/demo_sin_clave.py

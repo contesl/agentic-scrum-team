@@ -9,6 +9,7 @@ Conversan por A2A, trabajan sobre un tablero MCP y dejan un acta de cada ceremon
 ![A2A](https://img.shields.io/badge/protocolo-A2A-6f42c1)
 ![MCP](https://img.shields.io/badge/tablero-MCP%20%2B%20SQLite-0b7285)
 ![Spec Kit](https://img.shields.io/badge/construido%20con-Spec%20Kit-24292f)
+![CI](https://github.com/contesl/agentic-scrum-team/actions/workflows/ci.yml/badge.svg)
 ![Tests](https://img.shields.io/badge/tests-2000%2B-2da44e)
 ![Licencia](https://img.shields.io/badge/licencia-MIT-blue)
 
@@ -111,13 +112,30 @@ La Feature es la **única entrada que llega de afuera**, y su calidad condiciona
 
 ## 🚀 Inicio rápido
 
-Requiere Python 3.13+ y [uv](https://docs.astral.sh/uv/). El modelo se configura en `.env` (copiá `.env.example`): hay un proveedor falso para tests, Ollama para ensayos locales y proveedores con API (Claude, o un servicio compatible como Gemini).
+**Plataforma: Windows.** Es donde se desarrolló y donde se prueba: en cada cambio, GitHub Actions instala el proyecto desde cero en una máquina Windows limpia, revisa el estilo, corre las pruebas rápidas y la demo de abajo. Otros sistemas no están probados.
+
+**Requisitos:** Python 3.13+ y [uv](https://docs.astral.sh/uv/). Los puertos 8000 a 8006 y 8100 tienen que estar libres.
+
+**Costo cero.** Todo lo que hay acá está pensado para no gastar nada: la demo no usa ningún modelo real, Ollama corre en tu máquina y Gemini tiene un plan gratuito (no hace falta activar facturación). El proyecto no depende de un proveedor: el modelo se elige en `.env` entre un modelo falso para pruebas, Ollama, cualquier servicio con API compatible con OpenAI (por defecto Gemini) o Claude, que sí tiene costo. Si usás un proveedor pago, el costo corre por tu cuenta.
+
+### 1. Ver el equipo andar, sin clave
+
+```bash
+uv sync
+uv run python scripts/demo_sin_clave.py
+```
+
+Tarda un par de minutos. Corre los seis agentes con un modelo falso que contesta con respuestas escritas de antemano, en una carpeta temporal: no toca tu `.env` ni tus datos. Muestra la cadena completa, incluido un corte como si se agotara la cuota diaria y su continuación, y termina con el resumen del sprint armado. Los textos son de prueba: sirve para ver el proceso, no la calidad de un modelo.
+
+### 2. Correrlo con un modelo real
+
+1. Copiá `.env.example` como `.env` (en `cmd`: `copy .env.example .env`).
+2. Para Gemini gratis: creá una API key en [Google AI Studio](https://aistudio.google.com/apikey) con una cuenta de Google, sin activar facturación, y completá en `.env`: `MODELO_PROVEEDOR=compatible`, `COMPATIBLE_MODELO` con un modelo Flash del plan gratuito y `COMPATIBLE_API_KEY` con tu clave.
 
 > [!WARNING]
 > **La clave del modelo va solo en `.env`, que no se versiona.** No la pegues en chats, issues ni commits.
 
 ```bash
-uv sync
 uv run python -m tablero.admin cargar-feature experimento/spec-001-entrada.md
 uv run python -m equipo levantar
 uv run python -m equipo cadena iniciar --requerimientos experimento/requerimientos-tecnicos.md
@@ -125,7 +143,7 @@ uv run python -m equipo detener
 uv run python -m equipo medir <id_de_la_cadena>
 ```
 
-O todo de una vez: `uv run python scripts/correr_experimento.py`. Si la cuota diaria se agota, la cadena se retoma al día siguiente con `equipo cadena continuar`.
+`levantar` queda corriendo en su terminal: los demás comandos van en otra. O todo de una vez: `uv run python scripts/correr_experimento.py`. Si la cuota diaria se agota, la cadena se retoma al día siguiente con `equipo cadena continuar`.
 
 | | |
 |---|---|
