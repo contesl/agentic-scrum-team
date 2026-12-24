@@ -5,6 +5,7 @@ from pathlib import Path
 
 import actas_sinteticas as s
 import pytest
+
 from validacion.lector import leer_cadena
 from validacion.metricas import m1, m2, m3, normalizar
 
