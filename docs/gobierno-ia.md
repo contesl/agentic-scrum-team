@@ -72,7 +72,7 @@ el trabajo previsto (abajo).
 | MEASURE 2.1 | Conjuntos de prueba, métricas y herramientas documentados | Metodología y resultados escritos; pruebas automáticas con modelo falso | `docs/informe-validacion.md`, `tests/test_cadena_punta_a_punta.py` | Cubierto |
 | MEASURE 2.5 | El sistema es válido y confiable | Pocas corridas y un solo modelo; una métrica oscila entre corridas. Declarado como límite | `docs/informe-validacion.md` | Parcial |
 | MEASURE 2.7 | Seguridad y resiliencia evaluadas | La identidad del agente ante el tablero se puede falsificar (riesgo R-03 del registro). Corrección prevista | — | Brecha |
-| MEASURE 2.8 | Riesgos de transparencia y rendición de cuentas examinados | Acta legible y estructurada por ceremonia: quién dijo qué y qué cambió en el tablero | `ceremonia/acta.py`, `actas/LEEME.md` | Cubierto |
+| MEASURE 2.8 | Riesgos de transparencia y rendición de cuentas examinados | Acta legible y estructurada por ceremonia: quién dijo qué y qué cambió en el tablero | `ceremonia/acta.py`, `ceremonia/acta_cadena.py` | Cubierto |
 | MEASURE 2.10 | Riesgo de privacidad examinado | Política de datos: qué sale al proveedor, retención y retiro; sin datos personales por diseño | `docs/datos-y-retiro.md`, `tests/test_sala_limpia.py` | Cubierto |
 | MEASURE 2.11 | Sesgo y equidad evaluados | No decide sobre personas; homogeneización medida con la segunda ronda del poker; condición que reactiva la evaluación | `docs/ficha-del-sistema.md`, `validacion/metricas.py` | Cubierto |
 | MEASURE 3 | Mecanismos para seguir los riesgos en el tiempo | Registro de riesgos y de debilidades con estado; registro de cambios de código con causa demostrada | `docs/registro-de-riesgos.md`, `docs/debilidades-agentes.md` | Cubierto |
