@@ -7,6 +7,7 @@ import pytest
 from conftest import (
     ceremonia_simulada,
     feature_simulada,
+    sprint_simulado,
     story_simulada,
     tablero_simulado,
 )
@@ -514,3 +515,139 @@ def test_el_resumen_muestra_el_codigo_solo_si_existe():
     limpio = armar_resumen(a_dict(estado_con_codigo(CODIGO | {"cambios_sin_commitear": False})))
     assert "- **Código**: 0123456\n" in limpio
     assert "**Código**" not in armar_resumen(a_dict(estado_con_codigo(None)))
+
+
+# --- spec 009: el resultado de la cadena se comprueba al terminar ---
+
+
+def tablero_del_resultado(historial_por_corrida=None, stories=None, con_historial_de=True):
+    """Un tablero con el sprint S-1 y, por defecto, una story comprometida de la Feature F-1."""
+    tablero = tablero_simulado(
+        stories=stories
+        if stories is not None
+        else [story_simulada("US-1", "Committed", story_points=5, sprint="S-1", feature="F-1")],
+        features=[feature_simulada()],
+        sprints=[sprint_simulado(capacity=24)],
+    )
+
+    async def ver_historial_de(id):
+        return list((historial_por_corrida or {}).get(id, []))
+
+    if con_historial_de:
+        tablero.ver_historial_de = ver_historial_de
+    return tablero
+
+
+PLANNING_ID = "2026-12-07_10-08-00_planning"  # el octavo eslabón de `ceremonia_simulada`
+SPRINT_CREADO = {
+    "accion": "crear_sprint",
+    "resultado": "aceptado",
+    "elemento": "S-1",
+    "agente": "sm",
+}
+PLANNING_CON_SPRINT = {"sprint": {"id": "S-1", "capacity": 24, "comprometido": 5}}
+
+
+def planning_con_sprint():
+    resultados = ["completa"] * 7 + [PLANNING_CON_SPRINT]
+    return ceremonia_simulada(resultados)
+
+
+async def test_una_cadena_correcta_queda_terminada_sin_observaciones(tmp_path):
+    cadena = Cadena(tmp_path, tablero_del_resultado({PLANNING_ID: [SPRINT_CREADO]}))
+    await cadena.correr(planning_con_sprint())
+    assert cadena.estado.estado == "terminada"
+    assert cadena.estado.observaciones == []
+    assert cadena.json()["estado"] == "terminada"
+    assert "## Observaciones" not in (cadena.carpeta / "resumen.md").read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize(
+    ("tablero", "observacion"),
+    [
+        (  # el sprint lo creó otro: no figura en el historial del Planning
+            tablero_del_resultado({PLANNING_ID: []}),
+            "el sprint S-1 no lo creó esta cadena",
+        ),
+        (  # sin ninguna story comprometida
+            tablero_del_resultado(
+                {PLANNING_ID: [SPRINT_CREADO]},
+                [story_simulada("US-1", "Ready", story_points=5, sprint="S-1", feature="F-1")],
+            ),
+            "el sprint S-1 no tiene ninguna story comprometida",
+        ),
+        (  # una story de otra Feature
+            tablero_del_resultado(
+                {PLANNING_ID: [SPRINT_CREADO]},
+                [story_simulada("US-1", "Committed", story_points=5, sprint="S-1", feature="F-9")],
+            ),
+            "stories del sprint de Features que no son de esta cadena: US-1 (F-9)",
+        ),
+        (  # pasa la capacity
+            tablero_del_resultado(
+                {PLANNING_ID: [SPRINT_CREADO]},
+                [story_simulada("US-1", "Committed", story_points=40, sprint="S-1", feature="F-1")],
+            ),
+            "se superó la capacity del sprint S-1: comprometido 40 de 24",
+        ),
+        (  # una acción de la cadena rechazada por identidad
+            tablero_del_resultado(
+                {PLANNING_ID: [SPRINT_CREADO], "2026-12-07_10-01-00_fundamentos": [
+                    {"agente": "no autenticado", "accion": "crear_story", "resultado": "rechazado"}
+                ]},
+            ),
+            "1 acción de la cadena fue rechazada por identidad (no autenticado)",
+        ),
+    ],
+)  # fmt: skip
+async def test_un_resultado_que_no_cuadra_deja_la_cadena_con_observaciones(
+    tmp_path, tablero, observacion
+):
+    cadena = Cadena(tmp_path, tablero)
+    await cadena.correr(planning_con_sprint())
+
+    assert cadena.estado.estado == "terminada_con_observaciones"
+    assert cadena.estado.observaciones == [observacion]
+    assert cadena.estados() == ["terminado"] * 8  # los eslabones terminaron bien
+    assert cadena.estado.tramos[0].motivo_fin == "terminada"
+    datos = cadena.json()
+    assert (datos["estado"], datos["observaciones"]) == (
+        "terminada_con_observaciones",
+        [observacion],
+    )
+    resumen = (cadena.carpeta / "resumen.md").read_text(encoding="utf-8")
+    assert "- **Estado**: terminada con observaciones" in resumen
+    assert f"## Observaciones\n\n- {observacion}." in resumen
+
+
+async def test_cada_observacion_figura_no_solo_la_primera(tmp_path):
+    tablero = tablero_del_resultado(
+        {PLANNING_ID: []},
+        [story_simulada("US-1", "Ready", story_points=40, sprint="S-1", feature="F-9")],
+    )
+    cadena = Cadena(tmp_path, tablero)
+    await cadena.correr(planning_con_sprint())
+    assert len(cadena.estado.observaciones) == 4
+    resumen = (cadena.carpeta / "resumen.md").read_text(encoding="utf-8")
+    assert resumen.count("\n- ") >= 4
+
+
+async def test_sin_ningun_sprint_la_cadena_queda_con_una_observacion(tmp_path):
+    cadena = Cadena(tmp_path, tablero_del_resultado({}))
+    await cadena.correr(ceremonia_simulada())  # el Planning no creó ningún sprint
+    assert cadena.estado.estado == "terminada_con_observaciones"
+    assert cadena.estado.observaciones == ["la cadena no creó ningún sprint"]
+
+
+async def test_una_cadena_cortada_no_se_comprueba(tmp_path):
+    cadena = Cadena(tmp_path, tablero_del_resultado({PLANNING_ID: []}))
+    await cadena.correr(ceremonia_simulada([lambda e, entrada: "interrumpida"] + []))
+    assert cadena.estado.estado == "cortada"
+    assert cadena.estado.observaciones == []
+
+
+async def test_si_el_tablero_no_responde_no_se_inventan_observaciones(tmp_path):
+    cadena = Cadena(tmp_path, tablero_del_resultado(con_historial_de=False))
+    await cadena.correr(ceremonia_simulada())
+    assert cadena.estado.estado == "terminada"
+    assert cadena.estado.observaciones == []

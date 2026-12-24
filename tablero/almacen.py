@@ -58,6 +58,10 @@ class Almacen(Protocol):
         self, story: str | None = None, ceremonia: str | None = None
     ) -> list[Datos]: ...
 
+    def resumen_integridad(self) -> Datos:
+        """Entradas, última con hash y origen de la cadena de hashes (spec 009)."""
+        ...
+
     # Administración
     def vaciar(self) -> None:
         """Borra todo y vuelve los contadores a cero."""

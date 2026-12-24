@@ -51,9 +51,15 @@ Los resultados publicados (`docs/informe-validacion.md`) se obtuvieron con un ú
 1. Instalar y probar sin clave: `uv sync` y `uv run python scripts/demo_sin_clave.py`.
 2. Configurar el modelo en `.env` a partir de `.env.example`.
 3. Cargar la Feature, levantar el equipo y correr la cadena (pasos en el `README.md`).
-4. Leer el resumen y las actas de la cadena y medirla con `equipo medir`.
-5. Ante un resultado inesperado: detener con `equipo detener` o descartar la cadena con
-   `equipo cadena descartar`.
+4. Cuando la cadena queda esperando, leer en el resumen lo que hay que aprobar y decidir con
+   `uv run python -m equipo cadena aprobar` o `uv run python -m equipo cadena rechazar "<motivo>"`.
+5. Leer el resumen y las actas de la cadena y medirla con `equipo medir`.
+6. Comprobar que nada se alteró: `uv run python -m equipo verificar <id_cadena>` (actas) y
+   `uv run python -m tablero.admin verificar` (historial). Informan "íntegro" o lo primero que no
+   cuadra.
+7. Ante un resultado inesperado: detener con `equipo detener` o descartar la cadena con
+   `equipo cadena descartar`. Una cadena rechazada se descarta o se corrige y se sigue con
+   `equipo cadena continuar`.
 
 ## Supervisión humana
 
@@ -61,14 +67,42 @@ Esquema *human in the lead*: la persona escribe la Feature y los requerimientos,
 correr, lee actas y métricas y corrige instrucciones y agendas. Es responsable del resultado.
 Puede detener o descartar una cadena en cualquier momento. Dentro de las ceremonias los agentes
 deciden solos, acotados por permisos por rol, transiciones de estado, la compuerta del Scrum
-Master y la capacity. Hoy no hay aprobaciones humanas intermedias: está en el trabajo previsto.
+Master y la capacity.
+
+**Aprobación antes del Sprint Planning.** La cadena se detiene antes del Sprint Planning hasta que
+una persona aprueba. Viene activada por diseño: es supervisión humana, en línea con el artículo 14
+del EU AI Act y con GOVERN 2 y MANAGE 2 del NIST AI RMF, y nadie compromete un sprint sin que una
+persona haya visto qué se va a comprometer. Mientras espera, la cadena no usa el modelo y deja en
+el resumen las candidatas y el resultado de la compuerta. Se decide con
+`uv run python -m equipo cadena aprobar` o `uv run python -m equipo cadena rechazar "<motivo>"`.
+Rechazar deja la cadena detenida con el motivo: se descarta o se corrige y se continúa. La decisión
+queda en el historial a nombre del usuario y en el acta de la cadena, una sola vez por espera. Para
+desactivarla, se borra `requiere_aprobacion: true` del eslabón del Sprint Planning en
+`ceremonias/cadena.yaml` (o se pone en `false`); ahí mismo, junto a la opción, está explicado.
+Es una pausa antes del Planning, no una revisión de cada decisión de los agentes.
 
 ## Exactitud y límites conocidos
 
 - Validado con cinco corridas de un solo modelo; algunas métricas oscilan entre corridas por
   variación del modelo.
-- Una cadena puede terminar como "terminada" con un resultado que no cuadra (falla silenciosa,
-  vista en una prueba de escala propia).
+- Falla silenciosa: al terminar, la cadena comprueba su resultado (el sprint lo creó ella, sus
+  stories son de las Features de la cadena, lo comprometido no pasa la capacity, hay al menos una
+  story comprometida y ninguna acción fue rechazada por identidad). Si algo no cuadra queda
+  "terminada con observaciones", con cada observación en el resumen, y el comando sale con error.
+  Las comprobaciones son sobre el resultado: no juzgan la calidad de las stories, y un resultado
+  consistente pero malo no se detecta. El sprint sin goal sigue siendo un incumplimiento del
+  resumen, no una observación.
+- Integridad: el historial lleva cada entrada encadenada con hash y las actas de una cadena
+  cerrada llevan su huella, con un ancla del historial. Detecta alteraciones, no las impide:
+  `cadena.json` no tiene huella propia, lo escrito después del último cierre de cadena no está
+  anclado y lo anterior a esta versión no tiene hashes.
+- Contenido generado: cada acta y cada resumen empiezan con una marca de contenido generado por
+  IA, con el proveedor y el modelo. Las stories no llevan una marca propia: se reconocen por su
+  autor en el historial.
+- Una Feature con instrucciones maliciosas no altera el sistema (lo comprueba una prueba con un
+  modelo que obedece), pero un agente del Dev Team puede comprometer una story con excepción DoR
+  dentro de su rol durante el Sprint Planning, después de la aprobación humana; queda registrado
+  en el historial y marcado en el resumen (R-04).
 - La clave de cada agente vive en el entorno de su proceso durante la corrida: otro programa del mismo usuario, en la misma computadora, podría leerla (riesgo residual de R-03).
 - Los riesgos y su tratamiento están en `docs/registro-de-riesgos.md`.
 

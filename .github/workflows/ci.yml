@@ -8,7 +8,7 @@ on:
 jobs:
   windows:
     runs-on: windows-latest
-    timeout-minutes: 40
+    timeout-minutes: 60
     env:
       PYTHONUTF8: "1"
     steps:
@@ -22,8 +22,8 @@ jobs:
       - name: Estilo (ruff)
         run: uv run ruff check .
 
-      - name: Pruebas rápidas
-        run: uv run pytest -m "not lento"
+      - name: Pruebas (suite completa)
+        run: uv run pytest
 
       - name: Demo del equipo con el modelo falso (sin clave)
         run: uv run python scripts/demo_sin_clave.py

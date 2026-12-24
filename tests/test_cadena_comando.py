@@ -10,9 +10,11 @@ from conftest import editar_yaml, escribir_env, sembrar_feature
 
 import equipo.__main__ as comando
 from agente.cliente_a2a import ErrorConsulta, enviar
+from agente.entorno import ErrorConfiguracion
 from ceremonia.acta import Corrida, RegistroPaso, Turno, a_dict, ahora
 from ceremonia.acta_cadena import escribir_acta_cadena
 from ceremonia.cadena import cargar_cadena, crear_estado
+from tablero.almacen_sqlite import AlmacenSqlite
 from tablero.configuracion import cargar_equipo
 
 TODAS = ["refinement", "fundamentos", "story-writing", "prioritization", "planning", "cadena"]
@@ -103,12 +105,12 @@ def iniciar(sm, requerimientos="Python y SQLite.", **metadata):
     [
         (
             ["cadena"],
-            "Indicá qué hacer: iniciar --requerimientos <archivo>, continuar, descartar "
-            "o --detener.",
+            "Indicá qué hacer: iniciar --requerimientos <archivo>, continuar, descartar, "
+            "aprobar, rechazar o --detener.",
         ),
         (
             ["cadena", "iniciar", "--detener"],
-            "--detener no va con iniciar, continuar ni descartar.",
+            "--detener no va con iniciar, continuar, descartar, aprobar ni rechazar.",
         ),
         (
             ["cadena", "iniciar"],
@@ -314,6 +316,27 @@ def test_una_cadena_cortada_sale_con_uno(raiz, requerimientos, sm_simulado, caps
         f"Cadena {ID} cortada en el eslabón 3. Para seguir: "
         "uv run python -m equipo cadena continuar" in salida
     )
+    assert f"Resumen: actas/{ID}/resumen.md" in salida
+
+
+def test_una_cadena_con_observaciones_sale_con_uno_y_las_muestra(
+    raiz, requerimientos, sm_simulado, capsys
+):
+    escribir_cadena(
+        raiz,
+        "terminada_con_observaciones",
+        observaciones=[
+            "el sprint S-1 no lo creó esta cadena",
+            "el sprint S-1 no tiene ninguna story comprometida",
+        ],
+    )
+    argumentos = ["cadena", "iniciar", "--requerimientos", str(requerimientos)]
+    assert comando.main(argumentos, raiz=raiz) == 1
+    salida = capsys.readouterr().out
+    assert f"Cadena {ID} terminada con observaciones: el resultado no cuadra." in salida
+    assert "  - el sprint S-1 no lo creó esta cadena." in salida
+    assert "  - el sprint S-1 no tiene ninguna story comprometida." in salida
+    assert f"Cadena {ID} terminada." not in salida
     assert f"Resumen: actas/{ID}/resumen.md" in salida
 
 
@@ -657,3 +680,243 @@ async def test_al_arrancar_el_sm_cierra_la_cadena_que_quedo_en_curso(levantar_ag
     with pytest.raises(ErrorConsulta) as error:
         await iniciar(sm)
     assert f"Hay una cadena sin terminar: {ID} (cortada en el eslabón 2:" in str(error.value)
+
+
+# --- spec 009: aprobar y rechazar la cadena que espera (contracts/comandos.md) ---
+
+
+def escribir_espera(raiz, espera=1):
+    """Una cadena que espera aprobación antes del Sprint Planning (eslabón 7)."""
+    estado = escribir_cadena(raiz, "esperando_aprobacion")
+    planning = estado.eslabones[7]
+    planning.estado, planning.como_termino, planning.corridas = "pendiente", None, []
+    planning.aprobacion = {"estado": "pendiente", "espera": espera, "momento": None, "motivo": None}
+    estado.aprobacion_pendiente = {
+        "eslabon": 7,
+        "espera": espera,
+        "candidatas": [{"story": "US-1", "titulo": "Una", "estado": "Ready"}],
+        "compuerta": {
+            "candidatas": 5,
+            "listas": 4,
+            "porcentaje": 80.0,
+            "umbral": 90,
+            "cumplida": False,
+            "faltan": [],
+        },
+    }
+    escribir_acta_cadena(raiz / "actas" / ID, estado, lambda t: t)
+    return estado
+
+
+def decisiones_de(raiz):
+    almacen = AlmacenSqlite(raiz / "tablero.db")
+    return [e for e in almacen.listar_historial() if e["accion"].endswith("_cadena")]
+
+
+@pytest.fixture
+def sm_que_termina(raiz, monkeypatch):
+    """Un SM simulado que retoma la cadena y la termina; anota lo que le pidieron."""
+    pedidos = []
+
+    async def enviar_simulado(url, texto, **opciones):
+        pedidos.append(opciones["metadata"])
+        if opciones["metadata"]["cadena"] == "aprobar":
+            escribir_cadena(raiz, "terminada")
+            return (
+                f"Cadena aprobada: {ID} (sigue desde el eslabón 7: Sprint Planning)\nActa: x",
+                "c",
+            )
+        return f"Cadena rechazada: {ID} ({opciones['metadata']['motivo']}).", "c"
+
+    monkeypatch.setattr(comando, "enviar", enviar_simulado)
+    monkeypatch.setattr(comando, "ESPERA_AVANCE", 0.01)
+    return pedidos
+
+
+def test_aprobar_sin_cadena_esperando_no_toca_nada(raiz, sm_simulado, capsys):
+    assert comando.main(["cadena", "aprobar"], raiz=raiz) == 1
+    assert "No hay ninguna cadena esperando aprobación." in capsys.readouterr().err
+    assert sm_simulado == [] and not (raiz / "tablero.db").exists()
+
+
+def test_una_cadena_cortada_no_espera_aprobacion(raiz, sm_simulado, capsys):
+    escribir_cadena(raiz, "cortada", corte=3)
+    assert comando.main(["cadena", "rechazar", "No"], raiz=raiz) == 1
+    assert "No hay ninguna cadena esperando aprobación." in capsys.readouterr().err
+    assert sm_simulado == []
+
+
+@pytest.mark.parametrize(
+    ("argumentos", "esperado"),
+    [
+        (["cadena", "rechazar"], 'Indicá el motivo: cadena rechazar "<motivo>".'),
+        (["cadena", "rechazar", "  "], 'Indicá el motivo: cadena rechazar "<motivo>".'),
+        (["cadena", "aprobar", "porque sí"], "El motivo va solo con rechazar."),
+        (["cadena", "continuar", "porque sí"], "El motivo va solo con rechazar."),
+        (["cadena", "aprobar", "--stories", "2"], "van solo con iniciar."),
+        (["cadena", "aprobar", "--detener"], "--detener no va con iniciar"),
+    ],
+)  # fmt: skip
+def test_validaciones_de_aprobar_y_rechazar(raiz, sm_simulado, capsys, argumentos, esperado):
+    escribir_espera(raiz)
+    assert comando.main(argumentos, raiz=raiz) == 1
+    assert esperado in capsys.readouterr().err
+    assert sm_simulado == []
+    assert not (raiz / "tablero.db").exists()  # no se escribió ninguna decisión
+
+
+def test_la_espera_sale_con_tres_y_dice_como_decidir(raiz, requerimientos, sm_simulado, capsys):
+    escribir_espera(raiz)
+    argumentos = ["cadena", "iniciar", "--requerimientos", str(requerimientos)]
+    assert comando.main(argumentos, raiz=raiz) == 3
+    salida = capsys.readouterr().out
+    assert f"Cadena {ID} espera tu aprobación antes del eslabón 7: Sprint Planning." in salida
+    assert "  Candidatas: 1." in salida
+    assert "  Compuerta: 4 de 5 candidatas en Ready (80 %): no se cumple." in salida
+    assert "  Para aprobar: uv run python -m equipo cadena aprobar" in salida
+    assert '  Para rechazar: uv run python -m equipo cadena rechazar "<motivo>"' in salida
+    assert f"Resumen: actas/{ID}/resumen.md" in salida
+
+
+def test_aprobar_registra_la_decision_a_nombre_del_usuario_y_sigue(raiz, sm_que_termina, capsys):
+    escribir_espera(raiz)
+    assert comando.main(["cadena", "aprobar"], raiz=raiz) == 0
+    assert sm_que_termina == [{"cadena": "aprobar"}]
+    [decision] = decisiones_de(raiz)
+    assert (decision["agente"], decision["intervencion_humana"]) == ("usuario", True)
+    assert (decision["accion"], decision["elemento"]) == ("aprobar_cadena", ID)
+    assert decision["pedido"] == {"cadena": ID, "eslabon": 7, "espera": 1, "motivo": None}
+    salida = capsys.readouterr().out
+    assert "Decisión registrada: aprobar la cadena" in salida
+    assert f"Cadena aprobada: {ID}" in salida and f"Cadena {ID} terminada." in salida
+
+
+def test_rechazar_registra_el_motivo_y_sale_con_uno(raiz, sm_que_termina, capsys):
+    escribir_espera(raiz)
+    assert comando.main(["cadena", "rechazar", "Faltan criterios"], raiz=raiz) == 1
+    assert sm_que_termina == [{"cadena": "rechazar", "motivo": "Faltan criterios"}]
+    [decision] = decisiones_de(raiz)
+    assert (decision["accion"], decision["pedido"]["motivo"]) == (
+        "rechazar_cadena",
+        "Faltan criterios",
+    )
+    assert f"Cadena rechazada: {ID} (Faltan criterios)." in capsys.readouterr().out
+
+
+def test_el_reintento_tras_un_fallo_del_sm_no_duplica_la_decision(raiz, monkeypatch, capsys):
+    escribir_espera(raiz)
+
+    def sm_caido(*_):
+        raise ErrorConfiguracion(["El Scrum Master no está levantado."])
+
+    monkeypatch.setattr(comando, "_pedir", sm_caido)
+    assert comando.main(["cadena", "aprobar"], raiz=raiz) == 1
+    assert len(decisiones_de(raiz)) == 1  # la decisión quedó registrada aunque el SM falló
+    capsys.readouterr()
+
+    pedidos = []
+
+    async def enviar_simulado(url, texto, **opciones):
+        pedidos.append(opciones["metadata"])
+        escribir_cadena(raiz, "terminada")
+        return f"Cadena aprobada: {ID} (sigue desde el eslabón 7: Sprint Planning)\nActa: x", "c"
+
+    monkeypatch.undo()
+    monkeypatch.setattr(comando, "enviar", enviar_simulado)
+    monkeypatch.setattr(comando, "ESPERA_AVANCE", 0.01)
+    assert comando.main(["cadena", "aprobar"], raiz=raiz) == 0
+    salida = capsys.readouterr().out
+    assert "La decisión ya estaba registrada para esta espera: no se escribió otra." in salida
+    assert len(decisiones_de(raiz)) == 1
+    assert pedidos == [{"cadena": "aprobar"}]  # y terminó de retomar la cadena
+
+
+def test_la_decision_contraria_a_la_registrada_no_se_escribe(raiz, sm_que_termina, capsys):
+    escribir_espera(raiz)
+    comando.main(["cadena", "aprobar"], raiz=raiz)
+    escribir_espera(raiz)  # el SM falló y la cadena sigue esperando
+    capsys.readouterr()
+    sm_que_termina.clear()
+    assert comando.main(["cadena", "rechazar", "Ahora no"], raiz=raiz) == 1
+    assert "Esta espera ya tiene una aprobación registrada: no se puede cambiar." in (
+        capsys.readouterr().err
+    )
+    assert sm_que_termina == []  # ni siquiera se le pidió al SM
+    assert [d["accion"] for d in decisiones_de(raiz)] == ["aprobar_cadena"]
+
+
+# --- con el SM de verdad ---
+
+
+@pytest.mark.anyio
+async def test_el_sm_no_sigue_una_cadena_en_espera_ni_deja_iniciar_otra(levantar_agente, raiz):
+    escribir_espera(raiz)
+    sm = levantar_agente("sm", [])
+    with pytest.raises(ErrorConsulta) as error:
+        await enviar(sm.url, "Seguí.", metadata={"cadena": "continuar"}, tiempo=30)
+    assert f"La cadena {ID} espera tu aprobación" in str(error.value)
+    assert cadena_json(raiz)["estado"] == "esperando_aprobacion"  # no se saltó la aprobación
+    with pytest.raises(ErrorConsulta) as error:
+        await iniciar(sm)
+    assert f"Hay una cadena sin terminar: {ID} (espera aprobación en el eslabón 7:" in str(
+        error.value
+    )
+
+
+@pytest.mark.anyio
+async def test_el_sm_rechaza_aprobar_o_rechazar_sin_espera_y_rechazar_sin_motivo(
+    levantar_agente, raiz
+):
+    sm = levantar_agente("sm", [])
+    for metadata in ({"cadena": "aprobar"}, {"cadena": "rechazar", "motivo": "No"}):
+        with pytest.raises(ErrorConsulta) as error:
+            await enviar(sm.url, "Hacelo.", metadata=metadata, tiempo=30)
+        assert "No hay ninguna cadena esperando aprobación." in str(error.value)
+    escribir_espera(raiz)
+    with pytest.raises(ErrorConsulta) as error:
+        await enviar(sm.url, "Hacelo.", metadata={"cadena": "rechazar"}, tiempo=30)
+    assert "Indicá el motivo" in str(error.value)
+    assert cadena_json(raiz)["estado"] == "esperando_aprobacion"
+
+
+@pytest.mark.anyio
+async def test_descartar_funciona_estando_en_espera(levantar_agente, raiz):
+    escribir_espera(raiz)
+    sm = levantar_agente("sm", [])
+    respuesta, _ = await enviar(sm.url, "Descartá.", metadata={"cadena": "descartar"}, tiempo=30)
+    assert respuesta == f"Cadena {ID} descartada."
+    datos = cadena_json(raiz)
+    assert datos["estado"] == "descartada" and datos["huellas"]  # una cadena descartada se cierra
+
+
+@pytest.mark.anyio
+async def test_rechazar_continuar_y_aprobar_con_el_sm(levantar_agente, raiz, servidor):
+    sembrar_feature(servidor[1])
+    cadena_con_corte_rapido(raiz)
+    escribir_espera(raiz)
+    agentes = levantar_todos(levantar_agente)
+    sm = agentes["sm"]
+
+    respuesta, _ = await enviar(
+        sm.url, "No.", metadata={"cadena": "rechazar", "motivo": "Faltan criterios"}, tiempo=30
+    )
+    assert respuesta.startswith(f"Cadena rechazada: {ID} (Faltan criterios).")
+    rechazada = cadena_json(raiz)
+    assert rechazada["estado"] == "cortada"
+    assert rechazada["eslabones"][7]["aprobacion"]["estado"] == "rechazada"
+    assert rechazada["eslabones"][7]["aprobacion"]["motivo"] == "Faltan criterios"
+    assert rechazada["tramos"][-1]["motivo_fin"] == "aprobación rechazada: Faltan criterios"
+    assert rechazada["aprobacion_pendiente"] is None
+
+    respuesta, _ = await enviar(sm.url, "Seguí.", metadata={"cadena": "continuar"}, tiempo=30)
+    assert respuesta.startswith(f"Cadena continuada: {ID} (desde el eslabón 7:")
+    segunda = await esperar_estado(raiz, ID, ("esperando_aprobacion",))
+    assert segunda["aprobacion_pendiente"]["espera"] == 2  # rechazar y continuar abre otra espera
+    assert len(segunda["tramos"]) == 2 and segunda["eslabones"][7]["corridas"] == []
+
+    respuesta, _ = await enviar(sm.url, "Sí.", metadata={"cadena": "aprobar"}, tiempo=30)
+    assert respuesta.startswith(f"Cadena aprobada: {ID} (sigue desde el eslabón 7: ")
+    # los agentes no tienen guion: el Planning empieza (se aprobó) y se corta enseguida
+    final = await esperar_estado(raiz, ID, ("cortada", "terminada"))
+    assert final["eslabones"][7]["aprobacion"]["estado"] == "aprobada"
+    assert len(final["eslabones"][7]["corridas"]) == 1  # el Planning corrió después de aprobar

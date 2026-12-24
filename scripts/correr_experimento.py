@@ -20,7 +20,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from recorrido_cadena import CORTADA, PREFIJOS, _estado  # noqa: E402
+from recorrido_cadena import CORTADA, PREFIJOS, _estado, _observaciones  # noqa: E402
 from recorrido_equipo import (  # noqa: E402
     ENTORNO_PROCESOS,
     RAIZ,
@@ -102,6 +102,10 @@ def main() -> int:
             proceso = lanzar_equipo()
             esperar_equipo(proceso, configs)
             codigo, id = correr_equipo(comando_cadena(args.continuar))
+            if id and _estado(id) == "esperando_aprobacion":
+                # La cadena viene con la aprobación humana activada antes del Sprint Planning.
+                print("La cadena espera tu aprobación (viene activada): se aprueba con el comando.")
+                codigo, id = correr_equipo(["cadena", "aprobar"])
         finally:
             titulo("Cierre")
             detener(proceso)
@@ -116,6 +120,11 @@ def main() -> int:
         elif codigo == 0 and estado == "terminada":
             # `medir` solo lee actas y escribe las rutas de metricas.md y comparacion.md.
             resultado, _ = correr_equipo(comando_medir(id, args.contra))
+        elif estado == "terminada_con_observaciones":
+            print("La cadena terminó, pero su resultado no cuadra:", file=sys.stderr)
+            for observacion in _observaciones(id):
+                print(f"  - {observacion}.", file=sys.stderr)
+            print(f"No se mide. Revisá {RAIZ / 'actas' / id / 'resumen.md'}.", file=sys.stderr)
         else:
             print(f"La cadena no terminó. Revisá {RAIZ / 'actas'}.", file=sys.stderr)
     except ErrorConfiguracion as error:

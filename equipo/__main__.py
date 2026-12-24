@@ -2,7 +2,9 @@
 
 import argparse
 import asyncio
+import os
 import re
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -11,11 +13,25 @@ from agente.cliente_a2a import ErrorConsulta, enviar
 from agente.configuracion import EQUIPO_YAML, leer_direcciones
 from agente.entorno import ErrorConfiguracion, cargar_entorno
 from ceremonia.acta import COMO_TERMINO_TEXTO, EN_CURSO, INTERRUMPIDA, leer_acta
-from ceremonia.acta_cadena import CORTADA, TERMINADA
+from ceremonia.acta_cadena import (
+    CORTADA,
+    ESPERANDO_APROBACION,
+    TERMINADA,
+    TERMINADA_CON_OBSERVACIONES,
+)
 from ceremonia.acta_cadena import EN_CURSO as CADENA_EN_CURSO
 from ceremonia.agenda import CADENA, cargar_agenda
-from ceremonia.cadena import NO_ES_CEREMONIA, cargar_cadena
+from ceremonia.cadena import NO_ES_CEREMONIA, SIN_ESPERA, buscar_esperando, cargar_cadena
 from ceremonia.facilitador import CARPETA_ACTAS, levantado
+from ceremonia.huellas import (
+    ALTERADA,
+    ANTERIOR,
+    CADENA_JSON,
+    INTEGRA,
+    NO_CERRADA,
+    huella_de,
+    verificar_huellas,
+)
 from equipo import lanzador
 from tablero.configuracion import validar_ceremonia
 from validacion.informe import (
@@ -236,8 +252,10 @@ def ceremonia(raiz: Path, nombre: str | None, stories: int | None, detener: bool
 
 # --- cadena (spec 004, contracts/comando-cadena.md) ---
 
-ACCIONES = ("iniciar", "continuar", "descartar")
-_PATRON_CADENA = re.compile(r"Cadena (?:iniciada|continuada): (\S+)")
+ACCIONES = ("iniciar", "continuar", "descartar", "aprobar", "rechazar")
+_PATRON_CADENA = re.compile(r"Cadena (?:iniciada|continuada|aprobada): (\S+)")
+CODIGO_ESPERANDO = 3  # la cadena quedó esperando aprobación: no es un fallo ni terminó
+CODIGO_YA_REGISTRADA = 10  # lo que sale `tablero.admin decision-cadena` si ya había decisión
 
 
 def _leer_requerimientos(raiz: Path, ruta: str) -> tuple[str, str]:
@@ -291,6 +309,28 @@ def _mostrar_resumen_cadena(estado: dict) -> None:
                 f'  Sprint {sprint["id"]} "{nombre}": goal "{goal}", comprometido '
                 f"{sprint['comprometido']} de {sprint['capacity']}."
             )
+    elif estado["estado"] == TERMINADA_CON_OBSERVACIONES:
+        print(f"Cadena {id} terminada con observaciones: el resultado no cuadra.")
+        for observacion in estado.get("observaciones") or []:
+            print(f"  - {observacion}.")
+    elif estado["estado"] == ESPERANDO_APROBACION:
+        pedido = estado["aprobacion_pendiente"] or {}
+        eslabon = estado["eslabones"][pedido.get("eslabon", 0)]
+        print(
+            f"Cadena {id} espera tu aprobación antes del eslabón {eslabon['numero']}: "
+            f"{eslabon['titulo']}."
+        )
+        print(f"  Candidatas: {len(pedido.get('candidatas') or [])}.")
+        c = pedido.get("compuerta")
+        if c:
+            cumple = "se cumple" if c["cumplida"] else "no se cumple"
+            porcentaje = f"{round(c['porcentaje'], 1):g}"
+            print(
+                f"  Compuerta: {c['listas']} de {c['candidatas']} candidatas en Ready "
+                f"({porcentaje} %): {cumple}."
+            )
+        print("  Para aprobar: uv run python -m equipo cadena aprobar")
+        print('  Para rechazar: uv run python -m equipo cadena rechazar "<motivo>"')
     elif estado["estado"] == CORTADA:
         corte = next((e for e in estado["eslabones"] if e["estado"] != "terminado"), None)
         donde = f" en el eslabón {corte['numero']}" if corte else ""
@@ -338,6 +378,8 @@ def seguir_cadena(raiz: Path, id: str, url: str, nombre: str, tiempo: float) -> 
                             print(_linea_eslabon(estado, eslabon, como), flush=True)
                 if estado["estado"] != CADENA_EN_CURSO:
                     _mostrar_resumen_cadena(estado)
+                    if estado["estado"] == ESPERANDO_APROBACION:
+                        return CODIGO_ESPERANDO
                     return 0 if estado["estado"] == TERMINADA else 1
             if time.monotonic() - ultimo_cambio > tiempo:
                 if not asyncio.run(levantado(url)):
@@ -357,26 +399,89 @@ def seguir_cadena(raiz: Path, id: str, url: str, nombre: str, tiempo: float) -> 
         return 1
 
 
+def decidir_cadena(raiz: Path, accion: str, motivo: str | None) -> int:
+    """Aprobar o rechazar la cadena que espera (spec 009, contracts/comandos.md).
+
+    Primero valida en disco que hay una cadena esperando, después registra la decisión en el
+    historial a nombre del usuario (`tablero.admin`, que es quien escribe la base) y por último le
+    pide al SM que la aplique. Es idempotente: repetir la misma decisión no escribe otra.
+    """
+    esperando = buscar_esperando(raiz / CARPETA_ACTAS)
+    if esperando is None or not esperando[1].aprobacion_pendiente:
+        print(SIN_ESPERA, file=sys.stderr)
+        return 1
+    estado = esperando[1]
+    pedido = estado.aprobacion_pendiente
+    argumentos = [
+        sys.executable,
+        "-m",
+        "tablero.admin",
+        "decision-cadena",
+        accion,
+        estado.id,
+        "--eslabon",
+        str(pedido["eslabon"]),
+        "--espera",
+        str(pedido["espera"]),
+    ]
+    if motivo:
+        argumentos += ["--motivo", motivo]
+    repo = str(Path(__file__).resolve().parent.parent)
+    proceso = subprocess.run(
+        argumentos,
+        cwd=raiz,
+        env={**os.environ, "PYTHONUTF8": "1", "PYTHONPATH": repo},
+        capture_output=True,
+        encoding="utf-8",
+        errors="replace",
+    )
+    if proceso.returncode == CODIGO_YA_REGISTRADA:
+        print("La decisión ya estaba registrada para esta espera: no se escribió otra.")
+    elif proceso.returncode == 0:
+        print(proceso.stdout.strip())
+    else:
+        print((proceso.stderr or proceso.stdout).strip(), file=sys.stderr)
+        return 1
+    equipo, urls, _ = leer_direcciones(raiz)
+    metadata: dict = {"cadena": accion} | ({"motivo": motivo} if accion == "rechazar" else {})
+    respuesta = _pedir(raiz, FACILITADOR, f"Facilitá la cadena ({accion}).", metadata)
+    if accion == "rechazar":
+        print(respuesta, flush=True)
+        return 1
+    aprobada = _PATRON_CADENA.search(respuesta)
+    if aprobada is None:
+        raise ErrorConfiguracion([f"Respuesta inesperada del facilitador: {respuesta}"])
+    print(respuesta.splitlines()[0], flush=True)
+    return seguir_cadena(
+        raiz,
+        aprobada.group(1),
+        urls[FACILITADOR],
+        equipo[FACILITADOR].nombre,
+        cargar_entorno(raiz).tiempo_maximo_turno,
+    )
+
+
 def cadena(
     raiz: Path,
     accion: str | None,
     requerimientos: str | None,
     stories: int | None,
     detener: bool,
+    motivo: str | None = None,
 ) -> int:
     problemas = []
     if accion is None and not detener:
         problemas.append(
-            "Indicá qué hacer: iniciar --requerimientos <archivo>, continuar, descartar "
-            "o --detener."
+            "Indicá qué hacer: iniciar --requerimientos <archivo>, continuar, descartar, "
+            "aprobar, rechazar o --detener."
         )
     elif accion is not None and detener:
-        problemas.append("--detener no va con iniciar, continuar ni descartar.")
+        problemas.append("--detener no va con iniciar, continuar, descartar, aprobar ni rechazar.")
     elif accion == "iniciar" and requerimientos is None:
         problemas.append(
             "Indicá el archivo de requerimientos técnicos: --requerimientos <archivo>."
         )
-    elif accion in ("continuar", "descartar") and (
+    elif accion in ("continuar", "descartar", "aprobar", "rechazar") and (
         requerimientos is not None or stories is not None
     ):
         problemas.append("--requerimientos y --stories van solo con iniciar.")
@@ -384,10 +489,16 @@ def cadena(
         problemas.append("--requerimientos y --stories van solo con iniciar.")
     if stories is not None and stories < 1:
         problemas.append("--stories tiene que ser un número entero, 1 o más.")
+    if motivo is not None and accion != "rechazar":
+        problemas.append("El motivo va solo con rechazar.")
+    if accion == "rechazar" and not (motivo or "").strip():
+        problemas.append('Indicá el motivo: cadena rechazar "<motivo>".')
     if problemas:
         raise ErrorConfiguracion(problemas)
 
     equipo, urls, _ = leer_direcciones(raiz)
+    if accion in ("aprobar", "rechazar"):
+        return decidir_cadena(raiz, accion, motivo)
     if detener:
         print(_pedir(raiz, FACILITADOR, "Detené la cadena en curso.", {"cadena": "detener"}))
         return 0
@@ -416,6 +527,49 @@ def cadena(
         equipo[FACILITADOR].nombre,
         cargar_entorno(raiz).tiempo_maximo_turno,
     )
+
+
+# --- verificar (spec 009, contracts/comandos.md): solo lee ---
+
+
+def verificar(raiz: Path, id: str) -> int:
+    """Comprueba las actas de una cadena cerrada y el ancla de su historial."""
+    carpeta = raiz / CARPETA_ACTAS / id
+    datos = leer_acta(carpeta / CADENA_JSON)
+    if datos is None:
+        print(f"No existe la cadena {id}.")
+        return 1
+    resultado = verificar_huellas(carpeta, datos)
+    if resultado.estado == NO_CERRADA:
+        print(f"La cadena {id} todavía no está cerrada: no hay nada que verificar.")
+        return 1
+    if resultado.estado == ANTERIOR:
+        print(f"La cadena {id} es anterior a las huellas: no se puede verificar.")
+        return 1
+    huella = huella_de((carpeta / CADENA_JSON).read_bytes())[:10]
+    if resultado.estado == ALTERADA:
+        for tipo, ruta in resultado.problemas:
+            print(f"{tipo}: {ruta}")
+    # El ancla del historial la compara `tablero.admin`, que es quien lee la base.
+    repo = str(Path(__file__).resolve().parent.parent)
+    proceso = subprocess.run(
+        [sys.executable, "-m", "tablero.admin", "verificar", "--cadena", id],
+        cwd=raiz,
+        env={**os.environ, "PYTHONUTF8": "1", "PYTHONPATH": repo},
+        capture_output=True,
+        encoding="utf-8",
+        errors="replace",
+    )
+    salida = (proceso.stdout + proceso.stderr).strip()
+    if salida:
+        print(salida)
+    if resultado.estado == INTEGRA and proceso.returncode == 0:
+        print(
+            f"Cadena {id} íntegra: {resultado.verificados} archivos verificados. "
+            f"cadena.json: {huella}."
+        )
+        return 0
+    return 1
 
 
 # --- medir (spec 005, contracts/comando-medir.md): solo lee actas, no usa ningún modelo ---
@@ -496,15 +650,23 @@ def _parser() -> argparse.ArgumentParser:
     medir_.add_argument(
         "--contra", nargs="*", metavar="id_base", help="cadena base con la que se compara"
     )
+    verificar_ = subcomandos.add_parser(
+        "verificar", help="comprueba que las actas de una cadena cerrada no se alteraron"
+    )
+    verificar_.add_argument("id", metavar="id_cadena", help="cadena a verificar")
     cadena_ = subcomandos.add_parser(
         "cadena", help="el SM corre la cadena de preparación del sprint"
     )
     cadena_.add_argument(
-        "accion", nargs="?", choices=ACCIONES, help="iniciar, continuar o descartar"
+        "accion",
+        nargs="?",
+        choices=ACCIONES,
+        help="iniciar, continuar, descartar, aprobar o rechazar",
     )
     cadena_.add_argument(
         "--requerimientos", metavar="ARCHIVO", help="requerimientos técnicos dados"
     )
+    cadena_.add_argument("motivo", nargs="?", help="con rechazar: el motivo, entre comillas")
     cadena_.add_argument("--stories", type=int, metavar="N", help="máximo de stories")
     cadena_.add_argument("--detener", action="store_true", help="detiene la cadena en curso")
     return parser
@@ -521,10 +683,14 @@ def main(argv: list[str] | None = None, raiz: Path = Path(".")) -> int:
             return lanzador.detener(raiz)
         if args.comando == "ceremonia":
             return ceremonia(raiz, args.nombre, args.stories, args.detener)
+        if args.comando == "verificar":
+            return verificar(raiz, args.id)
         if args.comando == "medir":
             return medir(raiz, args.ids, args.contra)
         if args.comando == "cadena":
-            return cadena(raiz, args.accion, args.requerimientos, args.stories, args.detener)
+            return cadena(
+                raiz, args.accion, args.requerimientos, args.stories, args.detener, args.motivo
+            )
         return mandar_mensaje(raiz, args.id, args.texto, args.ceremonia, args.conversacion)
     except ErrorConfiguracion as error:
         for problema in error.problemas:

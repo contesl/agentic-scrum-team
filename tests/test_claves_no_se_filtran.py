@@ -56,7 +56,9 @@ def test_ninguna_clave_aparece_en_actas_logs_base_ni_salida(
     for agente in primeros.values():
         agente.detener()
     segundos = levantar_todos(levantar_agente, guion["tramo-2"])
-    assert comando.main(["cadena", "continuar"], raiz=proyecto) == 0
+    # La aprobación viene activada: espera antes del Planning (3) y se aprueba con el comando.
+    assert comando.main(["cadena", "continuar"], raiz=proyecto) == 3
+    assert comando.main(["cadena", "aprobar"], raiz=proyecto) == 0
 
     # La cadena corrió autenticada: hubo cambios aceptados y ningún rechazo de identidad.
     historial = almacen.listar_historial()

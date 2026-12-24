@@ -353,6 +353,7 @@ HERRAMIENTAS = {
     "cerrar_registro",
     "crear_sprint",
     "editar_sprint",
+    "ver_integridad",
 }
 PARAMETROS_DE_IDENTIDAD = {"rol", "agente", "identidad", "role", "agent", "usuario", "quien"}
 PALABRAS_DE_ALMACENAMIENTO = ("sqlite", "base de datos", "archivo", "tabla", "sql")
@@ -364,13 +365,13 @@ async def herramientas(url):
 
 
 async def test_las_herramientas_son_las_del_contrato(servidor):
-    """Contrato herramientas-mcp.md: exactamente 22 herramientas."""
+    """Contrato herramientas-mcp.md: las 22 de la spec 001 más `ver_integridad` (spec 009)."""
     url, _ = servidor
 
     nombres = {h.name for h in await herramientas(url)}
 
     assert nombres == HERRAMIENTAS
-    assert len(nombres) == 22
+    assert len(nombres) == 23
 
 
 async def test_ninguna_herramienta_deja_elegir_la_identidad(servidor):
@@ -415,3 +416,27 @@ async def test_los_errores_llegan_en_espanol_tal_cual(servidor):
     resultado = await llamar(url, "ver_story", {"story": "US-99"}, agente="qe")
 
     assert texto_error(resultado) == "No existe la story US-99."
+
+
+# --- spec 009: ver_integridad ---
+
+
+async def test_ver_integridad_la_llama_cualquier_rol_y_devuelve_el_resumen(servidor):
+    url, almacen = servidor
+    sembrar_feature(almacen)
+    await llamar(url, "listar_features", agente="po", clave="inventada")  # un rechazo: 1 entrada
+
+    for agente in EQUIPO:
+        datos_ = datos(await llamar(url, "ver_integridad", agente=agente))
+        assert datos_["entradas"] == 1
+        assert datos_["ultima_entrada"] == 1
+        assert len(datos_["ultimo_hash"]) == 64
+        assert datos_["origen"] == datos_["ultimo_hash"]  # la primera con hash es la única
+    assert len(almacen.listar_historial()) == 1  # leer no deja entradas
+
+
+async def test_ver_integridad_en_un_historial_vacio(servidor):
+    url, _ = servidor
+    datos_ = datos(await llamar(url, "ver_integridad", agente="sm"))
+    assert (datos_["entradas"], datos_["ultima_entrada"], datos_["ultimo_hash"]) == (0, None, None)
+    assert datos_["origen"] is None

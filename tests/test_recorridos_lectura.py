@@ -33,8 +33,7 @@ def recorridos(proyecto, monkeypatch):
 @pytest.fixture
 def tablero_abierto(proyecto):
     """Un tablero con la base abierta y escribiendo, como cuando el equipo está levantado."""
-    (proyecto / "datos").mkdir()
-    almacen = AlmacenSqlite(proyecto / "datos" / "tablero.db")
+    almacen = AlmacenSqlite(proyecto / "tablero.db")  # `base_datos` del proyecto de prueba
     feature = sembrar_feature(almacen)
     sembrar_story(almacen, feature, estado="Prioritized")
     sembrar_story(almacen, feature, estado="Draft")

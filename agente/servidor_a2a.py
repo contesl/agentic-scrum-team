@@ -106,7 +106,7 @@ def leer_pedido(contexto: RequestContext, equipo: Mapping[str, Identidad]) -> Pe
     )
 
 
-ACCIONES_CADENA = ("iniciar", "continuar", "descartar", "detener")
+ACCIONES_CADENA = ("iniciar", "continuar", "descartar", "detener", "aprobar", "rechazar")
 
 
 def _es_entero(valor) -> bool:
@@ -130,10 +130,10 @@ def _leer_metadata_de_ceremonia(metadata: dict) -> dict:
     if "cadena" in metadata:
         if metadata["cadena"] not in ACCIONES_CADENA:
             raise InvalidParamsError(
-                "'cadena' tiene que ser iniciar, continuar, descartar o detener."
+                "'cadena' tiene que ser iniciar, continuar, descartar, detener, aprobar o rechazar."
             )
         datos["cadena"] = metadata["cadena"]
-    for campo in ("requerimientos", "requerimientos_archivo"):
+    for campo in ("requerimientos", "requerimientos_archivo", "motivo"):
         if campo in metadata:
             if not isinstance(metadata[campo], str):
                 raise InvalidParamsError(f"'{campo}' tiene que ser un texto.")

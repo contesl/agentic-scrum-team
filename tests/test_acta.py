@@ -337,6 +337,40 @@ def test_contenido_del_markdown():
     assert "rechazado: Faltan criterios del DoR." in cambios
 
 
+# --- spec 009: marca de contenido generado por IA ---
+
+
+def test_el_acta_empieza_con_la_marca_de_contenido_generado_por_ia():
+    md = armar_markdown(a_dict(corrida_completa()))
+    assert md.splitlines()[0] == (
+        "> Contenido generado por IA (proveedor: falso, modelo: guion.yaml). "
+        "Revisalo antes de usarlo."
+    )
+    assert md.splitlines()[2].startswith("# Acta: ")
+
+
+def test_la_marca_va_en_el_markdown_y_no_en_el_json(tmp_path):
+    escribir_acta(tmp_path, corrida_completa(), ocultar)
+    assert (tmp_path / "acta.md").read_text(encoding="utf-8").startswith("> Contenido generado")
+    datos = json.loads((tmp_path / "acta.json").read_text(encoding="utf-8"))
+    assert "Contenido generado" not in json.dumps(datos, ensure_ascii=False)
+
+
+@pytest.mark.parametrize(
+    ("pares", "esperada"),
+    [
+        ([("a", "x")], "(proveedor: a, modelo: x)"),
+        ([("a", "x"), ("a", "x")], "(proveedor: a, modelo: x)"),
+        ([("a", "x"), ("b", "y")], "(proveedores y modelos: a, x → b, y)"),
+        ([], "(proveedor: desconocido, modelo: desconocido)"),
+    ],
+)
+def test_marca_ia_con_uno_o_varios_proveedores(pares, esperada):
+    assert (
+        acta.marca_ia(pares) == f"> Contenido generado por IA {esperada}. Revisalo antes de usarlo."
+    )
+
+
 def test_resumen_no_disponible():
     corrida = corrida_completa()
     corrida.cierre = Cierre(disponible=False, resumen=None)

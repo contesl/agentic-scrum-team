@@ -11,6 +11,7 @@ from ceremonia.cadena import (
     Eslabon,
     completar_resumen,
     crear_estado,
+    nuevo_tramo,
 )
 from ceremonia.compuerta import Parametros
 
@@ -92,7 +93,7 @@ def seccion(texto, titulo):
 
 def test_las_secciones_del_contrato():
     texto = resumen(terminar(estado_de_prueba(), 2, {0: CONTEO_1, 1: CONTEO_2}))
-    assert texto.startswith(f"# Cadena: {ID}\n")
+    assert f"\n# Cadena: {ID}\n" in texto and texto.splitlines()[2] == f"# Cadena: {ID}"
     titulos = [linea for linea in texto.splitlines() if linea.startswith("## ")]
     assert titulos == [
         "## Datos",
@@ -359,3 +360,83 @@ async def test_pendiente_y_sprint_salen_del_tablero_no_del_acta_del_planning(tmp
 
 def _dor_completo():
     return [{"criterio": c, "cumplido": True, "motivo": "ok"} for c in range(1, 11)]
+
+
+# --- spec 009: estados y campos nuevos, todos opcionales ---
+
+
+def test_una_cadena_anterior_sin_los_campos_nuevos_se_lee_igual():
+    datos = a_dict(estado_de_prueba())
+    for campo in ("observaciones", "huellas", "historial", "aprobacion_pendiente"):
+        del datos[campo]
+    for eslabon in datos["eslabones"]:
+        del eslabon["aprobacion"]
+    leido = desde_dict(datos)
+    assert (leido.observaciones, leido.huellas, leido.historial) == ([], None, None)
+    assert leido.aprobacion_pendiente is None
+    assert all(e.aprobacion is None for e in leido.eslabones)
+
+
+def test_los_campos_nuevos_se_guardan_y_se_leen_sin_perder_nada():
+    estado = estado_de_prueba(
+        estado="esperando_aprobacion",
+        observaciones=["el sprint S-2 no lo creó esta cadena"],
+        huellas={"fundamentos.md": "a" * 64},
+        historial={"entradas": 3, "ultima_entrada": 3, "ultimo_hash": "b" * 64, "origen": "c" * 64},
+        aprobacion_pendiente={"eslabon": 4, "espera": 1, "candidatas": [], "compuerta": {}},
+    )
+    estado.eslabones[4].aprobacion = {
+        "estado": "pendiente",
+        "espera": 1,
+        "momento": None,
+        "motivo": None,
+    }
+    leido = desde_dict(a_dict(estado))
+    assert a_dict(leido) == a_dict(estado)
+    assert leido.eslabones[4].aprobacion["estado"] == "pendiente"
+
+
+@pytest.mark.parametrize(
+    ("estado", "esperado"),
+    [
+        ("terminada_con_observaciones", "terminada con observaciones"),
+        ("esperando_aprobacion", "esperando aprobación antes del eslabón 0"),
+    ],
+)
+def test_el_texto_de_los_estados_nuevos(estado, esperado):
+    texto = resumen(estado_de_prueba(estado=estado))
+    assert f"- **Estado**: {esperado}" in texto
+
+
+def test_el_estado_esperando_aprobacion_dice_en_que_eslabon():
+    estado = terminar(estado_de_prueba(estado="esperando_aprobacion"), 4)
+    assert "- **Estado**: esperando aprobación antes del eslabón 4" in resumen(estado)
+
+
+# --- spec 009: marca de contenido generado por IA ---
+
+
+def test_el_resumen_empieza_con_la_marca_con_proveedor_y_modelo():
+    primera = resumen(estado_de_prueba()).splitlines()[0]
+    assert primera == (
+        "> Contenido generado por IA (proveedor: compatible, modelo: gemini-3.5-flash-lite). "
+        "Revisalo antes de usarlo."
+    )
+
+
+def test_la_marca_nombra_cada_proveedor_si_cambio_entre_tramos():
+    estado = estado_de_prueba()
+    otro = nuevo_tramo(estado, "ollama", "otro-modelo")
+    assert otro.numero == 2
+    primera = resumen(estado).splitlines()[0]
+    assert (
+        "(proveedores y modelos: compatible, gemini-3.5-flash-lite → ollama, otro-modelo)"
+        in primera
+    )
+
+
+def test_cadena_json_no_lleva_la_marca(tmp_path):
+    estado = estado_de_prueba()
+    escribir_acta_cadena(tmp_path / ID, estado, lambda t: t)
+    assert "Contenido generado" not in (tmp_path / ID / "cadena.json").read_text(encoding="utf-8")
+    assert (tmp_path / ID / "resumen.md").read_text(encoding="utf-8").startswith("> Contenido")

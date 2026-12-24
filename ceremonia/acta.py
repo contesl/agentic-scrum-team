@@ -517,10 +517,31 @@ def _cambios(datos: dict, nombres: dict) -> list[str]:
     return lineas + _tabla(["Momento", "Agente", "Acción", "Story", "Detalle", "Resultado"], filas)
 
 
+def marca_ia(pares: list[tuple[str, str]]) -> str:
+    """La marca de contenido generado por IA, con el proveedor y el modelo (spec 009, Art. 50).
+
+    Va como primera línea de cada `acta.md` y de cada `resumen.md`. Con más de un proveedor o
+    modelo (una cadena que cambió entre tramos) los nombra a todos, en orden.
+    """
+    pares = list(dict.fromkeys(pares)) or [("desconocido", "desconocido")]
+    if len(pares) == 1:
+        quien = f"proveedor: {pares[0][0]}, modelo: {pares[0][1]}"
+    else:
+        quien = "proveedores y modelos: " + " → ".join(f"{p}, {m}" for p, m in pares)
+    return f"> Contenido generado por IA ({quien}). Revisalo antes de usarlo."
+
+
 def armar_markdown(datos: dict) -> str:
     """`acta.md` a partir de los datos de `acta.json`."""
     nombres = datos.get("participantes") or {}
-    lineas = [f"# Acta: {datos['ceremonia']} — {datos['id']}", "", *_datos_corrida(datos)]
+    marca = marca_ia([(datos.get("proveedor", ""), datos.get("modelo", ""))])
+    lineas = [
+        marca,
+        "",
+        f"# Acta: {datos['ceremonia']} — {datos['id']}",
+        "",
+        *_datos_corrida(datos),
+    ]
     if datos["como_termino"] == SIN_CANDIDATAS:
         lineas += ["", SIN_CANDIDATAS_TEXTO]
     else:
@@ -582,7 +603,7 @@ def escribir_datos(carpeta: Path, datos: dict, ocultar: Callable[[str], str]) ->
     }
     for nombre, texto in textos.items():
         temporal = carpeta / f"{nombre}.tmp"
-        temporal.write_text(ocultar(texto), encoding="utf-8")
+        temporal.write_text(ocultar(texto), encoding="utf-8", newline="\n")
         _reemplazar(temporal, carpeta / nombre)
 
 
@@ -592,7 +613,7 @@ def escribir_documento(
     """Escribe un documento de la ceremonia (p. ej. fundamentos.md) de forma atómica."""
     carpeta.mkdir(parents=True, exist_ok=True)
     temporal = carpeta / f"{archivo}.tmp"
-    temporal.write_text(ocultar(texto), encoding="utf-8")
+    temporal.write_text(ocultar(texto), encoding="utf-8", newline="\n")
     _reemplazar(temporal, carpeta / archivo)
 
 

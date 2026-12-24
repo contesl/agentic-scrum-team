@@ -15,9 +15,11 @@ from ceremonia.acta import (
     _reemplazar,
     _tabla,
     convertir,
+    marca_ia,
     texto_compuerta,
 )
 from ceremonia.compuerta import Parametros, capacity
+from ceremonia.huellas import RESUMEN, huella_de
 from tablero.reglas import ESTADOS, PRIORIDADES
 
 VERSION_CADENA = 1
@@ -27,6 +29,8 @@ EN_CURSO = "en_curso"
 CORTADA = "cortada"
 TERMINADA = "terminada"
 DESCARTADA = "descartada"
+ESPERANDO_APROBACION = "esperando_aprobacion"  # spec 009
+TERMINADA_CON_OBSERVACIONES = "terminada_con_observaciones"  # spec 009
 
 # EslabonCorrido.estado
 PENDIENTE = "pendiente"
@@ -38,6 +42,12 @@ INTERRUMPIDO = "interrumpido"
 FIN_TERMINADA = "terminada"
 FIN_DETENIDA = "detenida por el usuario"
 FIN_SE_CERRO = "el SM se cerró sin terminar"
+FIN_ESPERA = "esperando aprobación"  # spec 009
+
+# EslabonCorrido.aprobacion["estado"] (spec 009)
+PENDIENTE_APROBACION = "pendiente"
+APROBADA = "aprobada"
+RECHAZADA = "rechazada"
 
 
 @dataclass(kw_only=True)
@@ -51,6 +61,8 @@ class EslabonCorrido:
     como_termino: str | None = None
     motivo: str | None = None
     conteo: dict[str, int] | None = None  # del tablero (ver_resumen) al terminar
+    # Aprobación humana (spec 009): {estado: pendiente|aprobada|rechazada, espera, momento, motivo}
+    aprobacion: dict | None = None
 
 
 @dataclass(kw_only=True)
@@ -78,6 +90,11 @@ class CorridaCadena:
     pendiente: list[dict] = field(default_factory=list)
     avisos: list[str] = field(default_factory=list)
     codigo: dict | None = None  # {commit, cambios_sin_commitear} al iniciar
+    # Spec 009, todo opcional: las cadenas anteriores se leen igual.
+    observaciones: list[str] = field(default_factory=list)  # por qué el resultado no cuadra
+    huellas: dict | None = None  # {ruta relativa: sha256} al cerrar la cadena
+    historial: dict | None = None  # ancla: {entradas, ultima_entrada, ultimo_hash, origen}
+    aprobacion_pendiente: dict | None = None  # {eslabon, espera, candidatas, compuerta}
 
 
 def a_dict(estado: CorridaCadena) -> dict:
@@ -122,8 +139,16 @@ def _pares(datos: dict) -> list[str]:
 
 def _estado_texto(datos: dict) -> str:
     estado = datos["estado"]
+    if estado == ESPERANDO_APROBACION:
+        espera = next((e for e in datos["eslabones"] if e["estado"] != TERMINADO), None)
+        return "esperando aprobación" + (f" antes del eslabón {espera['numero']}" if espera else "")
     if estado != CORTADA:
-        return {TERMINADA: "terminada", DESCARTADA: "descartada", EN_CURSO: "en curso"}[estado]
+        return {
+            TERMINADA: "terminada",
+            TERMINADA_CON_OBSERVACIONES: "terminada con observaciones",
+            DESCARTADA: "descartada",
+            EN_CURSO: "en curso",
+        }[estado]
     corte = next((e for e in datos["eslabones"] if e["estado"] != TERMINADO), None)
     if corte is None:
         return "cortada"
@@ -168,6 +193,13 @@ def _datos(datos: dict) -> list[str]:
     if codigo:
         marca = " (con cambios sin commitear)" if codigo["cambios_sin_commitear"] else ""
         lineas_codigo = [f"- **Código**: {codigo['commit'][:7]}{marca}"]
+    ancla = datos.get("historial")
+    lineas_ancla = []
+    if ancla and ancla.get("ultimo_hash"):
+        lineas_ancla = [
+            f"- **Historial al cerrar**: {ancla['entradas']} entradas, "
+            f"última con hash {ancla['ultimo_hash'][:10]}"
+        ]
     return [
         "## Datos",
         "",
@@ -177,6 +209,7 @@ def _datos(datos: dict) -> list[str]:
         f"- **Proveedor y modelo**: {proveedor}",
         f"- **Parámetros**: {_parametros_texto(datos['config'])}",
         *lineas_codigo,
+        *lineas_ancla,
     ]
 
 
@@ -273,6 +306,53 @@ def _pendiente(datos: dict) -> list[str]:
     return ["## Pendiente", "", *lineas]
 
 
+def _aprobacion(datos: dict) -> list[str]:
+    """Lo que hay que aprobar mientras la cadena espera, y las decisiones ya tomadas (spec 009)."""
+    pendiente = datos.get("aprobacion_pendiente")
+    decididas = [
+        e
+        for e in datos["eslabones"]
+        if e.get("aprobacion") and e["aprobacion"]["estado"] != PENDIENTE_APROBACION
+    ]
+    if not pendiente and not decididas:
+        return []
+    lineas = ["## Aprobación"]
+    if pendiente:
+        eslabon = datos["eslabones"][pendiente["eslabon"]]
+        lineas += [
+            "",
+            f"La cadena espera la aprobación de una persona antes del eslabón {eslabon['numero']}: "
+            f"{eslabon['titulo']} (espera {pendiente['espera']}).",
+            "",
+            "- Para aprobar: `uv run python -m equipo cadena aprobar`.",
+            '- Para rechazar: `uv run python -m equipo cadena rechazar "<motivo>"`.',
+            "",
+            f"Candidatas ({len(pendiente['candidatas'])}):",
+            "",
+            *(f"- {c['story']} — {c['titulo']} ({c['estado']})" for c in pendiente["candidatas"]),
+        ]
+        if pendiente.get("compuerta"):
+            lineas += ["", *texto_compuerta(pendiente["compuerta"])]
+    if decididas:
+        lineas.append("")
+    for e in decididas:
+        a = e["aprobacion"]
+        cuando = _momento(a["momento"]) if a.get("momento") else "—"
+        if a["estado"] == APROBADA:
+            texto = f"aprobada por el usuario el {cuando}"
+        else:
+            texto = f"rechazada por el usuario el {cuando}: {a.get('motivo') or 'sin motivo'}"
+        lineas.append(f"- Eslabón {e['numero']} ({e['titulo']}), espera {a['espera']}: {texto}.")
+    return lineas
+
+
+def _observaciones(datos: dict) -> list[str]:
+    """Por qué el resultado no cuadra (spec 009); solo si hay alguna."""
+    if not datos.get("observaciones"):
+        return []
+    return ["## Observaciones", "", *(f"- {texto}." for texto in datos["observaciones"])]
+
+
 def _tramos(datos: dict) -> list[str]:
     filas = []
     for t in datos["tramos"]:
@@ -306,25 +386,41 @@ def armar_resumen(datos: dict) -> str:
         _compuerta(datos),
         _sprint(datos),
         _pendiente(datos),
+        _aprobacion(datos),
+        _observaciones(datos),
         _tramos(datos),
     )
-    lineas = [f"# Cadena: {datos['id']}"]
+    pares = [(t["proveedor"], t["modelo"]) for t in datos["tramos"]]
+    lineas = [marca_ia(pares), "", f"# Cadena: {datos['id']}"]
     for seccion in secciones:
-        lineas += ["", *seccion]
+        if seccion:
+            lineas += ["", *seccion]
     return "\n".join(lineas) + "\n"
 
 
 def escribir_acta_cadena(
     carpeta: Path, estado: CorridaCadena, ocultar: Callable[[str], str]
 ) -> None:
-    """Escribe `cadena.json` y `resumen.md` de forma atómica y sin secretos."""
+    """Escribe `resumen.md` y `cadena.json`, cada uno de forma atómica y sin secretos.
+
+    Todo se escribe con `\n` (nunca `\r\n`). Al cerrar la cadena, la huella del resumen es la de
+    los bytes que quedaron en disco: por eso se escribe primero el resumen y recién después
+    `cadena.json`, que la guarda. La verificación compara archivos y no regenera nada.
+    """
     carpeta.mkdir(parents=True, exist_ok=True)
     datos = a_dict(estado)
-    textos = {
-        "cadena.json": json.dumps(datos, ensure_ascii=False, indent=2) + "\n",
-        "resumen.md": armar_resumen(datos),
-    }
-    for nombre, texto in textos.items():
-        temporal = carpeta / f"{nombre}.tmp"
-        temporal.write_text(ocultar(texto), encoding="utf-8")
-        _reemplazar(temporal, carpeta / nombre)
+    _escribir(carpeta, "resumen.md", ocultar(armar_resumen(datos)))
+    if datos.get("huellas") is not None:
+        huella = huella_de((carpeta / RESUMEN).read_bytes())
+        datos["huellas"] = {**datos["huellas"], RESUMEN: huella}
+    _escribir(
+        carpeta, "cadena.json", ocultar(json.dumps(datos, ensure_ascii=False, indent=2) + "\n")
+    )
+
+
+def _escribir(carpeta: Path, nombre: str, texto: str) -> None:
+    temporal = carpeta / f"{nombre}.tmp"
+    # Siempre con \n, sin la traducción de Windows: la huella es la de estos bytes y tiene que dar
+    # lo mismo en Windows, en Linux, en git con eol=lf y en un clon.
+    temporal.write_text(texto, encoding="utf-8", newline="\n")
+    _reemplazar(temporal, carpeta / nombre)

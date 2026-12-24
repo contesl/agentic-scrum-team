@@ -13,9 +13,11 @@ uv sync                                                    # instala dependencia
 uv run python -m tablero.admin cargar-feature experimento/spec-001-entrada.md
 uv run python -m equipo levantar                           # tablero + agentes
 uv run python -m equipo cadena iniciar --requerimientos experimento/requerimientos-tecnicos.md
+uv run python -m equipo cadena aprobar                     # la cadena espera antes del Sprint Planning (también: rechazar "<motivo>")
 uv run python -m equipo cadena continuar                   # retoma una cadena interrumpida (también: descartar)
 uv run python -m equipo detener
 uv run python -m equipo medir <id_de_la_cadena>            # métricas desde las actas, sin modelo
+uv run python -m equipo verificar <id_de_la_cadena>        # las actas no se alteraron (y tablero.admin verificar: el historial)
 uv run python scripts/correr_experimento.py                # todo lo anterior de una vez
 ```
 
@@ -24,8 +26,8 @@ Otros: `python -m equipo ceremonia <nombre>`, `python -m equipo mensaje <id> "<t
 Tests:
 
 ```bash
-uv run pytest -m "not lento"   # suite rápida: 1962 tests, unos 6 minutos (sin levantar servidores)
-uv run pytest                  # suite completa: 2133 tests, unos 13 minutos; los `modelo_real` se saltean por defecto
+uv run pytest -m "not lento"   # suite rápida: 2092 tests, unos 8 minutos (sin levantar servidores)
+uv run pytest                  # suite completa: 2283 tests, unos 18 minutos; los `modelo_real` se saltean por defecto
 uv run pytest --modelo-real    # solo a propósito: usa un modelo real
 uv run ruff check              # lint (línea de 100)
 ```
@@ -43,7 +45,7 @@ uv run ruff check              # lint (línea de 100)
 - `experimento/` — la Feature de entrada y los requerimientos técnicos.
 - `scripts/` — recorridos y `correr_experimento.py`.
 - `tests/` — pytest con proveedor de modelo falso (`tests/guiones/`).
-- `specs/` — especificaciones de Spec Kit (001 a 006 y 008); `.specify/memory/constitution.md` es la constitución.
+- `specs/` — especificaciones de Spec Kit (001 a 006, 008 y 009); `.specify/memory/constitution.md` es la constitución.
 - `docs/` — diseño, informe de validación, debilidades, registro de cambios.
 - `actas/` — las cinco cadenas de la validación (ver `actas/LEEME.md`).
 - `datos/` y `logs/` — resultados locales de las corridas; no se versionan.
@@ -54,6 +56,7 @@ uv run ruff check              # lint (línea de 100)
 - **Cuando algo falla, corregir en este orden:** primero las instrucciones (`roles/*/instrucciones.md`, `conocimiento/`, `agente.yaml`) y las agendas (`ceremonias/*.yaml`). Solo después el código, y únicamente con la causa demostrada en el sistema. Ese cambio lleva test con el proveedor falso y una fila en `docs/cambios-validacion.md` (archivo, debilidad que ataca, métrica que lo comprueba, commit).
 - **Nombres en el código en español sin acentos ni ñ** (`periodo`, `anio`, `mover_story`). Nombres impuestos por un SDK o términos técnicos sin traducción, en inglés.
 - **Identidad por clave (spec 008):** el tablero deduce quién llama de `Authorization: Bearer <clave>`; `X-Agente` solo declara. `equipo levantar` genera una clave por agente en cada levantada y la entrega por el entorno del proceso: nunca en disco, actas ni logs. El tablero no arranca sin `TABLERO_CLAVES`, así que se levanta con `equipo levantar`, no a mano.
+- **Aprobación humana (spec 009):** la cadena viene con `requiere_aprobacion: true` en el Sprint Planning (`ceremonias/cadena.yaml`): se detiene antes de correrlo hasta `equipo cadena aprobar` (o `rechazar "<motivo>"`), y `equipo cadena` sale con 3 mientras espera. Para correr sin pausa se quita la marca. Los scripts y las pruebas aprueban con el comando. Una cadena cuyo resultado no cuadra queda `terminada_con_observaciones`.
 - **Secretos solo en `.env`**, nunca en código, actas ni logs. `.env.example` lista las variables sin valores.
 - Una tarea no está terminada si `uv run pytest` no está en verde. Todo en UTF-8.
 

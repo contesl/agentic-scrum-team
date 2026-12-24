@@ -757,8 +757,14 @@ async def test_max_stories_nuevas_valido_se_atiende(levantar_agente, maximo):
 @pytest.mark.parametrize(
     ("metadata", "esperado"),
     [
-        ({"cadena": "arrancar"}, "'cadena' tiene que ser iniciar, continuar, descartar o detener."),
-        ({"cadena": 1}, "'cadena' tiene que ser iniciar, continuar, descartar o detener."),
+        (
+            {"cadena": "arrancar"},
+            "'cadena' tiene que ser iniciar, continuar, descartar, detener, aprobar o rechazar.",
+        ),
+        (
+            {"cadena": 1},
+            "'cadena' tiene que ser iniciar, continuar, descartar, detener, aprobar o rechazar.",
+        ),
         ({"cadena": "iniciar", "requerimientos": 5}, "'requerimientos' tiene que ser un texto."),
         (
             {"cadena": "iniciar", "requerimientos_archivo": []},

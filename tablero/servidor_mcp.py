@@ -247,6 +247,23 @@ def crear_servidor(
 
     @servidor.tool(
         description=(
+            "Muestra cuántas entradas tiene el historial, el hash de la última entrada y el "
+            "origen de la cadena de hashes que protege el historial. La usan todos los roles."
+        )
+    )
+    def ver_integridad(ctx: Context) -> dict[str, Any]:
+        return atender(
+            ctx,
+            "ver_integridad",
+            servicio.ver_integridad,
+            lambda datos: {
+                "mensaje": f"El historial tiene {datos['entradas']} entradas.",
+                **datos,
+            },
+        )
+
+    @servidor.tool(
+        description=(
             "Mueve una user story (US-n) a otro estado. Solo se permiten estas transiciones: "
             "Draft → Prioritized (PO); Prioritized → Refining (PO); Refining → Ready"
             " (SM, TA, QE o Dev; con los 10 criterios del DoR cumplidos y story "

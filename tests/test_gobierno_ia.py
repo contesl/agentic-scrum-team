@@ -113,3 +113,65 @@ def test_el_readme_enlaza_el_documento_y_no_promete_cumplimiento():
     bajo = texto.lower()
     for frase in PROHIBIDAS:
         assert frase not in bajo, f"el README no debe decir {frase!r}"
+
+
+# --- spec 009: la aprobación humana se explica en lenguaje simple en tres lugares (SC-008) ---
+
+FICHA = RAIZ / "docs" / "ficha-del-sistema.md"
+CADENA_YAML = RAIZ / "ceremonias" / "cadena.yaml"
+FRASE_CENTRAL = "se detiene antes del Sprint Planning hasta que una persona aprueba"
+DEBE_DECIR = (
+    FRASE_CENTRAL,
+    "artículo 14 del EU AI Act",
+    "GOVERN 2 y MANAGE 2 del NIST AI RMF",
+    "cadena aprobar",
+    "cadena rechazar",
+    "requiere_aprobacion",
+)
+
+
+def _seccion_md(ruta: Path, titulo: str) -> str:
+    """El texto de la sección cuyo encabezado `##` contiene `titulo` (sin importar emojis)."""
+    lineas = ruta.read_text(encoding="utf-8").splitlines()
+    inicio = next(
+        i for i, linea in enumerate(lineas) if linea.startswith("## ") and titulo in linea
+    )
+    fin = next((i for i in range(inicio + 1, len(lineas)) if lineas[i].startswith("## ")), None)
+    return " ".join(lineas[inicio:fin])
+
+
+def _plano(texto: str) -> str:
+    """Una sola línea, sin los marcadores de comentario ni de cita, para buscar frases cortadas."""
+    for marcador in ("#", ">", "-", "`", "*"):
+        texto = texto.replace(marcador, " ")
+    return " ".join(texto.split())
+
+
+@pytest.mark.parametrize(
+    ("ruta", "titulo"),
+    [
+        (README, "Inicio rápido"),
+        (README, "Responsible AI"),
+        (FICHA, "Supervisión humana"),
+    ],
+)
+def test_la_aprobacion_se_explica_en_lenguaje_simple_en_cada_lugar(ruta, titulo):
+    texto = _plano(_seccion_md(ruta, titulo))
+    for frase in DEBE_DECIR:
+        assert _plano(frase) in texto, f"{ruta.name}, {titulo}: falta {frase!r}"
+    assert "desactiv" in texto  # y cómo desactivarla
+
+
+def test_la_aprobacion_se_explica_junto_a_la_opcion_en_cadena_yaml():
+    texto = CADENA_YAML.read_text(encoding="utf-8")
+    comentario = texto[: texto.index("requiere_aprobacion: true}")]
+    comentario = _plano(comentario[comentario.rindex("Aprobación humana") :])
+    for frase in (
+        "se detiene antes de este eslabón y espera hasta que una persona apruebe",
+        "artículo 14 del EU AI Act",
+        "GOVERN 2 y MANAGE 2 del NIST AI RMF",
+        "cadena aprobar",
+        "cadena rechazar",
+        "borrá requiere_aprobacion: true",
+    ):
+        assert _plano(frase) in comentario, frase

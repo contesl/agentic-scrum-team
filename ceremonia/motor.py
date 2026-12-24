@@ -114,6 +114,10 @@ class Tablero:
     ver_resumen: Callable[[], Awaitable[dict]] = _sin_datos  # {estado: cantidad}
     listar_sprints: Callable[[], Awaitable[list[dict]]] = _sin_lista
     ver_sprint: Callable[[str], Awaitable[dict]] = _sin_datos
+    # Spec 009: cantidad de entradas del historial, última con hash y origen de la cadena de hashes.
+    ver_integridad: Callable[[], Awaitable[dict]] = _sin_datos
+    # Spec 009: el historial de otra corrida, por su id (el de `ver_historial` es el de la propia).
+    ver_historial_de: Callable[[str], Awaitable[list[dict]]] = _sin_lista
 
 
 class _Corte(Exception):

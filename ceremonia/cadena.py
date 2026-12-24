@@ -28,13 +28,18 @@ from ceremonia.acta import (
     leer_acta,
 )
 from ceremonia.acta_cadena import (
+    APROBADA,
     CORTADA,
     EN_CURSO,
     ESLABON_EN_CURSO,
+    ESPERANDO_APROBACION,
+    FIN_ESPERA,
     FIN_TERMINADA,
     INTERRUMPIDO,
     PENDIENTE,
+    PENDIENTE_APROBACION,
     TERMINADA,
+    TERMINADA_CON_OBSERVACIONES,
     TERMINADO,
     CorridaCadena,
     EslabonCorrido,
@@ -50,9 +55,11 @@ from ceremonia.agenda import (
     listar_ceremonias,
     ruta_agenda,
 )
-from ceremonia.compuerta import Parametros, capacity
+from ceremonia.compuerta import Parametros, capacity, evaluar_compuerta
 from ceremonia.contexto import criterios_faltantes
+from ceremonia.huellas import calcular_huellas
 from ceremonia.motor import MOTIVO_CANCELADA, SIN_GOAL
+from ceremonia.observaciones import comprobar_resultado
 from tablero.configuracion import Identidad
 
 RUTA_CADENA = ruta_agenda(CADENA)
@@ -68,7 +75,7 @@ PARAMETROS = (
     "umbral_compuerta",
     "max_fallidos_seguidos",
 )
-_CAMPOS_ESLABON = ("ceremonia", "vuelta", "max_turnos", "max_stories")
+_CAMPOS_ESLABON = ("ceremonia", "vuelta", "max_turnos", "max_stories", "requiere_aprobacion")
 
 
 @dataclass(frozen=True)
@@ -78,6 +85,8 @@ class Eslabon:
     vuelta: int = 1
     max_turnos: int | None = None  # reemplaza el de la agenda
     max_stories: int | None = None  # reemplaza el de la agenda (solo con por_story)
+    # Spec 009: la cadena se detiene antes de este eslabón hasta que una persona apruebe.
+    requiere_aprobacion: bool = False
 
 
 @dataclass(frozen=True)
@@ -187,6 +196,9 @@ def _leer_eslabon(
     max_stories = datos.get("max_stories")
     if max_stories is not None and not _entero(max_stories, 1):
         problemas.append(f"{donde}: 'max_stories' tiene que ser un número entero, 1 o más.")
+    aprobacion = datos.get("requiere_aprobacion", False)
+    if type(aprobacion) is not bool:
+        problemas.append(f"{donde}: 'requiere_aprobacion' tiene que ser true o false.")
 
     if not isinstance(nombre, str) or not nombre.strip():
         problemas.append(f"{donde}: falta 'ceremonia'.")
@@ -218,6 +230,7 @@ def _leer_eslabon(
         vuelta=vuelta,
         max_turnos=max_turnos,
         max_stories=max_stories,
+        requiere_aprobacion=aprobacion is True,
     )
 
 
@@ -390,6 +403,48 @@ def _motivo_de_fin(motivo: str | None) -> str:
     return motivo
 
 
+async def _pedir_aprobacion(
+    estado: CorridaCadena,
+    eslabon: EslabonCorrido,
+    config: ConfigCadena,
+    tablero: Any,
+    tramo: Tramo,
+) -> None:
+    """Detiene la cadena antes de `eslabon` hasta que una persona apruebe (spec 009).
+
+    Deja lo que hay que aprobar: las candidatas y la compuerta, leídas del tablero. No corre el
+    eslabón ni usa el modelo. Cada pedido de aprobación lleva su número de espera (1, 2, ...): el
+    rechazo y el continuar abren una espera nueva.
+    """
+    candidatas: list[dict] = []
+    compuerta = None
+    try:
+        vivas = [s for s in await tablero.listar_todas() if s["estado"] != "Dropped"]
+        candidatas = [
+            {"story": s["id"], "titulo": s.get("titulo", ""), "estado": s["estado"]} for s in vivas
+        ]
+        detalladas = [await tablero.ver_story(s["id"]) for s in vivas]
+        compuerta = convertir(evaluar_compuerta(detalladas, config.parametros.umbral_compuerta))
+    except Exception:  # el tablero no responde: se espera igual, sin el detalle
+        pass
+    espera = (eslabon.aprobacion or {}).get("espera", 0) + 1
+    eslabon.aprobacion = {
+        "estado": PENDIENTE_APROBACION,
+        "espera": espera,
+        "momento": None,
+        "motivo": None,
+    }
+    estado.aprobacion_pendiente = {
+        "eslabon": eslabon.numero,
+        "espera": espera,
+        "candidatas": candidatas,
+        "compuerta": compuerta,
+    }
+    estado.estado = ESPERANDO_APROBACION
+    tramo.fin = ahora()
+    tramo.motivo_fin = FIN_ESPERA
+
+
 def _cortar(estado: CorridaCadena, tramo: Tramo, motivo: str) -> None:
     estado.estado = CORTADA
     tramo.fin = ahora()
@@ -418,6 +473,12 @@ async def correr_cadena(
                 continue
             actual = eslabon_corrido
             eslabon = config.eslabones[eslabon_corrido.numero]
+            if eslabon.requiere_aprobacion and (
+                (eslabon_corrido.aprobacion or {}).get("estado") != APROBADA
+            ):
+                await _pedir_aprobacion(estado, eslabon_corrido, config, tablero, tramo)
+                await _fin(estado, carpeta, tablero, al_cambiar)
+                return
             eslabon_corrido.estado = ESLABON_EN_CURSO
             eslabon_corrido.como_termino = eslabon_corrido.motivo = None
             tramo.eslabones.append(eslabon_corrido.numero)
@@ -480,10 +541,58 @@ async def _fin(
     tablero: Any,
     al_cambiar: Callable[[CorridaCadena], None],
 ) -> None:
-    """Al terminar o cortarse la cadena: completa el resumen con lo que dice el tablero."""
+    """Al terminar o cortarse la cadena: completa el resumen con lo que dice el tablero.
+
+    Orden del cierre (spec 009): `completar_resumen` → observaciones → `cerrar_integridad` →
+    escribir. Al cerrar una cadena que terminó se guardan las huellas de las actas y el ancla del
+    historial; una cortada, que se puede continuar, no los guarda.
+    """
     with contextlib.suppress(Exception):  # el tablero no responde: el resumen queda como estaba
         await completar_resumen(estado, carpeta, tablero)
+    if estado.estado == TERMINADA:
+        with contextlib.suppress(Exception):  # sin tablero no se inventan observaciones
+            await comprobar_resultado_de(estado, tablero)
+    if estado.estado in (TERMINADA, TERMINADA_CON_OBSERVACIONES):
+        await cerrar_integridad(estado, carpeta, tablero)
     al_cambiar(estado)
+
+
+async def comprobar_resultado_de(estado: CorridaCadena, tablero: Any) -> None:
+    """Comprueba el resultado con lo que dice el tablero (no con lo que dijeron los agentes).
+
+    Si algo no cuadra, la cadena queda `terminada_con_observaciones` con la lista completa. Son
+    comprobaciones sobre el resultado: no juzgan la calidad de las stories ni las decisiones.
+    """
+    sprint_id = (estado.sprint or {}).get("id")
+    planning = next((e for e in reversed(estado.eslabones) if e.ceremonia == PLANNING), None)
+    historiales = {
+        corrida: list(await tablero.ver_historial_de(corrida))
+        for eslabon in estado.eslabones
+        for corrida in eslabon.corridas
+    }
+    historial_planning = historiales.get(planning.corridas[-1], []) if planning else []
+    sprint = await tablero.ver_sprint(sprint_id) if sprint_id else None
+    estado.observaciones = comprobar_resultado(
+        features=[f["id"] for f in estado.features],
+        sprint=sprint,
+        historial_planning=historial_planning,
+        historiales=historiales,
+    )
+    if estado.observaciones:
+        estado.estado = TERMINADA_CON_OBSERVACIONES
+
+
+async def cerrar_integridad(estado: CorridaCadena, carpeta: Path, tablero: Any) -> None:
+    """Guarda en `cadena.json` el ancla del historial y la huella de cada archivo de acta.
+
+    Si el tablero no responde, la cadena queda sin ancla (se avisa al verificar, no es un error).
+    """
+    try:
+        ancla = dict(await tablero.ver_integridad())
+    except Exception:
+        ancla = {}
+    estado.historial = ancla if ancla.get("entradas") is not None else None
+    estado.huellas = calcular_huellas(carpeta)
 
 
 async def completar_resumen(estado: CorridaCadena, carpeta: Path, tablero: Any) -> None:
@@ -593,12 +702,26 @@ def leer_estado(carpeta: Path) -> CorridaCadena | None:
         return None
 
 
+SIN_ESPERA = "No hay ninguna cadena esperando aprobación."
+
+
 def buscar_pendiente(carpeta_actas: Path) -> tuple[Path, CorridaCadena] | None:
-    """La cadena cortada (hay una sola), con su carpeta; la más reciente si hubiera varias."""
+    """La cadena sin terminar (cortada o esperando aprobación; hay una sola), con su carpeta.
+
+    Si hubiera varias, la más reciente.
+    """
     for archivo in sorted(carpeta_actas.glob("*/cadena.json"), reverse=True):
         estado = leer_estado(archivo.parent)
-        if estado is not None and estado.estado == CORTADA:
+        if estado is not None and estado.estado in (CORTADA, ESPERANDO_APROBACION):
             return archivo.parent, estado
+    return None
+
+
+def buscar_esperando(carpeta_actas: Path) -> tuple[Path, CorridaCadena] | None:
+    """La cadena que espera aprobación (spec 009), con su carpeta, o None."""
+    pendiente = buscar_pendiente(carpeta_actas)
+    if pendiente is not None and pendiente[1].estado == ESPERANDO_APROBACION:
+        return pendiente
     return None
 
 

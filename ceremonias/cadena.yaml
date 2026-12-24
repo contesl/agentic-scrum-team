@@ -29,4 +29,16 @@ eslabones:
   - {ceremonia: story-writing, vuelta: 2}
   - {ceremonia: prioritization, vuelta: 2}
   - {ceremonia: refinement, vuelta: 2, max_turnos: 170, max_stories: 4}
-  - {ceremonia: planning, vuelta: 1}
+  # Aprobación humana antes del Sprint Planning (viene activada):
+  #   - Qué hace: la cadena se detiene antes de este eslabón y espera hasta que una persona apruebe.
+  #     Deja en el resumen lo que hay que aprobar (las candidatas y la compuerta) y no gasta pedidos
+  #     al modelo mientras espera.
+  #   - Por qué viene activada: es supervisión humana por diseño, en línea con el artículo 14 del
+  #     EU AI Act y con GOVERN 2 y MANAGE 2 del NIST AI RMF. Nadie compromete un sprint sin que una
+  #     persona lo vea.
+  #   - Cómo aprobar:  uv run python -m equipo cadena aprobar
+  #   - Cómo rechazar: uv run python -m equipo cadena rechazar "<motivo>"   (la cadena queda
+  #     detenida; se descarta con `cadena descartar` o se corrige y se sigue con `cadena continuar`)
+  #   - Cómo desactivarla: borrá `requiere_aprobacion: true` de esta línea (o ponelo en false) y la
+  #     cadena corre el Sprint Planning sin esperar.
+  - {ceremonia: planning, vuelta: 1, requiere_aprobacion: true}

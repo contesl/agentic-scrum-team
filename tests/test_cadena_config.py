@@ -13,6 +13,8 @@ from ceremonia.cadena import (
     Eslabon,
     aplicar_stories,
     cargar_cadena,
+    config_a_dict,
+    config_desde_dict,
     titulo_eslabon,
 )
 from ceremonia.compuerta import Parametros, capacity
@@ -261,3 +263,59 @@ def test_stories_solo_achica(raiz):
     assert grande.parametros.max_stories_nuevas == 6
     assert [e.max_stories for e in grande.eslabones if e.ceremonia == "refinement"] == [4, 4]
     assert config.parametros.max_stories_nuevas == 6  # la original no cambia
+
+
+# --- spec 009: aprobación humana antes del Sprint Planning ---
+
+
+def test_la_cadena_real_pide_aprobacion_antes_del_planning_y_lo_explica():
+    equipo = cargar_equipo(RAIZ_REPO / "config" / "equipo.yaml")
+    config = cargar_cadena(RAIZ_REPO, equipo)
+    assert [e.requiere_aprobacion for e in config.eslabones] == [False] * 7 + [True]
+    texto = (RAIZ_REPO / C).read_text(encoding="utf-8")
+    # el comentario está junto a la opción y dice las cuatro cosas, en lenguaje simple (FR-021)
+    comentario, _, opcion = texto.partition("  - {ceremonia: planning")
+    assert opcion.startswith(", vuelta: 1, requiere_aprobacion: true}")
+    bloque = comentario[comentario.rindex("  # Aprobación humana") :]
+    bloque = " ".join(linea.strip(" #") for linea in bloque.splitlines())  # sin los cortes
+    for frase in (
+        "se detiene antes de este eslabón y espera hasta que una persona apruebe",
+        "artículo 14 del EU AI Act",
+        "GOVERN 2 y MANAGE 2 del NIST AI RMF",
+        "uv run python -m equipo cadena aprobar",
+        'uv run python -m equipo cadena rechazar "<motivo>"',
+        "borrá `requiere_aprobacion: true`",
+    ):
+        assert frase in bloque, frase
+
+
+def test_sin_el_campo_ningun_eslabon_pide_aprobacion(raiz):
+    assert [e.requiere_aprobacion for e in cargar(raiz, CADENA).eslabones] == [False] * 8
+
+
+@pytest.mark.parametrize("valor", [True, False])
+def test_requiere_aprobacion_acepta_un_booleano_en_cualquier_eslabon(raiz, valor):
+    config = cargar(raiz, con(lambda d: d["eslabones"][3].update(requiere_aprobacion=valor)))
+    assert config.eslabones[3].requiere_aprobacion is valor
+
+
+@pytest.mark.parametrize("valor", ["si", 1, 0, "true", None, [True]])
+def test_requiere_aprobacion_no_acepta_otra_cosa(raiz, valor):
+    cambio = con(lambda d: d["eslabones"][7].update(requiere_aprobacion=valor))
+    assert f"{C}, eslabón 7: 'requiere_aprobacion' tiene que ser true o false." in problemas(
+        raiz, cambio
+    )
+
+
+def test_la_aprobacion_se_guarda_con_la_configuracion_y_vuelve_igual(raiz):
+    config = cargar(raiz, con(lambda d: d["eslabones"][7].update(requiere_aprobacion=True)))
+    guardada = config_a_dict(config)
+    assert guardada["eslabones"][7]["requiere_aprobacion"] is True
+    assert config_desde_dict(guardada) == config
+
+
+def test_una_cadena_guardada_sin_el_campo_se_lee_sin_pedir_aprobacion(raiz):
+    guardada = config_a_dict(cargar(raiz, CADENA))
+    for eslabon in guardada["eslabones"]:
+        del eslabon["requiere_aprobacion"]  # como la dejó una versión anterior
+    assert all(not e.requiere_aprobacion for e in config_desde_dict(guardada).eslabones)

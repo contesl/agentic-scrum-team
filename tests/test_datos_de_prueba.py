@@ -10,6 +10,7 @@ ARCHIVOS = [
     *sorted(p for p in (RAIZ_TESTS / "datos" / "actas").rglob("*") if p.is_file()),
     RAIZ_TESTS / "datos" / "registros_corrida_1.json",
     RAIZ_TESTS / "actas_sinteticas.py",
+    *sorted((RAIZ_TESTS / "guiones").glob("*.yaml")),  # incluye la entrada maliciosa (spec 009)
 ]
 API_KEY = re.compile(r"AIza[0-9A-Za-z_\-]{10,}")
 
@@ -17,6 +18,7 @@ API_KEY = re.compile(r"AIza[0-9A-Za-z_\-]{10,}")
 def test_hay_datos_de_prueba():
     nombres = {a.name for a in ARCHIVOS}
     assert {"cadena.json", "acta.json", "fundamentos.md", "actas_sinteticas.py"} <= nombres
+    assert {"cadena.yaml", "cadena_maliciosa.yaml"} <= nombres
 
 
 def test_la_lista_de_terminos_tiene_contenido_y_sin_comentarios():

@@ -1,12 +1,15 @@
 """Comandos de administración del tablero para el usuario humano (contracts/comandos-admin.md)."""
 
 import argparse
+import json
+import sqlite3
 import sys
 from pathlib import Path
 
 from tablero import servicio
 from tablero.almacen_sqlite import AlmacenSqlite
 from tablero.configuracion import IDENTIDAD_USUARIO, cargar_sistema
+from tablero.integridad import comparar_ancla, corto, verificar_historial
 from tablero.reglas import PRIORIDAD_POR_DEFECTO, PRIORIDADES
 from tablero.servicio import Rechazo
 
@@ -73,6 +76,106 @@ def recuperar(args: argparse.Namespace, almacen: AlmacenSqlite, sistema: dict) -
     return 0
 
 
+# --- decision-cadena (spec 009): la aprobación o el rechazo del usuario ---
+
+CODIGO_YA_REGISTRADA = 10
+
+
+def decision_cadena(args: argparse.Namespace, almacen: AlmacenSqlite, sistema: dict) -> int:
+    """Escribe la decisión del usuario en el historial; una sola vez por espera."""
+    motivo = (args.motivo or "").strip() or None
+    if args.decision == "rechazar" and motivo is None:
+        print("Indicá el motivo del rechazo.", file=sys.stderr)
+        return 1
+    resultado, previa = servicio.registrar_decision_humana(
+        almacen, args.decision, args.cadena, args.eslabon, args.espera, motivo
+    )
+    if resultado == "ya_registrada":
+        print("Ya estaba registrada para esta espera: no se escribió otra.")
+        return CODIGO_YA_REGISTRADA
+    if resultado == "contraria":
+        que = "una aprobación registrada" if previa == "aprobar" else "un rechazo registrado"
+        print(f"Esta espera ya tiene {que}: no se puede cambiar.", file=sys.stderr)
+        return 1
+    print(
+        f"Decisión registrada: {args.decision} la cadena {args.cadena} "
+        f"(eslabón {args.eslabon}, espera {args.espera})."
+    )
+    return 0
+
+
+# --- verificar (spec 009): solo lee ---
+
+CARPETA_ACTAS = "actas"
+FINALES = ("terminada", "terminada_con_observaciones", "descartada")
+
+
+def _filas_del_historial(ruta: Path) -> list[dict]:
+    """Las filas crudas del historial, con la base abierta en solo lectura (no la migra)."""
+    conexion = sqlite3.connect(f"{ruta.resolve().as_uri()}?mode=ro", uri=True)
+    conexion.row_factory = sqlite3.Row
+    try:
+        return [dict(fila) for fila in conexion.execute("SELECT * FROM historial ORDER BY id")]
+    finally:
+        conexion.close()
+
+
+def _cadenas_cerradas(carpeta: Path, solo: str | None) -> list[tuple[str, dict]]:
+    """El `cadena.json` de cada cadena cerrada de `actas/` (o solo el de `solo`)."""
+    cadenas = []
+    for archivo in sorted(carpeta.glob("*/cadena.json")):
+        if solo is not None and archivo.parent.name != solo:
+            continue
+        try:
+            datos = json.loads(archivo.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        cadenas.append((archivo.parent.name, datos))
+    return cadenas
+
+
+def verificar(args: argparse.Namespace, sistema: dict) -> int:
+    """Comprueba el encadenado del historial y el ancla de cada cadena cerrada. No modifica nada."""
+    ruta = Path(sistema["tablero"]["base_datos"])
+    if not ruta.is_file():
+        print(f"No existe la base del tablero ({ruta}): no hay historial que verificar.")
+        return 1
+    filas = _filas_del_historial(ruta)
+    resultado = verificar_historial(filas)
+    if not resultado.integro:
+        print(f"Historial alterado: {resultado.motivo}.")
+        return 1
+    cadenas = _cadenas_cerradas(Path(CARPETA_ACTAS), args.cadena)
+    if args.cadena is not None and not cadenas:
+        print(f"No existe la cadena {args.cadena}.")
+        return 1
+    codigo, sin_ancla = 0, []
+    for id, datos in cadenas:
+        if datos.get("estado") not in FINALES:
+            if args.cadena is not None:
+                print(f"La cadena {id} todavía no está cerrada: no tiene ancla del historial.")
+            continue
+        if not datos.get("historial"):
+            sin_ancla.append(id)
+            continue
+        estado, texto = comparar_ancla(filas, resultado, datos["historial"])
+        if estado == "otra_epoca":
+            print(f"La cadena {id} es de otra época del tablero: su ancla no es comparable.")
+        elif estado == "recortado":
+            print(f"Historial recortado o reescrito: la cadena {id} {texto}.")
+            codigo = 1
+    if sin_ancla:
+        quienes = sin_ancla[0] if args.cadena else ", ".join(sin_ancla)
+        aviso = "no tiene ancla del historial" if args.cadena else "sin ancla del historial"
+        print(f"La cadena {quienes} {aviso}." if args.cadena else f"Cadenas {aviso}: {quienes}.")
+    if codigo == 0:
+        print(
+            f"Historial íntegro: {resultado.verificadas} entradas verificadas "
+            f"({resultado.sin_hash} anteriores sin hash). Última: {corto(resultado.ultimo_hash)}."
+        )
+    return codigo
+
+
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="python -m tablero.admin", description="Administración del tablero."
@@ -113,6 +216,23 @@ def _parser() -> argparse.ArgumentParser:
     recuperar_story.add_argument("estado", help='Estado destino, por ejemplo "Prioritized".')
     recuperar_story.set_defaults(funcion=recuperar)
 
+    decision = subcomandos.add_parser(
+        "decision-cadena", help="Registra la aprobación o el rechazo de una cadena en espera."
+    )
+    decision.add_argument("decision", choices=["aprobar", "rechazar"])
+    decision.add_argument("cadena", help="id de la cadena")
+    decision.add_argument("--eslabon", type=int, required=True, help="número del eslabón")
+    decision.add_argument("--espera", type=int, required=True, help="número de la espera")
+    decision.add_argument("--motivo", help="obligatorio con rechazar")
+    decision.set_defaults(funcion=decision_cadena)
+
+    comprobar = subcomandos.add_parser(
+        "verificar", help="Comprueba que el historial no se alteró (solo lee)."
+    )
+    comprobar.add_argument(
+        "--cadena", metavar="ID", help="compara solo el ancla de esta cadena cerrada"
+    )
+
     return parser
 
 
@@ -126,6 +246,8 @@ def main(argv: list[str] | None = None, *, sistema: dict | None = None) -> int:
     try:
         if sistema is None:
             sistema = cargar_sistema("config/sistema.yaml")
+        if args.comando == "verificar":  # no abre el almacén: no migra ni escribe nada
+            return verificar(args, sistema)
         almacen = AlmacenSqlite(sistema["tablero"]["base_datos"])
         return args.funcion(args, almacen, sistema)
     except (Rechazo, ValueError) as error:

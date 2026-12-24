@@ -334,7 +334,7 @@ def proyecto(tmp_path):
             "tablero": {
                 "host": "127.0.0.1",
                 "puerto": puerto_tablero,
-                "base_datos": "datos/tablero.db",
+                "base_datos": "tablero.db",  # el mismo archivo que usa la fixture `servidor`
                 "copias": "datos/copias",
             },
             "agentes": {
@@ -623,7 +623,14 @@ def ceremonia_simulada(resultados=()):
     el tablero simulado o esperar a que la cancelen). Cada corrida deja su acta en
     `entrada.carpeta/<id>/`. Lo recibido queda en `correr.llamadas`.
     """
-    from ceremonia.acta import Corrida, ResultadoStory, ahora, escribir_acta, escribir_documento
+    from ceremonia.acta import (
+        Corrida,
+        ResultadoStory,
+        SprintPlanning,
+        ahora,
+        escribir_acta,
+        escribir_documento,
+    )
 
     pendientes = list(resultados)
 
@@ -655,6 +662,8 @@ def ceremonia_simulada(resultados=()):
             vuelta=eslabon.vuelta,
             resultados=[ResultadoStory(**r) for r in datos.get("resultados", [])],
         )
+        if datos.get("sprint") is not None:  # el sprint que el Planning dice haber creado
+            corrida.sprint = SprintPlanning(**datos["sprint"])
         escribir_acta(entrada.carpeta / id, corrida, lambda texto: texto)
         if datos.get("documento_texto") is not None:
             escribir_documento(

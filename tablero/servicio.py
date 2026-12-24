@@ -340,6 +340,15 @@ def ver_story(almacen: Almacen, identidad: Identidad, ceremonia: str | None, sto
     return leer(almacen, identidad, ceremonia, "ver_story", {"story": story}, operacion)
 
 
+def ver_integridad(almacen: Almacen, identidad: Identidad, ceremonia: str | None) -> dict:
+    """Cantidad de entradas del historial, la última con hash y el origen de la cadena de hashes."""
+
+    def operacion():
+        return almacen.resumen_integridad()
+
+    return leer(almacen, identidad, ceremonia, "ver_integridad", {}, operacion)
+
+
 def ver_resumen(almacen: Almacen, identidad: Identidad, ceremonia: str | None) -> dict:
     """Cantidad de stories por estado (los 11, en el orden de ESTADOS) y el total."""
 
@@ -884,6 +893,50 @@ def ver_sprint(almacen: Almacen, identidad: Identidad, ceremonia: str | None, sp
 
 
 # --- Administración (US9): solo los comandos del usuario humano ---
+
+
+def registrar_decision_humana(
+    almacen: Almacen,
+    decision: str,
+    cadena: str,
+    eslabon: int,
+    espera: int,
+    motivo: str | None = None,
+) -> tuple[str, str | None]:
+    """Registra la aprobación o el rechazo del usuario de una espera de la cadena (spec 009).
+
+    Es idempotente: la búsqueda de una decisión previa y la escritura van en la misma transacción.
+    Devuelve `("escrita", None)`, `("ya_registrada", decision)` si esa espera ya tenía la misma
+    decisión (no escribe otra) o `("contraria", previa)` si tenía la opuesta (no escribe nada).
+    """
+    acciones = {"aprobar": "aprobar_cadena", "rechazar": "rechazar_cadena"}
+    with almacen.transaccion():
+        for entrada in almacen.listar_historial(story=cadena):
+            pedido = entrada["pedido"] or {}
+            previa = next((d for d, a in acciones.items() if a == entrada["accion"]), None)
+            if previa and (pedido.get("eslabon"), pedido.get("espera")) == (eslabon, espera):
+                return ("ya_registrada" if previa == decision else "contraria"), previa
+        almacen.agregar_historial(
+            {
+                "momento": ahora(),
+                "agente": IDENTIDAD_USUARIO.agente,
+                "rol": IDENTIDAD_USUARIO.rol,
+                "ceremonia": None,
+                "elemento": cadena,
+                "accion": acciones[decision],
+                "cambios": [],
+                "pedido": {
+                    "cadena": cadena,
+                    "eslabon": eslabon,
+                    "espera": espera,
+                    "motivo": motivo,
+                },
+                "resultado": "aceptado",
+                "motivo_rechazo": None,
+                "intervencion_humana": True,
+            }
+        )
+    return "escrita", None
 
 
 def reiniciar(almacen: Almacen) -> None:

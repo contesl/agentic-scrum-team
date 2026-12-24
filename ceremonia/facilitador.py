@@ -30,17 +30,28 @@ from ceremonia.acta import (
     escribir_acta,
     escribir_documento,
 )
-from ceremonia.acta_cadena import DESCARTADA, ESLABON_EN_CURSO, escribir_acta_cadena
+from ceremonia.acta_cadena import (
+    APROBADA,
+    CORTADA,
+    DESCARTADA,
+    ESLABON_EN_CURSO,
+    ESPERANDO_APROBACION,
+    RECHAZADA,
+    escribir_acta_cadena,
+)
 from ceremonia.agenda import CADENA, Agenda, cargar_agenda, para_vuelta
 from ceremonia.cadena import (
     NO_ES_CEREMONIA,
+    SIN_ESPERA,
     ConfigCadena,
     EntradaEslabon,
     Eslabon,
     aplicar_stories,
+    buscar_esperando,
     buscar_pendiente,
     cargar_cadena,
     cerrar_cadenas_en_curso,
+    cerrar_integridad,
     config_desde_dict,
     correr_cadena,
     crear_estado,
@@ -133,6 +144,13 @@ def _tablero(config: ConfigAgente, id: str) -> Tablero:
     async def ver_sprint(sprint: str) -> dict:
         return (await llamar("ver_sprint", {"sprint": sprint}))["sprint"]
 
+    async def ver_historial_de(ceremonia: str) -> list[dict]:
+        return (await llamar("ver_historial", {"ceremonia": ceremonia}))["historial"]
+
+    async def ver_integridad() -> dict:
+        datos = await llamar("ver_integridad", {})
+        return {c: datos.get(c) for c in ("entradas", "ultima_entrada", "ultimo_hash", "origen")}
+
     return Tablero(
         listar_stories,
         ver_story,
@@ -143,6 +161,8 @@ def _tablero(config: ConfigAgente, id: str) -> Tablero:
         ver_resumen=ver_resumen,
         listar_sprints=listar_sprints,
         ver_sprint=ver_sprint,
+        ver_integridad=ver_integridad,
+        ver_historial_de=ver_historial_de,
     )
 
 
@@ -444,8 +464,9 @@ def crear_facilitador(
             _, cortada = pendiente
             eslabon = primer_eslabon_sin_terminar(cortada)
             donde = f"eslabón {eslabon.numero}: {eslabon.titulo}" if eslabon else "el final"
+            situacion = "espera aprobación" if cortada.estado == ESPERANDO_APROBACION else "cortada"
             raise InvalidParamsError(
-                f"Hay una cadena sin terminar: {cortada.id} (cortada en el {donde}). "
+                f"Hay una cadena sin terminar: {cortada.id} ({situacion} en el {donde}). "
                 "Continuala con: uv run python -m equipo cadena continuar, o descartala con: "
                 "uv run python -m equipo cadena descartar"
             )
@@ -484,6 +505,11 @@ def crear_facilitador(
         if pendiente is None:
             raise InvalidParamsError(SIN_PENDIENTE)
         carpeta, estado = pendiente
+        if estado.estado == ESPERANDO_APROBACION:  # no se salta la aprobación
+            raise InvalidParamsError(
+                f"La cadena {estado.id} espera tu aprobación: uv run python -m equipo cadena "
+                'aprobar, o cadena rechazar "<motivo>".'
+            )
         config_cadena = config_desde_dict(estado.config)
         await exigir_levantados(participantes_de(config_cadena))
         await features_del_tablero()
@@ -497,12 +523,67 @@ def crear_facilitador(
             f"Acta: {CARPETA_ACTAS}/{estado.id}/"
         )
 
+    def esperando_aprobacion() -> tuple[Path, object]:
+        """La cadena que espera aprobación y su pedido, o un error de uso."""
+        esperando = buscar_esperando(carpeta_actas)
+        if esperando is None or not esperando[1].aprobacion_pendiente:
+            raise InvalidParamsError(SIN_ESPERA)
+        return esperando
+
+    async def aprobar_cadena() -> str:
+        exigir_libre()
+        carpeta, estado = esperando_aprobacion()
+        eslabon = estado.eslabones[estado.aprobacion_pendiente["eslabon"]]
+        config_cadena = config_desde_dict(estado.config)
+        await exigir_levantados(participantes_de(config_cadena))
+        await features_del_tablero()
+        eslabon.aprobacion = {
+            **eslabon.aprobacion,
+            "estado": APROBADA,
+            "momento": ahora().isoformat(),
+            "motivo": None,
+        }
+        estado.aprobacion_pendiente = None
+        desde = primer_eslabon_sin_terminar(estado)
+        reanudar(estado, proveedor.nombre, proveedor.modelo)
+        escribir_acta_cadena(carpeta, estado, registro.ocultar)
+        arrancar_cadena(estado, config_cadena, carpeta)
+        donde = f"{desde.numero}: {desde.titulo}" if desde else "el final"
+        return (
+            f"Cadena aprobada: {estado.id} (sigue desde el eslabón {donde})\n"
+            f"Acta: {CARPETA_ACTAS}/{estado.id}/"
+        )
+
+    async def rechazar_cadena(motivo: str | None) -> str:
+        if not (motivo or "").strip():
+            raise InvalidParamsError('Indicá el motivo: cadena rechazar "<motivo>".')
+        exigir_libre()
+        carpeta, estado = esperando_aprobacion()
+        motivo = motivo.strip()
+        eslabon = estado.eslabones[estado.aprobacion_pendiente["eslabon"]]
+        eslabon.aprobacion = {
+            **eslabon.aprobacion,
+            "estado": RECHAZADA,
+            "momento": ahora().isoformat(),
+            "motivo": motivo,
+        }
+        estado.aprobacion_pendiente = None
+        estado.estado = CORTADA
+        estado.tramos[-1].motivo_fin = f"aprobación rechazada: {motivo}"
+        escribir_acta_cadena(carpeta, estado, registro.ocultar)
+        return (
+            f"Cadena rechazada: {estado.id} ({motivo}). "
+            "Descartala con: uv run python -m equipo cadena descartar, o corregí lo que haga "
+            "falta y seguila con: uv run python -m equipo cadena continuar"
+        )
+
     async def descartar_cadena() -> str:
         pendiente = buscar_pendiente(carpeta_actas)
         if pendiente is None:
             raise InvalidParamsError(SIN_PENDIENTE)
         carpeta, estado = pendiente
         estado.estado = DESCARTADA
+        await cerrar_integridad(estado, carpeta, _tablero(config, estado.id))
         escribir_acta_cadena(carpeta, estado, registro.ocultar)
         return f"Cadena {estado.id} descartada."
 
@@ -532,6 +613,10 @@ def crear_facilitador(
             return await continuar_cadena()
         if pedido.cadena == "descartar":
             return await descartar_cadena()
+        if pedido.cadena == "aprobar":
+            return await aprobar_cadena()
+        if pedido.cadena == "rechazar":
+            return await rechazar_cadena(pedido.motivo)
         return await detener(solo_cadena=True)
 
     async def procesar_con_ceremonias(pedido: Pedido) -> str:

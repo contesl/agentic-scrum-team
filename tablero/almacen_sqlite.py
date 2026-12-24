@@ -8,6 +8,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
+from tablero.integridad import COLUMNAS, hash_de
 from tablero.reglas import ESTADOS
 
 Datos = dict[str, Any]
@@ -81,7 +82,9 @@ CREATE TABLE IF NOT EXISTS historial (
     pedido TEXT NOT NULL,
     resultado TEXT NOT NULL,
     motivo_rechazo TEXT,
-    intervencion_humana INTEGER NOT NULL DEFAULT 0
+    intervencion_humana INTEGER NOT NULL DEFAULT 0,
+    hash_anterior TEXT,
+    hash TEXT
 );
 CREATE TABLE IF NOT EXISTS contadores (
     prefijo TEXT PRIMARY KEY,
@@ -132,6 +135,15 @@ class AlmacenSqlite:
             Path(self.ruta).parent.mkdir(parents=True, exist_ok=True)
         with self._conexion() as con:
             con.executescript(_ESQUEMA)
+            self._migrar(con)
+
+    @staticmethod
+    def _migrar(con: sqlite3.Connection) -> None:
+        """Una base anterior a la spec 009 no tiene las columnas de hash del historial."""
+        existentes = {fila["name"] for fila in con.execute("PRAGMA table_info(historial)")}
+        for columna in ("hash_anterior", "hash"):
+            if columna not in existentes:
+                con.execute(f"ALTER TABLE historial ADD COLUMN {columna} TEXT")
 
     # --- conexiones y transacciones ---
 
@@ -304,7 +316,45 @@ class AlmacenSqlite:
     # --- Historial ---
 
     def agregar_historial(self, entrada: Datos) -> None:
-        self._insertar("historial", entrada)
+        """Guarda la entrada con su hash, encadenado con el de la última que tenga (spec 009)."""
+        fila = _a_fila(entrada)
+        completa = {columna: fila.get(columna) for columna in COLUMNAS}
+        if completa["intervencion_humana"] is None:
+            completa["intervencion_humana"] = 0
+        with self.transaccion(), self._conexion() as con:
+            ultima = con.execute(
+                "SELECT hash FROM historial WHERE hash IS NOT NULL ORDER BY id DESC LIMIT 1"
+            ).fetchone()
+            anterior = ultima["hash"] if ultima else None
+            completa["hash_anterior"] = anterior
+            completa["hash"] = hash_de(completa, anterior)
+            columnas = ", ".join(completa)
+            marcas = ", ".join("?" for _ in completa)
+            con.execute(
+                f"INSERT INTO historial ({columnas}) VALUES ({marcas})", tuple(completa.values())
+            )
+
+    def listar_historial_con_hash(self) -> list[Datos]:
+        """Las filas crudas, con los hashes, para verificar la integridad."""
+        with self._conexion() as con:
+            return [dict(f) for f in con.execute("SELECT * FROM historial ORDER BY id")]
+
+    def resumen_integridad(self) -> Datos:
+        """Cantidad de entradas, última con hash y origen de la cadena de hashes (spec 009)."""
+        with self._conexion() as con:
+            entradas = con.execute("SELECT COUNT(*) FROM historial").fetchone()[0]
+            ultima = con.execute(
+                "SELECT id, hash FROM historial WHERE hash IS NOT NULL ORDER BY id DESC LIMIT 1"
+            ).fetchone()
+            primera = con.execute(
+                "SELECT hash FROM historial WHERE hash IS NOT NULL ORDER BY id LIMIT 1"
+            ).fetchone()
+        return {
+            "entradas": entradas,
+            "ultima_entrada": ultima["id"] if ultima else None,
+            "ultimo_hash": ultima["hash"] if ultima else None,
+            "origen": primera["hash"] if primera else None,
+        }
 
     def listar_historial(
         self, story: str | None = None, ceremonia: str | None = None
@@ -313,7 +363,8 @@ class AlmacenSqlite:
         condiciones = [f"{campo} = ?" for campo, valor in filtros.items() if valor is not None]
         valores = tuple(valor for valor in filtros.values() if valor is not None)
         donde = f"WHERE {' AND '.join(condiciones)}" if condiciones else ""
-        return self._todos(f"SELECT * FROM historial {donde} ORDER BY id", valores)
+        columnas = "id, " + ", ".join(COLUMNAS)  # sin los hashes: las salidas no cambian
+        return self._todos(f"SELECT {columnas} FROM historial {donde} ORDER BY id", valores)
 
     # --- Administración ---
 

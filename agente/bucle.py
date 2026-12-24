@@ -41,9 +41,10 @@ class Pedido:
     detener_ceremonia: bool = False
     sin_consultas: bool = False  # ronda independiente: sin herramientas consultar_*
     max_stories_nuevas: int | None = None  # crear_story como mucho esta cantidad (spec 004)
-    cadena: str | None = None  # iniciar, continuar, descartar o detener (spec 004)
+    cadena: str | None = None  # iniciar, continuar, descartar, detener, aprobar o rechazar
     requerimientos: str | None = None  # solo con cadena=iniciar
     requerimientos_archivo: str | None = None
+    motivo: str | None = None  # solo con cadena=rechazar (spec 009)
 
 
 # --- contexto del modelo ---

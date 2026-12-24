@@ -30,6 +30,7 @@ from recorrido_equipo import (  # noqa: E402
     detener,
     esperar_equipo,
     lanzar_equipo,
+    leer_base,
     puertos,
     revisar,
     titulo,
@@ -45,7 +46,7 @@ DATOS = Path(__file__).resolve().parent / "datos"
 FEATURE = DATOS / "feature-prueba.md"
 REQUERIMIENTOS = DATOS / "requerimientos-prueba.md"
 STORIES = "2"
-PREFIJOS = ("Cadena iniciada: ", "Cadena continuada: ")
+PREFIJOS = ("Cadena iniciada: ", "Cadena continuada: ", "Cadena aprobada: ")
 CORTADA = 2  # código de salida: la cadena quedó cortada, no es un fallo
 
 
@@ -63,12 +64,28 @@ def preparar_tablero() -> str:
 
 
 def disparar(continuar: bool) -> tuple[int, str | None]:
-    """Corre el comando de la cadena mostrando su salida. Devuelve el código y el id."""
+    """Corre el comando de la cadena mostrando su salida. Devuelve el código y el id.
+
+    La cadena viene con la aprobación humana activada antes del Sprint Planning (spec 009): si
+    queda esperando, el recorrido aprueba con el comando y sigue hasta el final.
+    """
     if continuar:
         argumentos = ["cadena", "continuar"]
     else:
         argumentos = ["cadena", "iniciar", "--requerimientos", str(REQUERIMIENTOS)]
         argumentos += ["--stories", STORIES]
+    codigo, id = ejecutar(argumentos)
+    if id is not None and _estado(id) == "esperando_aprobacion":
+        print(
+            "\nLa cadena espera tu aprobación antes del Sprint Planning (viene activada): "
+            "el recorrido aprueba con el comando."
+        )
+        codigo, id = ejecutar(["cadena", "aprobar"], id)
+    return codigo, id
+
+
+def ejecutar(argumentos: list[str], id: str | None = None) -> tuple[int, str | None]:
+    """Corre `python -m equipo` mostrando su salida. Devuelve el código y el id de la cadena."""
     titulo(f"Cadena: uv run python -m equipo {' '.join(argumentos)}")
     proceso = subprocess.Popen(
         [sys.executable, "-m", "equipo", *argumentos],
@@ -77,7 +94,6 @@ def disparar(continuar: bool) -> tuple[int, str | None]:
         stderr=subprocess.STDOUT,
         encoding="utf-8",
     )
-    id = None
     for linea in proceso.stdout:
         print(linea, end="", flush=True)
         for prefijo in PREFIJOS:
@@ -99,6 +115,8 @@ def comprobar_cadena(id: str | None, entorno: Entorno) -> dict[str, bool]:
 
     titulo(f"Acta de la cadena {id}")
     print(f"Estado: {estado['estado']}")
+    for observacion in estado.get("observaciones") or []:
+        print(f"  Observación: {observacion}.")
     for eslabon in estado["eslabones"]:
         print(f"  {eslabon['numero']}. {eslabon['titulo']}: {eslabon['como_termino'] or '—'}")
     if compuerta:
@@ -112,6 +130,8 @@ def comprobar_cadena(id: str | None, entorno: Entorno) -> dict[str, bool]:
 
     return {
         "La cadena terminó": estado["estado"] == "terminada",
+        "El resultado no tiene observaciones": not estado.get("observaciones"),
+        **comprobar_aprobacion(estado),
         "Hay un acta (acta.md) por cada eslabón": all(
             e["corridas"] and (carpeta / e["corridas"][-1] / "acta.md").is_file()
             for e in estado["eslabones"]
@@ -195,12 +215,36 @@ def main() -> int:
     return CORTADA if cortada else (0 if completo else 1)
 
 
+def comprobar_aprobacion(estado: dict) -> dict[str, bool]:
+    """Si la cadena pidió aprobación, la decisión quedó en el historial a nombre del usuario."""
+    pidio = [e for e in estado["eslabones"] if e.get("aprobacion")]
+    if not pidio:
+        return {}
+    decisiones = leer_base(
+        "SELECT agente, intervencion_humana FROM historial WHERE accion = ? AND elemento = ?",
+        ("aprobar_cadena", estado["id"]),
+    )
+    return {
+        "La aprobación quedó en el historial a nombre del usuario": bool(decisiones)
+        and all(d["agente"] == "usuario" and d["intervencion_humana"] for d in decisiones)
+    }
+
+
 def _estado(id: str) -> str | None:
     try:
         datos = json.loads((RAIZ / "actas" / id / "cadena.json").read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return None
     return datos.get("estado")
+
+
+def _observaciones(id: str) -> list[str]:
+    """Por qué el resultado de la cadena no cuadra (spec 009), de su `cadena.json`."""
+    try:
+        datos = json.loads((RAIZ / "actas" / id / "cadena.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+    return datos.get("observaciones") or []
 
 
 if __name__ == "__main__":

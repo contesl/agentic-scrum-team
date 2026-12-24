@@ -99,13 +99,14 @@ flowchart TB
 
 ### 🧭 Human in the lead
 
-La persona marca la dirección y es responsable del resultado; los agentes son autónomos dentro de las ceremonias, incluido el PO, y no hay aprobaciones humanas intermedias.
+La persona marca la dirección y es responsable del resultado; los agentes son autónomos dentro de las ceremonias, incluido el PO. Hay una sola pausa humana en el medio, y viene activada: **la cadena se detiene antes del Sprint Planning hasta que una persona aprueba** (ver [Inicio rápido](#-inicio-rápido)).
 
 | La persona | Los agentes |
 |---|---|
 | Escribe la **Feature** y los requerimientos técnicos | Deciden dentro de cada ceremonia |
 | Decide cuándo correr y gestiona la cuota | Registran en el tablero lo que no está en la Feature como pregunta o riesgo |
-| Lee actas y métricas | Dejan un acta de cada ceremonia |
+| **Aprueba o rechaza** antes del Sprint Planning | Dejan un acta de cada ceremonia |
+| Lee actas y métricas, y verifica que no se alteraron | |
 | Corrige instrucciones y agendas | |
 
 La Feature es la **única entrada que llega de afuera**, y su calidad condiciona todo lo que sigue.
@@ -125,7 +126,7 @@ uv sync
 uv run python scripts/demo_sin_clave.py
 ```
 
-Tarda un par de minutos. Corre los seis agentes con un modelo falso que contesta con respuestas escritas de antemano, en una carpeta temporal: no toca tu `.env` ni tus datos. Muestra la cadena completa, incluido un corte como si se agotara la cuota diaria y su continuación, y termina con el resumen del sprint armado. Los textos son de prueba: sirve para ver el proceso, no la calidad de un modelo.
+Tarda un par de minutos. Corre los seis agentes con un modelo falso que contesta con respuestas escritas de antemano, en una carpeta temporal: no toca tu `.env` ni tus datos. Muestra la cadena completa, incluido un corte como si se agotara la cuota diaria y su continuación, la aprobación antes del Sprint Planning (el script la da con el comando) y termina con el resumen del sprint armado. Los textos son de prueba: sirve para ver el proceso, no la calidad de un modelo.
 
 ### 2. Correrlo con un modelo real
 
@@ -139,18 +140,30 @@ Tarda un par de minutos. Corre los seis agentes con un modelo falso que contesta
 uv run python -m tablero.admin cargar-feature experimento/spec-001-entrada.md
 uv run python -m equipo levantar
 uv run python -m equipo cadena iniciar --requerimientos experimento/requerimientos-tecnicos.md
+uv run python -m equipo cadena aprobar
 uv run python -m equipo detener
 uv run python -m equipo medir <id_de_la_cadena>
+uv run python -m equipo verificar <id_de_la_cadena>
+uv run python -m tablero.admin verificar
 ```
 
-`levantar` queda corriendo en su terminal: los demás comandos van en otra. O todo de una vez: `uv run python scripts/correr_experimento.py`. Si la cuota diaria se agota, la cadena se retoma al día siguiente con `equipo cadena continuar`.
+`levantar` queda corriendo en su terminal: los demás comandos van en otra. O todo de una vez: `uv run python scripts/correr_experimento.py` (aprueba con el comando). Si la cuota diaria se agota, la cadena se retoma al día siguiente con `equipo cadena continuar`.
+
+> [!IMPORTANT]
+> **La cadena se detiene antes del Sprint Planning hasta que una persona aprueba.** Al llegar ahí, `cadena iniciar` termina con el código 3 y deja en el resumen lo que hay que aprobar (las candidatas y el resultado de la compuerta); mientras espera no gasta pedidos al modelo.
+>
+> - **Por qué viene activada:** es supervisión humana por diseño, en línea con el artículo 14 del EU AI Act y con GOVERN 2 y MANAGE 2 del NIST AI RMF. Nadie compromete un sprint sin que una persona vea qué se va a comprometer.
+> - **Cómo aprobar o rechazar:** `uv run python -m equipo cadena aprobar`, o `uv run python -m equipo cadena rechazar "<motivo>"`. Rechazar deja la cadena detenida con el motivo: se descarta con `cadena descartar` o se corrige y se sigue con `cadena continuar`. Las dos decisiones quedan en el historial a nombre del usuario.
+> - **Cómo desactivarla:** en `ceremonias/cadena.yaml`, borrá `requiere_aprobacion: true` del Sprint Planning (o ponelo en `false`). Ahí mismo, junto a la opción, está explicado.
+>
+> `equipo verificar <id>` y `tablero.admin verificar` comprueban que las actas y el historial no se alteraron: detectan alteraciones, no las impiden.
 
 | | |
 |---|---|
 | ⏱️ **Duración** | Una cadena de 3 stories tardó desde unos 13 minutos (corrida base) hasta unos 40 |
 | 📊 **Pedidos al modelo** | Entre unos 210 y 300 con 3 stories (medido: 212 a 255) |
 | 💸 **Costo** | Pensado para planes gratuitos (en las corridas: 500 pedidos por día) |
-| ✅ **Tests** | `uv run pytest` corre la suite completa (2056 tests, unos 13 minutos). `uv run pytest -m "not lento"` corre la rápida (1890 tests, unos 6 minutos). El marcador `lento` se asigna por nombre de archivo en `tests/conftest.py` |
+| ✅ **Tests** | `uv run pytest` corre la suite completa (2283 tests, unos 18 minutos). `uv run pytest -m "not lento"` corre la rápida (2092 tests, unos 8 minutos). El marcador `lento` se asigna por nombre de archivo en `tests/conftest.py` |
 
 📘 La guía [`docs/guia-paso-a-paso.html`](docs/guia-paso-a-paso.html) explica cada pieza y cada comando para quien nunca vio el proyecto.
 
@@ -215,15 +228,19 @@ La [constitución](.specify/memory/constitution.md) fija las reglas:
 
 Esta implementación está **mapeada a tres referencias a la vez**: los principios de Responsible AI, el [NIST AI RMF 1.0](https://doi.org/10.6028/NIST.AI.100-1) con su perfil de IA generativa (NIST AI 600-1) y los requisitos de construcción del EU AI Act. Cada principio, categoría y artículo cita su evidencia en este repositorio, con **las brechas a la vista**, y una prueba automática verifica en el CI que todo lo citado exista.
 
-| Principio | Cómo se refleja en el proyecto | NIST AI RMF | EU AI Act |
-|---|---|---|---|
-| **Transparencia** | Acta legible y estructurada de cada ceremonia, con el modelo usado; ficha del sistema | MEASURE 2.8, MAP 2 | Art. 11, 13 y 50 |
-| **Rendición de cuentas** | La persona responde por el resultado; cada cambio del tablero queda con su autor | GOVERN 2 | Art. 12 y 17 |
-| **Supervisión humana** | *Human in the lead*; detener o descartar una cadena; compuerta antes del Sprint Planning | GOVERN 2, MANAGE 2 | Art. 14 |
-| **Seguridad y robustez** | Permisos por rol impuestos por el tablero; secretos fuera del código; CI en máquina limpia | MEASURE 2.7 | Art. 15 |
-| **Privacidad** | Solo datos inventados; modelo local disponible; política de datos y retiro | MEASURE 2.10 | Art. 10 |
-| **Equidad** | No decide sobre personas; homogeneización entre agentes medida | MEASURE 2.11 | Art. 10 |
-| **Confiabilidad** | Métricas desde las actas, corridas comparables, registro de riesgos | MEASURE 1, MANAGE 1 | Art. 9 y 15 |
+| Principio | Cómo se refleja en el proyecto | NIST AI RMF | EU AI Act | Estado |
+|---|---|---|---|---|
+| **Transparencia** | Acta legible y estructurada de cada ceremonia, con el modelo usado y una marca de contenido generado por IA; ficha del sistema | MEASURE 2.8, MAP 2 | Art. 11, 13 y 50 | Cubierto |
+| **Rendición de cuentas** | La persona responde por el resultado; cada cambio del tablero queda con su autor, encadenado con hash y verificable | GOVERN 2 | Art. 12 y 17 | Cubierto |
+| **Supervisión humana** | *Human in the lead*; la cadena se detiene antes del Sprint Planning hasta que una persona aprueba; detener o descartar; compuerta | GOVERN 2, MANAGE 2 | Art. 14 | Cubierto |
+| **Seguridad y robustez** | Permisos por rol impuestos por el tablero; identidad por clave; una Feature maliciosa no altera el sistema; secretos fuera del código; CI | MEASURE 2.7 | Art. 15 | Cubierto |
+| **Privacidad** | Solo datos inventados; modelo local disponible; política de datos y retiro | MEASURE 2.10 | Art. 10 | Cubierto |
+| **Equidad** | No decide sobre personas; homogeneización entre agentes medida | MEASURE 2.11 | Art. 10 | Cubierto |
+| **Confiabilidad** | Métricas desde las actas, corridas comparables, registro de riesgos; una cadena con un resultado que no cuadra queda "terminada con observaciones" | MEASURE 1, MEASURE 2.5, MANAGE 1 | Art. 9 y 15 | Cubierto |
+
+**Supervisión humana, en simple.** La cadena se detiene antes del Sprint Planning hasta que una persona aprueba. Viene activada porque es supervisión humana por diseño (artículo 14 del EU AI Act; GOVERN 2 y MANAGE 2 del NIST AI RMF). Se decide con `uv run python -m equipo cadena aprobar` o `uv run python -m equipo cadena rechazar "<motivo>"`, y se desactiva en `ceremonias/cadena.yaml` borrando `requiere_aprobacion: true` del Sprint Planning.
+
+"Cubierto" quiere decir que hay una práctica con evidencia en el repositorio; los límites que quedan están declarados como riesgo residual en el [registro de riesgos](docs/registro-de-riesgos.md). Lo que sigue en Parcial o Brecha en la matriz de NIST (GOVERN 1.1, GOVERN 5, MAP 3, MEASURE 2.5 y MANAGE 4) no se resuelve en local: depende de revisión legal, de interesados externos, de referencias externas, de cuota y proveedores para validar con más corridas y más modelos, o de monitoreo en producción.
 
 Documentos: [matriz completa](docs/gobierno-ia.md) · [ficha del sistema](docs/ficha-del-sistema.md) · [registro de riesgos](docs/registro-de-riesgos.md) · [datos y retiro](docs/datos-y-retiro.md) · [seguridad](SECURITY.md).
 
@@ -236,6 +253,7 @@ Documentos: [matriz completa](docs/gobierno-ia.md) · [ficha del sistema](docs/f
 - **La capacity es una convención de equipo humano.** Se usa la pauta de 8 puntos por miembro de ejecución con 25 % de reserva (valores de ejemplo, configurables en `ceremonias/cadena.yaml`). Sirve para probar que los agentes razonan con una restricción de capacidad, pero **no está calibrada contra lo que un equipo de agentes puede entregar**. Con agentes que desarrollan, la capacity debería derivarse de la velocidad medida, y el límite pasaría a ser la cuota de pedidos al modelo.
 - **El tablero es un mock** con SQLite; no hay integración con herramientas externas de gestión.
 - **Las mediciones son chicas:** pocas corridas, un solo modelo, métricas aproximadas.
+- **Los controles de integridad detectan, no impiden.** El historial y las actas llevan hashes que revelan una alteración, pero quien controla la máquina puede rehacerlos; las firmas digitales quedan para la versión empresarial. Las comprobaciones del resultado de la cadena miran el resultado, no la calidad de las stories, y la aprobación humana es una pausa antes del Sprint Planning que se puede desactivar.
 - **Es un ejercicio de aprendizaje, no un producto.** Los nombres de ceremonias, estados y campos, el Definition of Ready de 10 criterios y los valores numéricos son un ejemplo propio, no una prescripción. El producto del experimento es un CMS para una profesional independiente, con datos de prueba inventados.
 
 ## 🗺️ Hoja de ruta
@@ -245,10 +263,12 @@ Lo que sigue forma parte del **segundo kit**, en preparación, que continúa con
 | | Qué | Estado |
 |---|---|---|
 | 007 | Desarrollo del sprint, Daily y aceptación | Entrada escrita, en pausa |
-| — | Review, Demo y Retrospectiva | Pendiente (la 008 pasó a ser la identidad por agente) |
+| 008 | Identidad por agente: una clave por agente al levantar el equipo | Hecha |
+| 009 | Controles de gobierno: historial y actas a prueba de alteraciones, falla silenciosa, aprobación humana antes del Sprint Planning y entrada maliciosa | Hecha |
+| — | Review, Demo y Retrospectiva | Pendiente (sin número: la 008 y la 009 se usaron en gobierno) |
 | — | Entrada variable de Features | Propuesta |
 | — | Feature verificada y decisiones trazables (origen de cada decisión, validación del SM, informe para la persona) | Propuesta |
-| 009 | Segundo sprint con capacity por velocidad | Pendiente |
+| — | Segundo sprint con capacity por velocidad | Pendiente (sin número) |
 | 010 | Integración con Jira | Opcional |
 | 011 | Interfaz en vivo con AG-UI | Opcional |
 
@@ -260,7 +280,7 @@ La mejora de trazabilidad no requiere cambios en el tablero: se resuelve con age
 |---|---|
 | [`docs/guia-paso-a-paso.html`](docs/guia-paso-a-paso.html) | Guía para quien nunca vio el proyecto |
 | [`docs/diseno.md`](docs/diseno.md) | Diseño, proceso, DoR y DoD, hoja de ruta |
-| [`docs/gobierno-ia.md`](docs/gobierno-ia.md) | Responsible AI, NIST AI RMF y EU AI Act: matriz, brechas y trabajo previsto |
+| [`docs/gobierno-ia.md`](docs/gobierno-ia.md) | Responsible AI, NIST AI RMF y EU AI Act: matriz, brechas y lo que queda para la versión empresarial |
 | [`docs/ficha-del-sistema.md`](docs/ficha-del-sistema.md) | Finalidad, usos fuera de alcance, modelos, instrucciones de uso y límites |
 | [`docs/registro-de-riesgos.md`](docs/registro-de-riesgos.md) | Riesgos con probabilidad, impacto, mitigación y estado |
 | [`docs/informe-validacion.md`](docs/informe-validacion.md) | Resultados de las specs 005 y 006 |

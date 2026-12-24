@@ -1,6 +1,6 @@
 # Gobierno de IA: Responsible AI, NIST AI RMF y EU AI Act
 
-Versión 2.0, 24/12/2026. Alcance: esta implementación, tal como está en el repositorio (primer kit,
+Versión 3.0, 24/12/2026. Alcance: esta implementación, tal como está en el repositorio (primer kit,
 hasta el Sprint Planning).
 
 ## Qué es y qué no es este documento
@@ -17,9 +17,10 @@ hasta el Sprint Planning).
 - NIST informa que el AI RMF 1.0 está en revisión: este mapeo es contra la versión 1.0.
 
 Los resúmenes de principios, categorías y artículos son propios. El texto oficial está en las
-fuentes. La columna **Estado** usa: **Cubierto** (práctica con evidencia), **Parcial** (práctica
-incompleta o con un límite declarado), **Brecha** (sin práctica todavía, con trabajo previsto) y
-**No aplica**. La evidencia con comandos usa la forma `equipo <comando>`, que corresponde a
+fuentes. La columna **Estado** usa: **Cubierto** (práctica con evidencia; los límites que
+quedan están declarados como riesgo residual en `docs/registro-de-riesgos.md`), **Parcial**
+(práctica incompleta, o que depende de algo que no está en esta implementación), **Brecha** (sin
+práctica todavía) y **No aplica**. La evidencia con comandos usa la forma `equipo <comando>`, que corresponde a
 `uv run python -m equipo <comando>`.
 
 ## Documentos de gobierno
@@ -40,15 +41,15 @@ esta implementación y su correspondencia en NIST y en el EU AI Act.
 | Principio | Práctica del proyecto | Evidencia | NIST AI RMF | EU AI Act | Estado |
 |---|---|---|---|---|---|
 | Transparencia | Cada ceremonia deja un acta legible y estructurada, con el modelo usado; la ficha describe el sistema y sus límites | `ceremonia/acta.py`, `docs/ficha-del-sistema.md` | MEASURE 2.8, MAP 2 | Art. 11, 13 y 50 | Cubierto |
-| Rendición de cuentas | La persona es responsable del resultado; cada cambio del tablero queda en el historial con su autor, y el autor se comprueba con su clave. El historial aún no está protegido contra alteraciones | `docs/diseno.md`, `tablero/servicio.py`, `tablero/claves.py`, `tests/test_identidad.py` | GOVERN 2 | Art. 12 y 17 | Parcial |
-| Supervisión humana | Human in the lead; se puede detener o descartar una cadena; la compuerta del SM frena el Sprint Planning | `equipo detener`, `equipo cadena`, `ceremonia/compuerta.py` | GOVERN 2, MANAGE 2 | Art. 14 | Parcial |
-| Seguridad y robustez | Permisos por rol impuestos por el tablero; cada agente prueba su identidad con una clave por levantada; secretos solo en `.env`; CI en máquina limpia. Faltan las pruebas de inyección | `tablero/reglas.py`, `tablero/claves.py`, `tests/test_identidad.py`, `tests/test_claves_no_se_filtran.py`, `.env.example`, `.github/workflows/ci.yml` | MEASURE 2.7 | Art. 15 | Parcial |
+| Rendición de cuentas | La persona es responsable del resultado; cada cambio del tablero queda en el historial con su autor (comprobado con su clave) y encadenado con hash; las actas de una cadena cerrada llevan su huella y el historial su ancla, y dos comandos verifican que nada cambió; aprobar o rechazar queda a nombre del usuario | `docs/diseno.md`, `tablero/servicio.py`, `tablero/claves.py`, `tablero/integridad.py`, `ceremonia/huellas.py`, `tests/test_integridad_historial.py`, `tests/test_verificar_comando.py`, `tests/test_decision_cadena.py` | GOVERN 2 | Art. 12 y 17 | Cubierto |
+| Supervisión humana | Human in the lead; se puede detener o descartar una cadena; la cadena se detiene antes del Sprint Planning hasta que una persona aprueba o rechaza (viene activada y se desactiva en `ceremonias/cadena.yaml`); la compuerta del SM frena el Sprint Planning | `equipo detener`, `equipo cadena`, `ceremonias/cadena.yaml`, `ceremonia/compuerta.py`, `tests/test_aprobacion_cadena.py` | GOVERN 2, MANAGE 2 | Art. 14 | Cubierto |
+| Seguridad y robustez | Permisos por rol impuestos por el tablero; cada agente prueba su identidad con una clave por levantada; una Feature con instrucciones maliciosas, obedecida por el modelo falso, no altera el sistema (el tablero rechaza lo que no es del rol y el motor no saltea pasos ni la compuerta); secretos solo en `.env`; CI en máquina limpia | `tablero/reglas.py`, `tablero/claves.py`, `tests/test_identidad.py`, `tests/test_claves_no_se_filtran.py`, `tests/test_entrada_maliciosa.py`, `.env.example`, `.github/workflows/ci.yml` | MEASURE 2.7 | Art. 15 | Cubierto |
 | Privacidad | Solo datos inventados; modelo local disponible; política de datos y retiro | `docs/datos-y-retiro.md`, `tests/test_sala_limpia.py` | MEASURE 2.10, GOVERN 1.7 | Art. 10 | Cubierto |
 | Equidad | No decide sobre personas; homogeneización entre agentes medida; condición que reactiva la evaluación de sesgo | `docs/ficha-del-sistema.md`, `validacion/metricas.py` | MEASURE 2.11 | Art. 10 | Cubierto |
-| Confiabilidad | Métricas desde las actas, corridas comparables, registro de riesgos y de debilidades | `docs/informe-validacion.md`, `docs/registro-de-riesgos.md` | MEASURE 1, MEASURE 2.5, MANAGE 1 | Art. 9 y 15 | Parcial |
+| Confiabilidad | Métricas desde las actas, corridas comparables, registro de riesgos y de debilidades; una cadena cuyo resultado no cuadra queda "terminada con observaciones" y el comando sale con error. Límite: la validación se hizo con cinco corridas de un solo modelo | `docs/informe-validacion.md`, `docs/registro-de-riesgos.md`, `ceremonia/observaciones.py`, `tests/test_observaciones.py` | MEASURE 1, MEASURE 2.5, MANAGE 1 | Art. 9 y 15 | Cubierto |
 
-Los Parcial de rendición de cuentas, supervisión humana, seguridad y confiabilidad se cierran con
-el trabajo previsto (abajo).
+Los siete principios están en Cubierto. Eso no quiere decir que no queden límites: cada uno está
+declarado como riesgo residual en `docs/registro-de-riesgos.md`.
 
 ## Matriz NIST AI RMF
 
@@ -70,8 +71,8 @@ el trabajo previsto (abajo).
 | MAP 5 | Impactos en personas, grupos y sociedad caracterizados | Usos fuera de alcance declarados; impacto de cada riesgo registrado | `docs/ficha-del-sistema.md`, `docs/registro-de-riesgos.md` | Cubierto |
 | MEASURE 1 | Métodos y métricas apropiados, identificados y aplicados | Ocho métricas calculadas solo desde las actas, sin modelo, repetibles | `validacion/metricas.py`, `equipo medir` | Cubierto |
 | MEASURE 2.1 | Conjuntos de prueba, métricas y herramientas documentados | Metodología y resultados escritos; pruebas automáticas con modelo falso | `docs/informe-validacion.md`, `tests/test_cadena_punta_a_punta.py` | Cubierto |
-| MEASURE 2.5 | El sistema es válido y confiable | Pocas corridas y un solo modelo; una métrica oscila entre corridas. Declarado como límite | `docs/informe-validacion.md` | Parcial |
-| MEASURE 2.7 | Seguridad y resiliencia evaluadas | El hallazgo de la prueba de escala del 23/12 (un cliente externo se hacía pasar por el PO, riesgo R-03) quedó como prueba que se repite sola: sin clave, con clave inventada o con la de otro agente se rechaza; otra prueba comprueba que ninguna clave llega a actas, logs ni salida. Faltan las pruebas de inyección (R-04) | `tests/test_identidad.py`, `tests/test_claves_no_se_filtran.py` | Parcial |
+| MEASURE 2.5 | El sistema es válido y confiable | Métricas desde las actas y corridas comparables; una cadena que termina con un resultado que no cuadra se detecta con cinco comprobaciones sobre el resultado y no queda "terminada". Falta validar con más corridas y con más modelos: hoy son cinco corridas de un solo modelo y una métrica oscila entre corridas, y ampliarlo depende de la cuota y de proveedores externos (ver `docs/informe-validacion.md` y R-02 del registro de riesgos) | `docs/informe-validacion.md`, `ceremonia/observaciones.py`, `tests/test_observaciones.py` | Parcial |
+| MEASURE 2.7 | Seguridad y resiliencia evaluadas | El hallazgo de la prueba de escala del 23/12 (un cliente externo se hacía pasar por el PO, R-03) quedó como prueba que se repite sola, y otra comprueba que ninguna clave llega a actas, logs ni salida; una Feature con instrucciones maliciosas y un modelo que obedece no altera el sistema: seis intentos fuera del rol rechazados por el tablero y registrados, sin saltear pasos ni la compuerta (R-04). Los límites que quedan están en el registro de riesgos | `tests/test_identidad.py`, `tests/test_claves_no_se_filtran.py`, `tests/test_entrada_maliciosa.py` | Cubierto |
 | MEASURE 2.8 | Riesgos de transparencia y rendición de cuentas examinados | Acta legible y estructurada por ceremonia: quién dijo qué y qué cambió en el tablero | `ceremonia/acta.py`, `ceremonia/acta_cadena.py` | Cubierto |
 | MEASURE 2.10 | Riesgo de privacidad examinado | Política de datos: qué sale al proveedor, retención y retiro; sin datos personales por diseño | `docs/datos-y-retiro.md`, `tests/test_sala_limpia.py` | Cubierto |
 | MEASURE 2.11 | Sesgo y equidad evaluados | No decide sobre personas; homogeneización medida con la segunda ronda del poker; condición que reactiva la evaluación | `docs/ficha-del-sistema.md`, `validacion/metricas.py` | Cubierto |
@@ -94,31 +95,26 @@ diseño, sin afirmar que este sistema lo sea.
 | Art. 9 | Sistema de gestión de riesgos | Registro de riesgos y ciclo de correcciones medidas | `docs/registro-de-riesgos.md`, `docs/cambios-validacion.md` | Cubierto |
 | Art. 10 | Datos y gobernanza de datos | Solo datos inventados, sala limpia, política de datos | `docs/datos-y-retiro.md`, `tests/test_sala_limpia.py` | Cubierto |
 | Art. 11 | Documentación técnica | Ficha del sistema, diseño, specs e informe de validación | `docs/ficha-del-sistema.md`, `docs/diseno.md`, `specs` | Cubierto |
-| Art. 12 | Registro automático de eventos | Actas, historial del tablero y log por agente; el historial aún no está protegido contra alteraciones | `ceremonia/acta.py`, `agente/registro.py` | Parcial |
+| Art. 12 | Registro automático de eventos | Actas, historial del tablero con cada entrada encadenada con hash y log por agente; la verificación detecta alteraciones, no las impide | `ceremonia/acta.py`, `agente/registro.py`, `tablero/integridad.py`, `ceremonia/huellas.py`, `tests/test_integridad_historial.py` | Cubierto |
 | Art. 13 | Transparencia e instrucciones de uso | Instrucciones de uso, exactitud y límites en la ficha | `docs/ficha-del-sistema.md`, `README.md` | Cubierto |
-| Art. 14 | Supervisión humana | Human in the lead; detener y descartar; compuerta. Sin aprobaciones humanas intermedias todavía | `docs/diseno.md`, `equipo detener`, `ceremonia/compuerta.py` | Parcial |
-| Art. 15 | Exactitud, robustez y ciberseguridad | Métricas y corridas comparables; permisos por rol; identidad de cada agente comprobada con una clave por levantada; CI. Faltan las pruebas de inyección | `validacion/metricas.py`, `tablero/reglas.py`, `tablero/claves.py`, `tests/test_identidad.py` | Parcial |
+| Art. 14 | Supervisión humana | Human in the lead; detener y descartar; compuerta; aprobación humana antes del Sprint Planning, activada por defecto | `docs/diseno.md`, `equipo detener`, `ceremonias/cadena.yaml`, `ceremonia/compuerta.py`, `tests/test_aprobacion_cadena.py` | Cubierto |
+| Art. 15 | Exactitud, robustez y ciberseguridad | Métricas y corridas comparables; permisos por rol; identidad de cada agente comprobada con una clave por levantada; comprobación del resultado de la cadena; prueba con una Feature maliciosa; CI | `validacion/metricas.py`, `tablero/reglas.py`, `tablero/claves.py`, `ceremonia/observaciones.py`, `tests/test_identidad.py`, `tests/test_entrada_maliciosa.py` | Cubierto |
 | Art. 17 | Sistema de gestión de la calidad | Spec-Driven Development con Spec Kit, constitución versionada y CI | `.specify/memory/constitution.md`, `.github/workflows/ci.yml` | Cubierto |
-| Art. 50 | Transparencia del contenido generado | Cada acta registra el proveedor y el modelo que la produjeron; las stories aún no llevan marca | `ceremonia/acta.py` | Parcial |
+| Art. 50 | Transparencia del contenido generado | Cada acta y cada resumen de cadena empiezan con una marca de contenido generado por IA, con el proveedor y el modelo; lo que cada agente escribe en el tablero queda atribuido a él en el historial (las stories no llevan una marca propia) | `ceremonia/acta.py`, `ceremonia/acta_cadena.py`, `tests/test_acta.py`, `tests/test_acta_cadena.py` | Cubierto |
 
 ## Trabajo previsto
 
-Cada punto tiene su spec de Spec Kit y, al cerrarse, actualiza las filas que nombra.
+No queda trabajo previsto para esta implementación local: las cuatro brechas que tenía (identidad
+por agente, historial encadenado, falla silenciosa y aprobación humana, y entrada maliciosa con la
+marca de contenido generado) se cerraron en las specs 008 y 009, y cada una cita su evidencia en
+las filas de arriba.
 
-| Cambio | Filas que cierra | Riesgo |
-|---|---|---|
-| Historial encadenado con hash y comando que verifica que nada se alteró | Art. 12, Rendición de cuentas | R-06 |
-| Detección de falla silenciosa | MEASURE 2.5, Confiabilidad | R-02 |
-| Puerta de aprobación humana configurable en un paso de agenda | Art. 14, Supervisión humana | R-02 |
-| Pruebas de inyección en la Feature y marca "generado por IA" en stories y actas | MEASURE 2.7, Art. 15, Seguridad y robustez, Art. 50 | R-04 |
-
-Ya hecho: identidad por agente (spec 008). Cerró R-03 y GOVERN 2; MEASURE 2.7, Art. 15 y
-Seguridad y robustez siguen en Parcial hasta las pruebas de inyección, y Rendición de cuentas hasta
-que el historial esté encadenado.
-
-Quedan en Parcial o Brecha por motivos que no se resuelven en esta implementación: GOVERN 1.1
-(revisión legal de un uso concreto), GOVERN 5 (interesados externos, previstos en el segundo kit),
-MAP 3 (referencia externa) y MANAGE 4 (sin usuarios ni despliegue).
+Lo que sigue en Parcial o Brecha no se resuelve en local y pertenece a la versión empresarial:
+GOVERN 1.1 (revisión legal de un uso concreto), GOVERN 5 (interesados externos, previstos en el
+segundo kit), MAP 3 (referencia externa), MEASURE 2.5 (validar con más corridas y más modelos,
+que depende de la cuota y de proveedores externos) y MANAGE 4 (monitoreo en producción, sin
+usuarios ni despliegue). También quedan para esa versión las firmas digitales o el almacenamiento externo del
+historial (el encadenado con hash detecta alteraciones, no las impide) y un filtro de la entrada.
 
 ## Fuentes
 

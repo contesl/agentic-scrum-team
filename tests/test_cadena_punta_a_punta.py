@@ -109,9 +109,19 @@ def test_cadena_cortada_y_continuada(
     for agente in primeros.values():
         agente.detener()
     levantar_todos(levantar_agente, guion["tramo-2"])
-    assert comando.main(["cadena", "continuar"], raiz=proyecto) == 0
+    # La aprobación viene activada (spec 009): antes del Sprint Planning la cadena espera y
+    # sale con 3; después de aprobar con el comando termina como siempre.
+    assert comando.main(["cadena", "continuar"], raiz=proyecto) == 3
     salida = capsys.readouterr().out
     assert f"Cadena continuada: {id} (desde el eslabón 3: Backlog Refinement #1)" in salida
+    assert f"Cadena {id} espera tu aprobación antes del eslabón 7: Sprint Planning." in salida
+    assert "[7/7] Sprint Planning" not in salida
+    espera = leer_json(carpeta / "cadena.json")
+    assert espera["estado"] == "esperando_aprobacion"
+    assert [e["estado"] for e in espera["eslabones"]] == ["terminado"] * 7 + ["pendiente"]
+    assert comando.main(["cadena", "aprobar"], raiz=proyecto) == 0
+    salida = capsys.readouterr().out
+    assert f"Cadena aprobada: {id} (sigue desde el eslabón 7: Sprint Planning)" in salida
     assert f"Cadena {id} terminada." in salida
     assert "[7/7] Sprint Planning — completa" in salida
 
@@ -119,8 +129,17 @@ def test_cadena_cortada_y_continuada(
     assert estado["estado"] == "terminada"
     assert [e["estado"] for e in estado["eslabones"]] == ["terminado"] * 8
     assert [len(e["corridas"]) for e in estado["eslabones"]] == [1, 1, 1, 2, 1, 1, 1, 1]  # SC-003
-    assert [len(t["eslabones"]) for t in estado["tramos"]] == [4, 5]
-    assert [t["motivo_fin"] for t in estado["tramos"]] == [CORTE, "terminada"]
+    assert [len(t["eslabones"]) for t in estado["tramos"]] == [4, 4, 1]
+    assert [t["motivo_fin"] for t in estado["tramos"]] == [
+        CORTE,
+        "esperando aprobación",
+        "terminada",
+    ]
+    assert estado["eslabones"][7]["aprobacion"]["estado"] == "aprobada"
+    decisiones = [e for e in almacen.listar_historial() if e["accion"] == "aprobar_cadena"]
+    assert [(d["agente"], d["intervencion_humana"], d["elemento"]) for d in decisiones] == [
+        ("usuario", True, id)
+    ]
     assert [e["como_termino"] for e in estado["eslabones"]] == [
         "completa",
         "completa",
