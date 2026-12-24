@@ -156,17 +156,28 @@ uv run python -m equipo medir <id_de_la_cadena>
 
 ## 📊 Resultados de la validación
 
-Se midió el *cómo* trabajan los agentes, con el mismo modelo (`gemini-3.5-flash-lite`, plan gratuito) y la misma entrada, en una corrida base y varias con las correcciones (specs 005 y 006). Las métricas se calculan leyendo solo las actas.
+Se midió el *cómo* trabajan los agentes: no si las stories son buenas, sino si el equipo sigue el proceso (decide, verifica, conversa antes de registrar). Todas las corridas usan el mismo modelo (`gemini-3.5-flash-lite`, plan gratuito) y la misma Feature. Las métricas las calcula `equipo medir` leyendo solo las actas, sin volver a usar el modelo.
 
-| Métrica | Base | 005 (a) | 005 (b) | 006 (09/12) | 006 (10/12) |
-|---|---|---|---|---|---|
-| **M1** Decisiones registradas en el tablero | 0,00 | 1,00 | 1,00 | 0,00 | 1,00 |
-| **M2** Criterios con caso de error o límite | 0,33 | 1,00 | 1,00 | 1,00 | 0,67 |
-| **M3b.a** DoR verificado en el tablero antes de registrarse | 0,23 | 0,70 | 0,70 | 1,00 | 1,00 |
-| **M3b.b** Criterios de equipo hablados antes de registrarse | 0,00 | 0,00 | 0,00 | 1,00 | 1,00 |
-| **M5** Contexto recortado | 6 | 0 | 0 | 0 | — |
-| **M6** Segunda ronda del planning poker | 0,00 | 1,00 | 1,00 | n/a | 1,00 |
-| **M8** Preguntas del PO sin decidir | 2 | 3 | — | 0 | 0 |
+**Cómo leer la tabla.** Cada columna es una corrida completa de la cadena:
+
+- **Base:** antes de cualquier corrección (06/12).
+- **005 (a) y 005 (b):** después de las correcciones de la spec 005 (07/12 y 08/12).
+- **006 (09/12) y 006 (10/12):** después de las correcciones de la spec 006.
+- **Clon limpio (24/12):** la versión publicada, corrida desde un clon nuevo de este repositorio.
+
+Los valores entre 0 y 1 son proporciones: 1,00 quiere decir que se cumplió en todos los casos y 0,00 en ninguno. Los números enteros son cantidades. La columna "Mejor si" dice hacia dónde conviene que vaya cada métrica.
+
+| Métrica | Qué mide | Mejor si | Base | 005 (a) | 005 (b) | 006 (09/12) | 006 (10/12) | Clon limpio (24/12) |
+|---|---|---|---|---|---|---|---|---|
+| **M1** | Si las decisiones del equipo quedaron registradas en el tablero, y no solo dichas | Alto | 0,00 | 1,00 | 1,00 | 0,00 | 1,00 | 0,00 |
+| **M2** | Proporción de stories con al menos un criterio de aceptación para un caso de error o un límite | Alto | 0,33 | 1,00 | 1,00 | 1,00 | 0,67 | 0,33 |
+| **M3b.a** | Proporción de criterios del DoR que el agente verificó en el tablero antes de darlos por cumplidos | Alto | 0,23 | 0,70 | 0,70 | 1,00 | 1,00 | 1,00 |
+| **M3b.b** | Proporción de criterios de equipo del DoR que se conversaron antes de registrarse | Alto | 0,00 | 0,00 | 0,00 | 1,00 | 1,00 | 1,00 |
+| **M5** | Veces que el contexto del modelo se llenó y se recortó información | Bajo (0) | 6 | 0 | 0 | 0 | 0 | 0 |
+| **M6** | Proporción de stories con estimaciones distintas que tuvieron una segunda ronda de planning poker | Alto | 0,00 | 1,00 | 1,00 | n/a | 1,00 | 1,00 |
+| **M8** | Preguntas que el PO tenía que decidir y quedaron sin decisión al final | Bajo (0) | 2 | 3 | — | 0 | 0 | 0 |
+
+"n/a" y "—" quieren decir que la métrica no aplicaba o no se pudo calcular en esa corrida; por ejemplo, M8 no aplica en 005 (b) porque los Fundamentos tuvieron turnos fallidos.
 
 De **21 debilidades** identificadas: 11 quedaron corregidas, 7 mejoradas, 2 sin cambio por límites del modelo, 1 no era un defecto y **ninguna empeoró**.
 
