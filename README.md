@@ -113,7 +113,7 @@ La Feature es la **única entrada que llega de afuera**, y su calidad condiciona
 
 ## 🚀 Inicio rápido
 
-**Plataforma: Windows.** Es donde se desarrolló y donde se prueba: en cada cambio, GitHub Actions instala el proyecto desde cero en una máquina Windows limpia, revisa el estilo, corre las pruebas rápidas y la demo de abajo. Otros sistemas no están probados.
+**Plataforma: Windows.** Es donde se desarrolló y donde se prueba: en cada cambio, GitHub Actions instala el proyecto desde cero en una máquina Windows limpia, revisa el estilo, corre todas las pruebas y la demo de abajo. Otros sistemas no están probados.
 
 **Requisitos:** Python 3.13+ y [uv](https://docs.astral.sh/uv/). Los puertos 8000 a 8006 y 8100 tienen que estar libres.
 
