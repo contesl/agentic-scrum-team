@@ -17,7 +17,7 @@ Conversan por A2A, trabajan sobre un tablero MCP y dejan un acta de cada ceremon
 
 </div>
 
-> **In English:** a team of six independent AI agents (Scrum Master, Product Owner, Tech Architect, Quality Engineer and two developers with different personalities) that run Scrum ceremonies end to end, from a single input Feature to a committed sprint. Agents talk to each other over **A2A**, use a shared **MCP** board (SQLite) with role-based permissions, and leave written minutes of every ceremony. The repo also contains a measurement harness (`equipo medir`) used to validate and harden the agents' *process* (not their output) with before/after runs. It is a learning project built with Spec Kit and Claude Code; most documentation is in Spanish.
+> **In English:** a team of six independent AI agents (Scrum Master, Product Owner, Tech Architect, Quality Engineer and two developers with different personalities) that run Scrum ceremonies end to end, from a single input Feature to a committed sprint. Agents talk to each other over **A2A**, use a shared **MCP** board (SQLite) with role-based permissions, and leave written minutes of every ceremony. The repo also contains a measurement harness (`equipo medir`) used to validate and harden the agents' *process* (not their output) with before/after runs. It is a learning project built with Spec-Driven Development (SDD), using Spec Kit and Claude Code; most documentation is in Spanish. It covers the first kit, up to Sprint Planning; a second kit, covering the remaining ceremonies, is in preparation.
 
 ---
 
@@ -31,7 +31,7 @@ Un proyecto de aprendizaje sobre IA generativa: ¿puede un equipo de agentes **i
 - **Se mide el *cómo*, no el *qué*.** `equipo medir` calcula métricas leyendo solo las actas, para comparar corridas antes y después de cada corrección.
 
 > [!IMPORTANT]
-> **Alcance honesto.** El equipo llega hasta el comienzo del desarrollo: parte de una Feature y termina con un sprint planificado (con goal y capacity) y sus stories comprometidas. **No ejecuta el sprint** (no hay Daily, desarrollo, pruebas ni Review) y los agentes **no programan** el producto. Ver [Límites declarados](#-límites-declarados).
+> **Alcance honesto.** El equipo llega hasta el comienzo del desarrollo: parte de una Feature y termina con un sprint planificado (con goal y capacity) y sus stories comprometidas. **No ejecuta el sprint** (no hay Daily, desarrollo, pruebas ni Review) y los agentes **no programan** el producto. Este repositorio es el **primer kit**: estamos preparando un **segundo kit** que continúa con las ceremonias restantes (Daily, desarrollo del sprint, Review y Retrospectiva). Ver [Límites declarados](#-límites-declarados).
 
 ## 🔄 Cómo fluye
 
@@ -179,7 +179,7 @@ Detalle completo: [`docs/informe-validacion.md`](docs/informe-validacion.md) y [
 
 ## 🧱 Cómo se construyó
 
-Con [Spec Kit](https://github.com/github/spec-kit) y Claude Code, spec por spec:
+Con **Spec-Driven Development (SDD)**: primero se escribe la especificación y recién después el código, usando [Spec Kit](https://github.com/github/spec-kit) y Claude Code. Cada spec recorre el ciclo `specify → clarify → plan → tasks → analyze → implement` en su propia rama, y una constitución con principios versionados rige todas las decisiones:
 
 | Spec | Qué agregó |
 |---|---|
@@ -201,13 +201,15 @@ La [constitución](.specify/memory/constitution.md) fija las reglas:
 
 ## ⚠️ Límites declarados
 
-- **El equipo llega hasta la Sprint Planning.** No hay ejecución del sprint, Daily, Review, Demo ni Retro. Los agentes no escriben código.
+- **El equipo llega hasta la Sprint Planning.** No hay ejecución del sprint, Daily, Review, Demo ni Retro. Los agentes no escriben código. Es el primer kit: el segundo, en preparación, continúa con las ceremonias restantes.
 - **La capacity es una convención de equipo humano.** Se usa la pauta de 8 puntos por miembro de ejecución con 25 % de reserva (valores de ejemplo, configurables en `ceremonias/cadena.yaml`). Sirve para probar que los agentes razonan con una restricción de capacidad, pero **no está calibrada contra lo que un equipo de agentes puede entregar**. Con agentes que desarrollan, la capacity debería derivarse de la velocidad medida, y el límite pasaría a ser la cuota de pedidos al modelo.
 - **El tablero es un mock** con SQLite; no hay integración con herramientas externas de gestión.
 - **Las mediciones son chicas:** pocas corridas, un solo modelo, métricas aproximadas.
 - **Es un ejercicio de aprendizaje, no un producto.** Los nombres de ceremonias, estados y campos, el Definition of Ready de 10 criterios y los valores numéricos son un ejemplo propio, no una prescripción. El producto del experimento es un CMS para una profesional independiente, con datos de prueba inventados.
 
 ## 🗺️ Hoja de ruta
+
+Lo que sigue forma parte del **segundo kit**, en preparación, que continúa con las ceremonias restantes.
 
 | | Qué | Estado |
 |---|---|---|
