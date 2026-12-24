@@ -1,25 +1,44 @@
-"""El mapeo a NIST AI RMF (docs/gobierno-ia.md) es verificable.
+"""El gobierno de IA (docs/gobierno-ia.md) es verificable.
 
-Comprueba que la matriz cubre las 19 categorías del AI RMF 1.0, que cada fila tiene un estado
-válido y evidencia, y que todo lo que cita existe en el repositorio. También que el README enlaza
-el documento y no afirma cumplimiento ni certificación.
+Comprueba que la matriz NIST cubre sus 19 categorías, que las tablas de Responsible AI y del EU AI
+Act están completas, que cada fila tiene un estado válido y que todo archivo o comando citado
+existe. También que los documentos de gobierno existen y que el README los enlaza sin afirmar
+cumplimiento ni certificación.
 """
 
 import re
 from pathlib import Path
 
+import pytest
+
 RAIZ = Path(__file__).resolve().parents[1]
 DOC = RAIZ / "docs" / "gobierno-ia.md"
 README = RAIZ / "README.md"
 
-CATEGORIAS = {
-    "GOVERN": 6,
-    "MAP": 5,
-    "MEASURE": 4,
-    "MANAGE": 4,
+CATEGORIAS = {"GOVERN": 6, "MAP": 5, "MEASURE": 4, "MANAGE": 4}
+PRINCIPIOS = {
+    "Transparencia",
+    "Rendición de cuentas",
+    "Supervisión humana",
+    "Seguridad y robustez",
+    "Privacidad",
+    "Equidad",
+    "Confiabilidad",
 }
+ARTICULOS = {"Art. 4", "Art. 5", "Art. 9", "Art. 10", "Art. 11", "Art. 12", "Art. 13"}
+ARTICULOS |= {"Art. 14", "Art. 15", "Art. 17", "Art. 50"}
+DOCUMENTOS = [
+    "docs/ficha-del-sistema.md",
+    "docs/registro-de-riesgos.md",
+    "docs/datos-y-retiro.md",
+    "SECURITY.md",
+]
 ESTADOS = {"Cubierto", "Parcial", "Brecha", "No aplica"}
-FILA = re.compile(r"^\| (GOVERN|MAP|MEASURE|MANAGE) (\d)(?:\.(\d+))? \|")
+SECCIONES = {
+    "principios": "## Principios de Responsible AI",
+    "nist": "## Matriz NIST AI RMF",
+    "eu": "## EU AI Act: requisitos de construcción",
+}
 PROHIBIDAS = (
     "cumple con el eu ai act",
     "certificado",
@@ -28,12 +47,19 @@ PROHIBIDAS = (
 )
 
 
-def _filas() -> list[list[str]]:
-    filas = []
-    for linea in DOC.read_text(encoding="utf-8").splitlines():
-        if FILA.match(linea):
-            filas.append([c.strip() for c in linea.strip().strip("|").split("|")])
-    return filas
+def _filas(seccion: str) -> list[list[str]]:
+    """Las filas de la primera tabla bajo el encabezado, sin encabezado ni separador."""
+    lineas = DOC.read_text(encoding="utf-8").splitlines()
+    inicio = lineas.index(SECCIONES[seccion])
+    tabla = []
+    for linea in lineas[inicio + 1 :]:
+        if linea.startswith("## "):
+            break
+        if linea.startswith("|"):
+            tabla.append([c.strip() for c in linea.strip().strip("|").split("|")])
+        elif tabla:
+            break
+    return tabla[2:]
 
 
 def _subcomandos() -> set[str]:
@@ -41,44 +67,44 @@ def _subcomandos() -> set[str]:
     return set(re.findall(r'add_parser\(\s*"([\w-]+)"', fuente))
 
 
-def test_cubre_las_diecinueve_categorias():
-    cubiertas = set()
-    for fila in _filas():
-        funcion, numero = fila[0].split(" ")
-        cubiertas.add((funcion, numero.split(".")[0]))
+def _comprobar_citas(nombre: str, evidencia: str) -> None:
+    comandos = _subcomandos()
+    for cita in re.findall(r"`([^`]+)`", evidencia):
+        if cita.startswith("equipo "):
+            assert cita.split()[1] in comandos, f"{nombre}: comando {cita!r}"
+        else:
+            assert list(RAIZ.glob(cita)), f"{nombre}: no existe {cita!r}"
+
+
+def test_la_matriz_nist_cubre_las_diecinueve_categorias():
+    cubiertas = {tuple(f[0].split(".")[0].split(" ")) for f in _filas("nist")}
     esperadas = {(f, str(n)) for f, total in CATEGORIAS.items() for n in range(1, total + 1)}
     assert esperadas == cubiertas
 
 
-def test_cada_fila_tiene_cinco_columnas_y_estado_valido():
-    filas = _filas()
-    assert filas
+def test_estan_los_siete_principios_y_los_articulos():
+    assert {f[0] for f in _filas("principios")} == PRINCIPIOS
+    assert {f[0] for f in _filas("eu")} == ARTICULOS
+
+
+@pytest.mark.parametrize("seccion", list(SECCIONES))
+def test_cada_fila_tiene_estado_valido_y_evidencia_que_existe(seccion):
+    filas = _filas(seccion)
+    columna = 2 if seccion == "principios" else 3
     for fila in filas:
-        assert len(fila) == 5, fila[0]
-        assert fila[4] in ESTADOS, f"{fila[0]}: estado {fila[4]!r}"
+        assert fila[-1] in ESTADOS, f"{fila[0]}: estado {fila[-1]!r}"
+        evidencia = fila[columna]
+        if fila[-1] in {"Cubierto", "Parcial"}:
+            assert "`" in evidencia, f"{fila[0]} está {fila[-1]} y no cita evidencia"
+        else:
+            assert evidencia == "—", f"{fila[0]} está {fila[-1]} y cita evidencia"
+        _comprobar_citas(fila[0], evidencia)
 
 
-def test_cubierto_y_parcial_citan_evidencia():
-    for fila in _filas():
-        evidencia = fila[3]
-        if fila[4] in {"Cubierto", "Parcial"} and fila[0] != "GOVERN 1.1":
-            assert "`" in evidencia, f"{fila[0]} está {fila[4]} y no cita evidencia"
-
-
-def test_la_evidencia_citada_existe():
-    comandos = _subcomandos()
-    for fila in _filas():
-        for cita in re.findall(r"`([^`]+)`", fila[3]):
-            if cita.startswith("equipo "):
-                assert cita.split()[1] in comandos, f"{fila[0]}: comando {cita!r}"
-            else:
-                assert list(RAIZ.glob(cita)), f"{fila[0]}: no existe {cita!r}"
-
-
-def test_las_brechas_no_citan_evidencia_falsa():
-    for fila in _filas():
-        if fila[4] in {"Brecha", "No aplica"}:
-            assert fila[3] in {"—", ""} or "`" not in fila[3], fila[0]
+@pytest.mark.parametrize("ruta", DOCUMENTOS)
+def test_los_documentos_de_gobierno_existen_y_estan_citados(ruta):
+    assert (RAIZ / ruta).is_file()
+    assert f"`{ruta}`" in DOC.read_text(encoding="utf-8")
 
 
 def test_el_readme_enlaza_el_documento_y_no_promete_cumplimiento():

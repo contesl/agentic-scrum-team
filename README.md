@@ -13,11 +13,11 @@ Conversan por A2A, trabajan sobre un tablero MCP y dejan un acta de cada ceremon
 ![Tests](https://img.shields.io/badge/tests-2000%2B-2da44e)
 ![Licencia](https://img.shields.io/badge/licencia-MIT-blue)
 
-[Qué es](#-qué-es) · [Cómo fluye](#-cómo-fluye) · [Arquitectura](#-arquitectura) · [Inicio rápido](#-inicio-rápido) · [Resultados](#-resultados-de-la-validación) · [Gobierno de IA](#️-gobierno-de-ia-nist-ai-rmf-y-eu-ai-act) · [Límites](#-límites-declarados) · [Hoja de ruta](#-hoja-de-ruta)
+[Qué es](#-qué-es) · [Cómo fluye](#-cómo-fluye) · [Arquitectura](#-arquitectura) · [Inicio rápido](#-inicio-rápido) · [Resultados](#-resultados-de-la-validación) · [Responsible AI](#️-responsible-ai-nist-ai-rmf-y-eu-ai-act) · [Límites](#-límites-declarados) · [Hoja de ruta](#-hoja-de-ruta)
 
 </div>
 
-> **In English:** a team of six independent AI agents (Scrum Master, Product Owner, Tech Architect, Quality Engineer and two developers with different personalities) that run Scrum ceremonies end to end, from a single input Feature to a committed sprint. Agents talk to each other over **A2A**, use a shared **MCP** board (SQLite) with role-based permissions, and leave written minutes of every ceremony. The repo also contains a measurement harness (`equipo medir`) used to validate and harden the agents' *process* (not their output) with before/after runs. It is a learning project built with Spec-Driven Development (SDD), using Spec Kit and Claude Code; most documentation is in Spanish. It is mapped to the NIST AI RMF 1.0 (self-assessment with its gaps in plain sight; the EU AI Act is used as a design reference). It covers the first kit, up to Sprint Planning; a second kit, covering the remaining ceremonies, is in preparation.
+> **In English:** a team of six independent AI agents (Scrum Master, Product Owner, Tech Architect, Quality Engineer and two developers with different personalities) that run Scrum ceremonies end to end, from a single input Feature to a committed sprint. Agents talk to each other over **A2A**, use a shared **MCP** board (SQLite) with role-based permissions, and leave written minutes of every ceremony. The repo also contains a measurement harness (`equipo medir`) used to validate and harden the agents' *process* (not their output) with before/after runs. It is a learning project built with Spec-Driven Development (SDD), using Spec Kit and Claude Code; most documentation is in Spanish. The implementation is mapped to Responsible AI principles, the NIST AI RMF 1.0 (with the Generative AI Profile) and the EU AI Act build requirements: a self-assessment with evidence for every row and its gaps in plain sight, checked by a test in CI. It covers the first kit, up to Sprint Planning; a second kit, covering the remaining ceremonies, is in preparation.
 
 ---
 
@@ -199,21 +199,24 @@ La [constitución](.specify/memory/constitution.md) fija las reglas:
 - 🔧 Ante una falla de un agente se corrige **primero su especificación** (instrucciones y agendas) y solo después el código, con la causa demostrada y la métrica registrada.
 - 🧪 **Sala limpia:** las instrucciones de los roles describen el proceso, nunca pistas del dominio del experimento.
 
-## 🛡️ Gobierno de IA: NIST AI RMF y EU AI Act
+## 🛡️ Responsible AI, NIST AI RMF y EU AI Act
 
-El proyecto está **mapeado, categoría por categoría, al [NIST AI RMF 1.0](https://doi.org/10.6028/NIST.AI.100-1)**, con la evidencia de cada práctica en este repositorio y **las brechas a la vista**. Una prueba automática verifica que todo lo que el mapeo cita exista.
+Esta implementación está **mapeada a tres referencias a la vez**: los principios de Responsible AI, el [NIST AI RMF 1.0](https://doi.org/10.6028/NIST.AI.100-1) con su perfil de IA generativa (NIST AI 600-1) y los requisitos de construcción del EU AI Act. Cada principio, categoría y artículo cita su evidencia en este repositorio, con **las brechas a la vista**, y una prueba automática verifica en el CI que todo lo citado exista.
 
-| Función NIST | Cómo se refleja en el proyecto |
-|---|---|
-| **Govern** | Constitución con principios versionados, permisos por rol impuestos por el servidor, esquema *human in the lead* |
-| **Map** | Alcance y límites declarados, categorización del sistema, debilidades clasificadas por causa |
-| **Measure** | Ocho métricas calculadas solo desde las actas, corridas comparables antes y después |
-| **Manage** | Corregir primero la especificación del agente, registrar cada cambio con su causa, detener o descartar una cadena |
+| Principio | Cómo se refleja en el proyecto | NIST AI RMF | EU AI Act |
+|---|---|---|---|
+| **Transparencia** | Acta legible y estructurada de cada ceremonia, con el modelo usado; ficha del sistema | MEASURE 2.8, MAP 2 | Art. 11, 13 y 50 |
+| **Rendición de cuentas** | La persona responde por el resultado; cada cambio del tablero queda con su autor | GOVERN 2 | Art. 12 y 17 |
+| **Supervisión humana** | *Human in the lead*; detener o descartar una cadena; compuerta antes del Sprint Planning | GOVERN 2, MANAGE 2 | Art. 14 |
+| **Seguridad y robustez** | Permisos por rol impuestos por el tablero; secretos fuera del código; CI en máquina limpia | MEASURE 2.7 | Art. 15 |
+| **Privacidad** | Solo datos inventados; modelo local disponible; política de datos y retiro | MEASURE 2.10 | Art. 10 |
+| **Equidad** | No decide sobre personas; homogeneización entre agentes medida | MEASURE 2.11 | Art. 10 |
+| **Confiabilidad** | Métricas desde las actas, corridas comparables, registro de riesgos | MEASURE 1, MANAGE 1 | Art. 9 y 15 |
 
-El **EU AI Act** se toma como referencia de diseño (trazabilidad, supervisión humana, gestión de riesgos), con las fechas vigentes tras el Digital Omnibus.
+Documentos: [matriz completa](docs/gobierno-ia.md) · [ficha del sistema](docs/ficha-del-sistema.md) · [registro de riesgos](docs/registro-de-riesgos.md) · [datos y retiro](docs/datos-y-retiro.md) · [seguridad](SECURITY.md).
 
 > [!NOTE]
-> Es una **autoevaluación**, no una certificación, una auditoría ni asesoramiento legal. Dice qué hay, qué falta y qué se haría para un uso empresarial: ver [`docs/gobierno-ia.md`](docs/gobierno-ia.md).
+> Es una **autoevaluación de la implementación**, no una certificación, una auditoría, una evaluación de conformidad ni asesoramiento legal. Dice qué hay, qué falta y qué cambio cierra cada brecha.
 
 ## ⚠️ Límites declarados
 
@@ -245,7 +248,9 @@ La mejora de trazabilidad no requiere cambios en el tablero: se resuelve con age
 |---|---|
 | [`docs/guia-paso-a-paso.html`](docs/guia-paso-a-paso.html) | Guía para quien nunca vio el proyecto |
 | [`docs/diseno.md`](docs/diseno.md) | Diseño, proceso, DoR y DoD, hoja de ruta |
-| [`docs/gobierno-ia.md`](docs/gobierno-ia.md) | Mapeo a NIST AI RMF, brechas y consideraciones del EU AI Act |
+| [`docs/gobierno-ia.md`](docs/gobierno-ia.md) | Responsible AI, NIST AI RMF y EU AI Act: matriz, brechas y trabajo previsto |
+| [`docs/ficha-del-sistema.md`](docs/ficha-del-sistema.md) | Finalidad, usos fuera de alcance, modelos, instrucciones de uso y límites |
+| [`docs/registro-de-riesgos.md`](docs/registro-de-riesgos.md) | Riesgos con probabilidad, impacto, mitigación y estado |
 | [`docs/informe-validacion.md`](docs/informe-validacion.md) | Resultados de las specs 005 y 006 |
 | [`docs/debilidades-agentes.md`](docs/debilidades-agentes.md) | Cada debilidad, su corrección y su estado |
 | [`docs/cambios-validacion.md`](docs/cambios-validacion.md) | Cambios de código con causa demostrada |
