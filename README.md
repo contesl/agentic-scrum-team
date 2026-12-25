@@ -206,10 +206,10 @@ Se mide el *cómo*, no el *qué*: si el equipo decide, verifica y conversa antes
 
 De **21 debilidades** identificadas: 11 quedaron corregidas, 7 mejoradas, 2 sin cambio por límites del modelo, 1 no era un defecto y **ninguna empeoró**.
 
-**Lo que no mejoró, dicho con claridad:**
-- La revisión del Definition of Ready sigue siendo formularia: en las corridas medidas, los 30 criterios salieron "cumplidos" y ninguno "no cumplido".
-- Las decisiones registradas y los casos de error oscilan entre corridas con las mismas agendas: es variación del modelo, no un efecto de las correcciones.
-- Son ocho corridas de un solo modelo: alcanzan para ver tendencias, no para promedios firmes. Varias métricas son aproximaciones por palabras.
+**Límites conocidos (lo que todavía depende del modelo):**
+- La revisión del Definition of Ready se hace y queda registrada en todas las corridas, pero todavía es poco exigente: los agentes dan los criterios por cumplidos y nunca marcan uno como "no cumplido".
+- Dos métricas varían entre corridas con las mismas instrucciones: las decisiones registradas y los casos de error. Es la variabilidad propia de un modelo de lenguaje. Por eso el proceso se mide en varias corridas, y los controles del sistema (permisos por rol, compuerta, aprobación humana) no dependen del modelo.
+- Ocho corridas con un solo modelo alcanzan para ver tendencias, no para promedios firmes. Varias métricas son aproximaciones por palabras.
 
 Tabla corrida por corrida y detalle: [`docs/informe-validacion.md`](docs/informe-validacion.md) y [`docs/debilidades-agentes.md`](docs/debilidades-agentes.md).
 
