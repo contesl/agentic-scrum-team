@@ -1,7 +1,9 @@
 """Comandos `tablero.admin verificar` y `equipo verificar` (spec 009, contracts/comandos.md)."""
 
+import json
 import sqlite3
 
+import actas_sinteticas
 import pytest
 import yaml
 from conftest import editar_yaml, escribir_yaml, sembrar_feature
@@ -246,6 +248,65 @@ def test_una_cadena_anterior_a_las_huellas(raiz, almacen, capsys):
 def test_una_cadena_inexistente(raiz, almacen, capsys):
     codigo, salida = verificar_equipo(raiz, capsys, "nada")
     assert (codigo, salida.strip()) == (1, "No existe la cadena nada.")
+
+
+def test_medir_despues_del_cierre_no_altera_la_cadena(raiz, almacen, capsys):
+    carpeta = actas_sinteticas.corrida_1_sintetica(raiz)
+    id = carpeta.name
+    datos = json.loads((carpeta / "cadena.json").read_text(encoding="utf-8"))
+    datos["huellas"] = calcular_huellas(carpeta)
+    datos["historial"] = almacen.resumen_integridad()
+    (carpeta / "cadena.json").write_text(json.dumps(datos), encoding="utf-8")
+    assert "Ignorados" not in verificar_equipo(raiz, capsys, id)[1]
+
+    assert comando.main(["medir", id], raiz=raiz) == 0
+    capsys.readouterr()
+    codigo, salida = verificar_equipo(raiz, capsys, id)
+
+    assert codigo == 0
+    assert f"Cadena {id} íntegra" in salida
+    assert (
+        "Ignorados (derivados de las actas, se regeneran con equipo medir): "
+        "metricas.json, metricas.md." in salida.splitlines()
+    )
+
+
+def test_medir_contra_otra_cadena_despues_del_cierre_no_la_altera(raiz, almacen, capsys):
+    base = actas_sinteticas.corrida_1_sintetica(raiz, id="2026-12-06_10-00-00_cadena").name
+    carpeta = actas_sinteticas.corrida_1_sintetica(raiz, id="2026-12-07_10-00-00_cadena")
+    datos = json.loads((carpeta / "cadena.json").read_text(encoding="utf-8"))
+    datos["huellas"] = calcular_huellas(carpeta)
+    datos["historial"] = almacen.resumen_integridad()
+    (carpeta / "cadena.json").write_text(json.dumps(datos), encoding="utf-8")
+
+    assert comando.main(["medir", carpeta.name, "--contra", base], raiz=raiz) == 0
+    capsys.readouterr()
+    codigo, salida = verificar_equipo(raiz, capsys, carpeta.name)
+
+    assert codigo == 0
+    assert f"Cadena {carpeta.name} íntegra" in salida
+    assert (
+        "Ignorados (derivados de las actas, se regeneran con equipo medir): "
+        "metricas.json, metricas.md, comparacion.json, comparacion.md." in salida.splitlines()
+    )
+
+
+def test_los_derivados_con_huella_guardada_tampoco_se_comparan(raiz, almacen, capsys):
+    carpeta = cerrar_cadena(raiz, "c1", almacen)
+    datos = json.loads((carpeta / "cadena.json").read_text(encoding="utf-8"))
+    datos["huellas"]["metricas.json"] = "0" * 64  # medida antes de cerrarse
+    (carpeta / "cadena.json").write_text(json.dumps(datos), encoding="utf-8")
+    codigo, salida = verificar_equipo(raiz, capsys, "c1")
+    assert codigo == 0 and "5 archivos verificados" in salida
+
+
+def test_un_derivado_fuera_de_la_raiz_de_la_cadena_si_se_informa(raiz, almacen, capsys):
+    carpeta = cerrar_cadena(raiz, "c1", almacen)
+    (carpeta / CORRIDA / "metricas.json").write_text("{}", encoding="utf-8")
+    (carpeta / CORRIDA / "comparacion.md").write_text("x", encoding="utf-8")
+    codigo, salida = verificar_equipo(raiz, capsys, "c1")
+    assert codigo == 1 and f"agregado: {CORRIDA}/metricas.json" in salida
+    assert f"agregado: {CORRIDA}/comparacion.md" in salida
 
 
 # --- de punta a punta con la cadena del modelo falso (SC-001) ---

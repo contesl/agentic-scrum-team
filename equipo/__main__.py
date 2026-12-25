@@ -550,6 +550,11 @@ def verificar(raiz: Path, id: str) -> int:
     if resultado.estado == ALTERADA:
         for tipo, ruta in resultado.problemas:
             print(f"{tipo}: {ruta}")
+    if resultado.ignorados:
+        print(
+            "Ignorados (derivados de las actas, se regeneran con equipo medir): "
+            f"{', '.join(resultado.ignorados)}."
+        )
     # El ancla del historial la compara `tablero.admin`, que es quien lee la base.
     repo = str(Path(__file__).resolve().parent.parent)
     proceso = subprocess.run(

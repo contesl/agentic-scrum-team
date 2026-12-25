@@ -29,6 +29,8 @@ Lee `actas/<id_cadena>/`. No necesita el equipo levantado.
 | Cadena anterior a esta spec | `La cadena <id> es anterior a las huellas: no se puede verificar.` | 1 |
 | Id inexistente | `No existe la cadena <id>.` | 1 |
 
+Si la cadena tiene `metricas.json`, `metricas.md`, `comparacion.json` o `comparacion.md` en la raíz de su carpeta, agrega la línea `Ignorados (derivados de las actas, se regeneran con equipo medir): <archivos>.`, que no cambia la salida ni el código (ver `integridad.md`).
+
 Después de los archivos, corre `tablero.admin verificar --cadena <id_cadena>` como subproceso y suma su resultado: la cadena solo es "íntegra" si los archivos y el ancla del historial cuadran. Con un ancla de otra época o sin ancla avisa y no falla.
 
 ## `uv run python -m equipo cadena aprobar`
