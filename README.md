@@ -17,7 +17,17 @@ Conversan por A2A, trabajan sobre un tablero MCP y dejan un acta de cada ceremon
 
 </div>
 
-> **In English:** a team of six independent AI agents (Scrum Master, Product Owner, Tech Architect, Quality Engineer and two developers with different personalities) that run Scrum ceremonies end to end, from a single input Feature to a committed sprint. Agents talk to each other over **A2A**, use a shared **MCP** board (SQLite) with role-based permissions, and leave written minutes of every ceremony. The repo also contains a measurement harness (`equipo medir`) used to validate and harden the agents' *process* (not their output) with before/after runs. It is a learning project built with Spec-Driven Development (SDD), using Spec Kit and Claude Code; most documentation is in Spanish. The implementation is mapped to Responsible AI principles, the NIST AI RMF 1.0 (with the Generative AI Profile) and the EU AI Act build requirements: a self-assessment with evidence for every row and its gaps in plain sight, checked by a test in CI. It covers the first kit, up to Sprint Planning; a second kit, covering the remaining ceremonies, is in preparation.
+## 🌐 En pocas palabras · At a glance
+
+| | Español | English |
+|---|---|---|
+| **Qué es · What** | Un equipo Scrum de seis agentes de IA independientes (SM, PO, Tech Architect, QE y dos desarrolladores con personalidades distintas) que prepara un sprint de punta a punta: de una Feature a un sprint comprometido. | A Scrum team of six independent AI agents (SM, PO, Tech Architect, QE and two developers with different personalities) that prepares a sprint end to end: from a Feature to a committed sprint. |
+| **Cómo · How** | Los agentes conversan por A2A, trabajan sobre un tablero MCP (SQLite) con permisos por rol y dejan un acta de cada ceremonia. | Agents talk over A2A, work on a shared MCP board (SQLite) with role-based permissions, and leave minutes of every ceremony. |
+| **Medición · Measurement** | `equipo medir` mide el proceso de los agentes (no su resultado) para comparar corridas antes y después de cada corrección. | `equipo medir` measures the agents' process (not their output) to compare runs before and after each fix. |
+| **Gobierno · Governance** | Mapeado a Responsible AI, NIST AI RMF 1.0 (con su perfil de IA generativa) y los requisitos de construcción del EU AI Act. Autoevaluación con evidencia por fila y brechas a la vista, verificada en el CI. | Mapped to Responsible AI principles, the NIST AI RMF 1.0 (with its Generative AI Profile) and the EU AI Act build requirements. Self-assessment with evidence for every row and gaps in plain sight, checked in CI. |
+| **Construcción · Built with** | Spec-Driven Development (Spec Kit y Claude Code), Python. | Spec-Driven Development (Spec Kit and Claude Code), Python. |
+| **Alcance · Scope** | Primer kit, hasta el Sprint Planning. Un segundo kit, con las ceremonias restantes, está en preparación. | First kit, up to Sprint Planning. A second kit, with the remaining ceremonies, is in preparation. |
+| **Idioma · Language** | Casi toda la documentación está en español. | Most documentation is in Spanish. |
 
 ---
 
