@@ -164,3 +164,17 @@ Corrida `2026-12-10_17-56-35_cadena`, código `1405c0d`, comparada con la del 09
 - **M2** bajó a 0,67 por variación: US-1 quedó sin escenario de error.
 - **D21** (lectura a mano del paso 1 de Planning): el SM no re-listó las preguntas decididas; copió solo el riesgo abierto, sin números corridos. El documento quedó con P1 a P3 en "Decisiones". Residuo: el PO volvió a contestar P1 a P3. Estado `mejorada`, con una sola corrida.
 - **M4b** (leídos a mano): 3 duplicados reales entre R-4, R-10 y R-12, el mismo riesgo de condición de carrera en MySQL, y 1 falsa alarma (R-9 con R-12).
+
+## Todas las corridas (actualizado el 25/12/2026)
+
+Base: antes de cualquier corrección. 005 y 006: después de las correcciones de esas specs. Clon limpio: la versión publicada, corrida desde un clon nuevo de este repositorio (la del 25/12 incluye las specs 008 y 009, con aprobación humana). Los valores entre 0 y 1 son proporciones; los enteros, cantidades. "n/a" y "—": la métrica no aplicaba o no se pudo calcular en esa corrida.
+
+| Métrica | Mejor si | Base (06/12) | 005 (07/12) | 005 (08/12) | 006 (09/12) | 006 (10/12) | Clon limpio (24/12) | Clon limpio (25/12) |
+|---|---|---|---|---|---|---|---|---|
+| M1 decisiones en el tablero | Alto | 0,00 | 1,00 | 1,00 | 0,00 | 1,00 | 0,00 | 1,00 |
+| M2 caso de error o límite | Alto | 0,33 | 1,00 | 1,00 | 1,00 | 0,67 | 0,33 | 1,00 |
+| M3b.a DoR verificado en el tablero | Alto | 0,23 | 0,70 | 0,70 | 1,00 | 1,00 | 1,00 | 1,00 |
+| M3b.b criterios de equipo hablados | Alto | 0,00 | 0,00 | 0,00 | 1,00 | 1,00 | 1,00 | 1,00 |
+| M5 contexto recortado | Bajo | 6 | 0 | 0 | 0 | 0 | 0 | 0 |
+| M6 segunda ronda del poker | Alto | 0,00 | 1,00 | 1,00 | n/a | 1,00 | 1,00 | 1,00 |
+| M8 preguntas del PO sin decidir | Bajo | 2 | 3 | — | 0 | 0 | 0 | 0 |

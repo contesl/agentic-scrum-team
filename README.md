@@ -204,33 +204,6 @@ uv run python -m tablero.admin verificar
 
 Se mide el *cómo*, no el *qué*: si el equipo decide, verifica y conversa antes de registrar, no si las stories son buenas. Son ocho corridas completas entre el 06/12 y el 25/12, con el mismo modelo (`gemini-3.5-flash-lite`, plan gratuito) y la misma Feature. Las métricas las calcula `equipo medir` leyendo solo las actas, sin volver a usar el modelo.
 
-| Qué se mide | Antes de corregir (06/12) | Últimas cuatro corridas (09/12 a 25/12) | Lectura |
-|---|---|---|---|
-| El agente verifica cada criterio del DoR en el tablero antes de darlo por cumplido | 23 % | 100 % en las cuatro | Estable |
-| Los criterios de equipo del DoR se conversan antes de registrarse | 0 % | 100 % en las cuatro | Estable |
-| Ante estimaciones distintas hay segunda ronda de planning poker | 0 % | 100 % en las tres en que hubo diferencias | Estable |
-| Preguntas que el PO tenía que decidir y quedaron abiertas | 2 | 0 en las cuatro | Estable |
-| Veces que se llenó el contexto del modelo y se recortó información | 6 | 0 en las cuatro | Estable |
-| Decisiones del equipo registradas en el tablero, y no solo dichas | 0 % | 0 % o 100 %, según la corrida | Oscila con el modelo |
-| Stories con al menos un criterio para un caso de error o un límite | 33 % | entre 33 % y 100 % | Oscila con el modelo |
-
-<details>
-<summary>Tabla completa, corrida por corrida</summary>
-
-Base: antes de cualquier corrección. 005 y 006: después de las correcciones de esas specs. Clon limpio: la versión publicada, corrida desde un clon nuevo de este repositorio (la del 25/12 incluye las specs 008 y 009, con aprobación humana). Los valores entre 0 y 1 son proporciones; los enteros, cantidades. "n/a" y "—": la métrica no aplicaba o no se pudo calcular en esa corrida.
-
-| Métrica | Mejor si | Base (06/12) | 005 (07/12) | 005 (08/12) | 006 (09/12) | 006 (10/12) | Clon limpio (24/12) | Clon limpio (25/12) |
-|---|---|---|---|---|---|---|---|---|
-| M1 decisiones en el tablero | Alto | 0,00 | 1,00 | 1,00 | 0,00 | 1,00 | 0,00 | 1,00 |
-| M2 caso de error o límite | Alto | 0,33 | 1,00 | 1,00 | 1,00 | 0,67 | 0,33 | 1,00 |
-| M3b.a DoR verificado en el tablero | Alto | 0,23 | 0,70 | 0,70 | 1,00 | 1,00 | 1,00 | 1,00 |
-| M3b.b criterios de equipo hablados | Alto | 0,00 | 0,00 | 0,00 | 1,00 | 1,00 | 1,00 | 1,00 |
-| M5 contexto recortado | Bajo | 6 | 0 | 0 | 0 | 0 | 0 | 0 |
-| M6 segunda ronda del poker | Alto | 0,00 | 1,00 | 1,00 | n/a | 1,00 | 1,00 | 1,00 |
-| M8 preguntas del PO sin decidir | Bajo | 2 | 3 | — | 0 | 0 | 0 | 0 |
-
-</details>
-
 De **21 debilidades** identificadas: 11 quedaron corregidas, 7 mejoradas, 2 sin cambio por límites del modelo, 1 no era un defecto y **ninguna empeoró**.
 
 **Lo que no mejoró, dicho con claridad:**
@@ -238,7 +211,7 @@ De **21 debilidades** identificadas: 11 quedaron corregidas, 7 mejoradas, 2 sin 
 - Las decisiones registradas y los casos de error oscilan entre corridas con las mismas agendas: es variación del modelo, no un efecto de las correcciones.
 - Son ocho corridas de un solo modelo: alcanzan para ver tendencias, no para promedios firmes. Varias métricas son aproximaciones por palabras.
 
-Detalle completo: [`docs/informe-validacion.md`](docs/informe-validacion.md) y [`docs/debilidades-agentes.md`](docs/debilidades-agentes.md).
+Tabla corrida por corrida y detalle: [`docs/informe-validacion.md`](docs/informe-validacion.md) y [`docs/debilidades-agentes.md`](docs/debilidades-agentes.md).
 
 ## 🧱 Cómo se construyó
 
