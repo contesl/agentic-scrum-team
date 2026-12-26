@@ -240,19 +240,19 @@ La [constitución](.specify/memory/constitution.md) fija las reglas:
 
 Esta implementación está **mapeada a tres referencias a la vez**: los principios de Responsible AI, el [NIST AI RMF 1.0](https://doi.org/10.6028/NIST.AI.100-1) con su perfil de IA generativa (NIST AI 600-1) y los requisitos de construcción del EU AI Act. Cada principio, categoría y artículo cita su evidencia en este repositorio, con **las brechas a la vista**, y una prueba automática verifica en el CI que todo lo citado exista.
 
-| Principio | Cómo se refleja en el proyecto | NIST AI RMF | EU AI Act | Estado |
-|---|---|---|---|---|
-| **Transparencia** | Acta legible y estructurada de cada ceremonia, con el modelo usado y una marca de contenido generado por IA; ficha del sistema | MEASURE 2.8, MAP 2 | Art. 11, 13 y 50 | Cubierto |
-| **Rendición de cuentas** | La persona responde por el resultado; cada cambio del tablero queda con su autor, encadenado con hash y verificable | GOVERN 2 | Art. 12 y 17 | Cubierto |
-| **Supervisión humana** | *Human in the lead*; la cadena se detiene antes del Sprint Planning hasta que una persona aprueba; detener o descartar; compuerta | GOVERN 2, MANAGE 2 | Art. 14 | Cubierto |
-| **Seguridad y robustez** | Permisos por rol impuestos por el tablero; identidad por clave; una Feature maliciosa no altera el sistema; secretos fuera del código; CI | MEASURE 2.7 | Art. 15 | Cubierto |
-| **Privacidad** | Solo datos inventados; modelo local disponible; política de datos y retiro | MEASURE 2.10 | Art. 10 | Cubierto |
-| **Equidad** | No decide sobre personas; homogeneización entre agentes medida | MEASURE 2.11 | Art. 10 | Cubierto |
-| **Confiabilidad** | Métricas desde las actas, corridas comparables, registro de riesgos; una cadena con un resultado que no cuadra queda "terminada con observaciones" | MEASURE 1, MEASURE 2.5, MANAGE 1 | Art. 9 y 15 | Cubierto |
+| Principio | Cómo se refleja en el proyecto | NIST AI RMF | EU AI Act | Evidencia | Estado |
+|---|---|---|---|---|---|
+| **Transparencia** | Acta legible y estructurada de cada ceremonia, con el modelo usado y una marca de contenido generado por IA; ficha del sistema | MEASURE 2.8, MAP 2 | Art. 11, 13 y 50 | Prueba automática y documento | Cubierto |
+| **Rendición de cuentas** | La persona responde por el resultado; cada cambio del tablero queda con su autor, encadenado con hash y verificable | GOVERN 2 | Art. 12 y 17 | Prueba automática | Cubierto |
+| **Supervisión humana** | *Human in the lead*; la cadena se detiene antes del Sprint Planning hasta que una persona aprueba; detener o descartar; compuerta | GOVERN 2, MANAGE 2 | Art. 14 | Prueba automática | Cubierto |
+| **Seguridad y robustez** | Permisos por rol impuestos por el tablero; identidad por clave; una Feature maliciosa no altera el sistema; secretos fuera del código; CI | MEASURE 2.7 | Art. 15 | Prueba automática | Cubierto |
+| **Privacidad** | Solo datos inventados; modelo local disponible; política de datos y retiro | MEASURE 2.10 | Art. 10 | Prueba automática y documento | Cubierto |
+| **Equidad** | No usa datos de personas ni decide sobre ellas; la homogeneización entre agentes se observa. Si eso cambia, la evaluación de sesgo es obligatoria antes de usarlo | MEASURE 2.11 | Art. 10 | — | No aplica en este alcance |
+| **Confiabilidad** | Métricas desde las actas, corridas comparables, registro de riesgos; una cadena con un resultado que no cuadra queda "terminada con observaciones" | MEASURE 1, MEASURE 2.5, MANAGE 1 | Art. 9 y 15 | Prueba automática y documento | Cubierto |
 
 **Supervisión humana, en simple.** La cadena se detiene antes del Sprint Planning hasta que una persona aprueba. Viene activada porque es supervisión humana por diseño (artículo 14 del EU AI Act; GOVERN 2 y MANAGE 2 del NIST AI RMF). Se decide con `uv run python -m equipo cadena aprobar` o `uv run python -m equipo cadena rechazar "<motivo>"`, y se desactiva en `ceremonias/cadena.yaml` borrando `requiere_aprobacion: true` del Sprint Planning.
 
-"Cubierto" quiere decir que hay una práctica con evidencia en el repositorio; los límites que quedan están declarados como riesgo residual en el [registro de riesgos](docs/registro-de-riesgos.md). Lo que sigue en Parcial o Brecha en la matriz de NIST (GOVERN 1.1, GOVERN 5, MAP 3, MEASURE 2.5 y MANAGE 4) no se resuelve en local: depende de revisión legal, de interesados externos, de referencias externas, de cuota y proveedores para validar con más corridas y más modelos, o de monitoreo en producción.
+"Cubierto" quiere decir que hay una práctica con evidencia en el repositorio, y la columna "Evidencia" dice si la verifica una prueba automática en el CI o se apoya en un documento. Equidad no aplica en este alcance, con la condición que reactiva su evaluación; los límites que quedan están declarados como riesgo residual en el [registro de riesgos](docs/registro-de-riesgos.md). Lo que sigue en Parcial o Brecha en la matriz de NIST (GOVERN 1.1, GOVERN 5, MAP 3, MEASURE 2.5 y MANAGE 4) no se resuelve en local: depende de revisión legal, de interesados externos, de referencias externas, de cuota y proveedores para validar con más corridas y más modelos, o de monitoreo en producción.
 
 Documentos: [matriz completa](docs/gobierno-ia.md) · [ficha del sistema](docs/ficha-del-sistema.md) · [registro de riesgos](docs/registro-de-riesgos.md) · [datos y retiro](docs/datos-y-retiro.md) · [seguridad](SECURITY.md).
 
