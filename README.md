@@ -202,14 +202,14 @@ uv run python -m tablero.admin verificar
 
 **En una frase:** las correcciones de instrucciones y agendas hicieron que el equipo siga el proceso de forma estable; lo que todavía oscila entre corridas depende del modelo.
 
-Se mide el *cómo*, no el *qué*: si el equipo decide, verifica y conversa antes de registrar, no si las stories son buenas. Son ocho corridas completas entre el 06/12 y el 25/12, con el mismo modelo (`gemini-3.5-flash-lite`, plan gratuito) y la misma Feature. Las métricas las calcula `equipo medir` leyendo solo las actas, sin volver a usar el modelo.
+Se mide el *cómo*, no el *qué*: si el equipo decide, verifica y conversa antes de registrar, no si las stories son buenas. Son siete corridas completas entre el 06/12 y el 25/12, con el mismo modelo (`gemini-3.5-flash-lite`, plan gratuito) y la misma Feature. Las métricas las calcula `equipo medir` leyendo solo las actas, sin volver a usar el modelo.
 
 De **21 debilidades** identificadas: 11 quedaron corregidas, 7 mejoradas, 2 sin cambio por límites del modelo, 1 no era un defecto y **ninguna empeoró**.
 
 **Límites conocidos (lo que todavía depende del modelo):**
 - La revisión del Definition of Ready se hace y queda registrada en todas las corridas, pero todavía es poco exigente: los agentes dan los criterios por cumplidos y nunca marcan uno como "no cumplido".
 - Dos métricas varían entre corridas con las mismas instrucciones: las decisiones registradas y los casos de error. Es la variabilidad propia de un modelo de lenguaje. Por eso el proceso se mide en varias corridas, y los controles del sistema (permisos por rol, compuerta, aprobación humana) no dependen del modelo.
-- Ocho corridas con un solo modelo alcanzan para ver tendencias, no para promedios firmes. Varias métricas son aproximaciones por palabras.
+- Siete corridas con un solo modelo alcanzan para ver tendencias, no para promedios firmes. Varias métricas son aproximaciones por palabras.
 
 Tabla corrida por corrida y detalle: [`docs/informe-validacion.md`](docs/informe-validacion.md) y [`docs/debilidades-agentes.md`](docs/debilidades-agentes.md).
 

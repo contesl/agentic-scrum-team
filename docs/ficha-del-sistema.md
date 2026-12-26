@@ -83,7 +83,7 @@ Es una pausa antes del Planning, no una revisión de cada decisión de los agent
 
 ## Exactitud y límites conocidos
 
-- Validado con cinco corridas de un solo modelo; algunas métricas oscilan entre corridas por
+- Validado con siete corridas de un solo modelo; algunas métricas oscilan entre corridas por
   variación del modelo.
 - Falla silenciosa: al terminar, la cadena comprueba su resultado (el sprint lo creó ella, sus
   stories son de las Features de la cadena, lo comprometido no pasa la capacity, hay al menos una
