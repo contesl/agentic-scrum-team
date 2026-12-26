@@ -69,7 +69,7 @@ Para probar con otro producto, se escribe otra Feature con el mismo formato y se
 Entra una **Feature** y salen **stories comprometidas en un sprint**, pasando por nueve ceremonias en cadena. La persona interviene dos veces: aprueba antes del Sprint Planning y, al final, decide sobre las mejoras que propone el equipo.
 
 ```mermaid
-flowchart LR
+flowchart TB
     F([Feature + requerimientos técnicos]) --> A
     subgraph CER[Ceremonias]
     A[Fundamentos técnicos]
