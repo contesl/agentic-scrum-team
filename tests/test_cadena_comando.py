@@ -17,7 +17,15 @@ from ceremonia.cadena import cargar_cadena, crear_estado
 from tablero.almacen_sqlite import AlmacenSqlite
 from tablero.configuracion import cargar_equipo
 
-TODAS = ["refinement", "fundamentos", "story-writing", "prioritization", "planning", "cadena"]
+TODAS = [
+    "refinement",
+    "fundamentos",
+    "story-writing",
+    "prioritization",
+    "planning",
+    "retrospectiva",
+    "cadena",
+]
 ID = "2026-12-07_10-00-00_cadena"
 NO_ES_CEREMONIA = (
     "'cadena' no es una ceremonia. Para la cadena: "
@@ -290,15 +298,15 @@ def test_iniciar_muestra_el_avance_y_termina_con_cero(raiz, requerimientos, sm_s
     }
     salida = capsys.readouterr().out
     assert f"Cadena iniciada: {ID}" in salida
-    assert "[0/7] Fundamentos técnicos — empieza (2026-12-07_10-00-00_fundamentos)" in salida
+    assert "[0/8] Fundamentos técnicos — empieza (2026-12-07_10-00-00_fundamentos)" in salida
     assert "[Paso 1 Paso de prueba]" in salida and "#1 Scrum Master: Hola." in salida
-    assert "[0/7] Fundamentos técnicos — completa" in salida
-    assert "[7/7] Sprint Planning — completa" in salida
+    assert "[0/8] Fundamentos técnicos — completa" in salida
+    assert "[7/8] Sprint Planning — completa" in salida
     assert f"Cadena {ID} terminada." in salida
     assert "  Compuerta: 4 de 5 candidatas en Ready (80 %): no se cumplió." in salida
     assert '  Sprint S-1 "Sprint 1": goal "Goal de prueba.", comprometido 21 de 24.' in salida
     assert f"Resumen: actas/{ID}/resumen.md" in salida
-    orden = [salida.index(f"[{n}/7]") for n in range(8)]
+    orden = [salida.index(f"[{n}/8]") for n in range(9)]
     assert orden == sorted(orden)
 
 
@@ -309,7 +317,7 @@ def test_una_cadena_cortada_sale_con_uno(raiz, requerimientos, sm_simulado, caps
     assert sm_simulado[0]["stories"] == 2
     salida = capsys.readouterr().out
     assert (
-        "[3/7] Backlog Refinement #1 — interrumpida (el modelo dejó de responder "
+        "[3/8] Backlog Refinement #1 — interrumpida (el modelo dejó de responder "
         "(posible límite de uso del proveedor))" in salida
     )
     assert (
@@ -471,7 +479,7 @@ async def test_iniciar_responde_enseguida_y_la_cadena_se_corta_si_el_modelo_no_r
     corte = "el modelo dejó de responder (posible límite de uso del proveedor)"
     assert estado["eslabones"][0]["estado"] == "interrumpido"
     assert estado["eslabones"][0]["motivo"] == corte
-    assert [e["estado"] for e in estado["eslabones"][1:]] == ["pendiente"] * 7
+    assert [e["estado"] for e in estado["eslabones"][1:]] == ["pendiente"] * 8
     assert estado["tramos"][0]["motivo_fin"] == corte
     [corrida] = estado["eslabones"][0]["corridas"]
     acta = json.loads((carpeta / corrida / "acta.json").read_text(encoding="utf-8"))

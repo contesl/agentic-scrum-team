@@ -62,12 +62,12 @@ def test_columnas_del_registro():
     assert encabezado == COLUMNAS
 
 
-def test_existen_d1_a_d21():
+def test_existen_d1_a_d22():
     _, filas = _tabla()
-    assert [f"D{n}" for n in range(1, 22)] == [k for k in filas if k.startswith("D")]
+    assert [f"D{n}" for n in range(1, 23)] == [k for k in filas if k.startswith("D")]
 
 
-@pytest.mark.parametrize("numero", range(1, 22))
+@pytest.mark.parametrize("numero", range(1, 23))
 def test_fila_completa(numero):
     _, filas = _tabla()
     fila = filas[f"D{numero}"]

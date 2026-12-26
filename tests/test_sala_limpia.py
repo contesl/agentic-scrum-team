@@ -99,3 +99,16 @@ def test_las_palabras_de_proceso_excluidas_no_cuentan(copia):
 def test_no_revisa_tests_docs_ni_specs():
     carpetas = {ruta.relative_to(RAIZ_REPO).parts[0] for ruta in revisados(RAIZ_REPO)}
     assert carpetas == {"roles", "ceremonias"}
+
+
+def test_la_retrospectiva_se_revisa_y_nadie_nombra_el_registro_de_debilidades():
+    """Spec 010 FR-014: el equipo no sabe contra qué se miden sus propuestas."""
+    archivos = revisados(RAIZ_REPO)
+    assert RAIZ_REPO / "ceremonias" / "retrospectiva.yaml" in archivos
+    todos = [r for carpeta in ("roles", "ceremonias") for r in (RAIZ_REPO / carpeta).rglob("*")]
+    nombran = [
+        r.relative_to(RAIZ_REPO).as_posix()
+        for r in todos
+        if r.is_file() and "debilidades" in normalizar(r.read_text(encoding="utf-8-sig"))
+    ]
+    assert nombran == []

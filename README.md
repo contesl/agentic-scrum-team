@@ -41,7 +41,7 @@ Un proyecto de aprendizaje sobre IA generativa: ¿puede un equipo de agentes **i
 - **Se mide el *cómo*, no el *qué*.** `equipo medir` calcula métricas leyendo solo las actas, para comparar corridas antes y después de cada corrección.
 
 > [!IMPORTANT]
-> **Alcance honesto.** El equipo llega hasta el comienzo del desarrollo: parte de una Feature y termina con un sprint planificado (con goal y capacity) y sus stories comprometidas. **No ejecuta el sprint** (no hay Daily, desarrollo, pruebas ni Review) y los agentes **no programan** el producto. Este repositorio es el **primer kit**: estamos preparando un **segundo kit** que continúa con las ceremonias restantes (Daily, desarrollo del sprint, Review y Retrospectiva). Ver [Límites declarados](#-límites-declarados).
+> **Alcance honesto.** El equipo llega hasta el comienzo del desarrollo: parte de una Feature y termina con un sprint planificado (con goal y capacity) y sus stories comprometidas. **No ejecuta el sprint** (no hay Daily, desarrollo, pruebas ni Review) y los agentes **no programan** el producto. Este repositorio es el **primer kit**: estamos preparando un **segundo kit** que continúa con las ceremonias restantes (Daily, desarrollo del sprint, Review y Retrospectiva del sprint). Ver [Límites declarados](#-límites-declarados).
 
 ## 🧪 El caso de prueba: qué entra y qué sale
 
@@ -66,11 +66,13 @@ Para probar con otro producto, se escribe otra Feature con el mismo formato y se
 
 ## 🔄 Cómo fluye
 
-Entra una **Feature** y salen **stories comprometidas en un sprint**, pasando por ocho ceremonias en cadena, sin intervención:
+Entra una **Feature** y salen **stories comprometidas en un sprint**, pasando por nueve ceremonias en cadena. La persona interviene dos veces: aprueba antes del Sprint Planning y, al final, decide sobre las mejoras que propone el equipo.
 
 ```mermaid
 flowchart LR
-    F([Feature + requerimientos técnicos]) --> A[Fundamentos técnicos]
+    F([Feature + requerimientos técnicos]) --> A
+    subgraph CER[Ceremonias]
+    A[Fundamentos técnicos]
     A --> B[Story Writing #1]
     B --> C[Prioritization #1]
     C --> D[Backlog Refinement #1]
@@ -78,8 +80,14 @@ flowchart LR
     E --> G[Prioritization #2]
     G --> H[Backlog Refinement #2]
     H --> I{{Compuerta del SM<br/>más del 90 % Ready}}
-    I --> J[Sprint Planning<br/>sistema pull]
+    I --> AP{{La persona aprueba}}
+    AP --> J[Sprint Planning<br/>sistema pull]
     J --> K([Sprint con goal<br/>stories en Committed])
+    K --> R[Retrospectiva de la preparación<br/>el equipo propone]
+    end
+    R --> D2{{La persona aprueba<br/>o descarta}}
+    D2 -. "cambio aplicado a mano" .-> IA[(Instrucciones y agendas<br/>del equipo)]
+    IA -- "guían" --> CER
 ```
 
 | Ceremonia | Entrada | Salida |
@@ -89,6 +97,28 @@ flowchart LR
 | Prioritization | Stories en `Draft` | Stories en `Prioritized` (o `Dropped`) |
 | Backlog Refinement | Stories en `Prioritized` | Stories en `Ready`: Definition of Ready, criterios y estimación por planning poker |
 | Sprint Planning | Stories `Ready`, capacity y prioridad | Sprint con goal y stories en `Committed` |
+| Retrospectiva de la preparación | Resumen de la cadena, métricas y observaciones | Hasta 3 propuestas de mejora, pendientes de decisión |
+
+### 🔁 El ciclo de mejora (PDCA)
+
+Con la retrospectiva el proyecto cierra el **ciclo PDCA** (planificar, hacer, verificar, actuar): lo que se aprende de una corrida vuelve a las instrucciones y agendas de la siguiente.
+
+| Etapa (PDCA) | Qué es en este proyecto |
+|---|---|
+| Plan (planificar) | Specs con Spec Kit, agendas de las ceremonias, Feature de entrada y Sprint Planning |
+| Do (hacer) | La cadena de ceremonias que corre el equipo |
+| Check (verificar) | La medición, la verificación de integridad, las observaciones de falla silenciosa y la lectura de las actas |
+| Act (actuar) | **La retrospectiva**: el equipo propone mejoras y la persona aprueba cuáles se aplican |
+
+En la etapa Act **el equipo propone y la persona decide**. Cada propuesta dice qué problema vio, en qué se apoya, qué cambiaría y en qué archivo. Aprobarla solo registra la decisión: el sistema no edita nada, la persona aplica el cambio.
+
+```bash
+uv run python -m equipo propuestas ver <id_de_la_cadena>
+uv run python -m equipo propuestas aprobar <id_de_la_cadena> P1
+uv run python -m equipo propuestas descartar <id_de_la_cadena> P2 "<motivo>"
+```
+
+Es una retrospectiva **de la preparación**, no la del sprint: el equipo todavía no construye ni hace Review. En su única corrida con un modelo real (26/12) el equipo no propuso ningún cambio: la ceremonia funciona, pero todavía no mostró que detecte debilidades ([informe](docs/informe-validacion.md)). Para desactivarla, se comenta su línea en [`ceremonias/cadena.yaml`](ceremonias/cadena.yaml).
 
 ## 🏗️ Arquitectura
 
@@ -110,7 +140,7 @@ flowchart TB
     SM <-. "A2A" .-> DB
     Equipo -- "MCP, permisos por rol" --> T[(Tablero MCP<br/>SQLite)]
     SM --> ACTAS[/Actas .md y .json/]
-    ACTAS --> M[equipo medir<br/>métricas M1 a M8]
+    ACTAS --> M[equipo medir<br/>métricas M1 a M9]
 ```
 
 - **A2A** (Agent2Agent) para agente ↔ agente. **MCP** para agente ↔ tablero.
@@ -192,9 +222,9 @@ uv run python -m tablero.admin verificar
 | | |
 |---|---|
 | ⏱️ **Duración** | Una cadena de 3 stories tardó desde unos 13 minutos (corrida base) hasta unos 40 |
-| 📊 **Pedidos al modelo** | Entre unos 210 y 300 con 3 stories (medido: 212 a 255) |
+| 📊 **Pedidos al modelo** | Entre unos 210 y 300 con 3 stories (medido: 212 a 255). La retrospectiva suma de 21 a 45 (estimado, sin medir) |
 | 💸 **Costo** | Pensado para planes gratuitos (en las corridas: 500 pedidos por día) |
-| ✅ **Tests** | `uv run pytest` corre la suite completa (2283 tests, unos 18 minutos). `uv run pytest -m "not lento"` corre la rápida (2092 tests, unos 8 minutos). El marcador `lento` se asigna por nombre de archivo en `tests/conftest.py` |
+| ✅ **Tests** | `uv run pytest` corre la suite completa (2438 tests, unos 21 minutos). `uv run pytest -m "not lento"` corre la rápida (2245 tests, unos 12 minutos). El marcador `lento` se asigna por nombre de archivo en `tests/conftest.py` |
 
 📘 La guía [`docs/guia-paso-a-paso.html`](docs/guia-paso-a-paso.html) explica cada pieza y cada comando para quien nunca vio el proyecto.
 
@@ -226,6 +256,8 @@ Con **Spec-Driven Development (SDD)**: primero se escribe la especificación y r
 | 005 | Validación de los agentes: métricas, corridas antes y después |
 | 006 | Calidad del trabajo del equipo (DoR verificado, preguntas con dueño) |
 | 008 | Identidad por agente: clave por agente y tablero que rechaza a quien no la tiene (primera spec de gobierno) |
+| 009 | Controles de gobierno: integridad de actas e historial, falla silenciosa, aprobación humana y entrada maliciosa |
+| 010 | Retrospectiva de la preparación: propuestas del equipo, decisión de la persona y métrica M9 |
 
 La [constitución](.specify/memory/constitution.md) fija las reglas:
 
@@ -261,7 +293,7 @@ Documentos: [matriz completa](docs/gobierno-ia.md) · [ficha del sistema](docs/f
 
 ## ⚠️ Límites declarados
 
-- **El equipo llega hasta la Sprint Planning.** No hay ejecución del sprint, Daily, Review, Demo ni Retro. Los agentes no escriben código. Es el primer kit: el segundo, en preparación, continúa con las ceremonias restantes.
+- **El equipo llega hasta la Sprint Planning.** No hay ejecución del sprint, Daily, Review, Demo ni Retro del sprint (la retrospectiva que hay es la de la preparación). Los agentes no escriben código. Es el primer kit: el segundo, en preparación, continúa con las ceremonias restantes.
 - **La capacity es una convención de equipo humano.** Se usa la pauta de 8 puntos por miembro de ejecución con 25 % de reserva (valores de ejemplo, configurables en `ceremonias/cadena.yaml`). Sirve para probar que los agentes razonan con una restricción de capacidad, pero **no está calibrada contra lo que un equipo de agentes puede entregar**. Con agentes que desarrollan, la capacity debería derivarse de la velocidad medida, y el límite pasaría a ser la cuota de pedidos al modelo.
 - **El tablero es un mock** con SQLite; no hay integración con herramientas externas de gestión.
 - **Las mediciones son chicas:** pocas corridas, un solo modelo, métricas aproximadas.
@@ -277,12 +309,14 @@ Lo que sigue forma parte del **segundo kit**, en preparación, que continúa con
 | 007 | Desarrollo del sprint, Daily y aceptación | Entrada escrita, en pausa |
 | 008 | Identidad por agente: una clave por agente al levantar el equipo | Hecha |
 | 009 | Controles de gobierno: historial y actas a prueba de alteraciones, falla silenciosa, aprobación humana antes del Sprint Planning y entrada maliciosa | Hecha |
-| — | Review, Demo y Retrospectiva | Pendiente (sin número: la 008 y la 009 se usaron en gobierno) |
+| 010 | Retrospectiva de la preparación (cierra el ciclo PDCA) | Hecha; en la corrida real no hubo propuestas |
+| — | Review, Demo y Retrospectiva del sprint | Pendiente (sin número) |
 | — | Entrada variable de Features | Propuesta |
 | — | Feature verificada y decisiones trazables (origen de cada decisión, validación del SM, informe para la persona) | Propuesta |
 | — | Segundo sprint con capacity por velocidad | Pendiente (sin número) |
-| 010 | Integración con Jira | Opcional |
-| 011 | Interfaz en vivo con AG-UI | Opcional |
+| — | Integración con Jira | Opcional (sin número) |
+| 011 | Backlog legible y vitrina | Propuesta |
+| — | Interfaz en vivo con AG-UI | Opcional (sin número) |
 
 La mejora de trazabilidad no requiere cambios en el tablero: se resuelve con agendas, instrucciones y una métrica nueva.
 

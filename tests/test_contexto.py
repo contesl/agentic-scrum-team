@@ -281,3 +281,35 @@ def test_el_lector_sin_carpeta_de_cadena_no_tiene_requerimientos():
     leer = crear_lector(("requerimientos", "fundamentos"), tablero_simulado())
     datos = anyio.run(lambda: leer())
     assert datos.requerimientos is None and datos.fundamentos is None
+
+
+# --- spec 010: bloques de la retrospectiva (T005) ---
+
+BLOQUES_RETRO = ["resumen", "metricas", "observaciones", "archivos"]
+TEXTOS_RETRO = {
+    "resumen": "E0 Fundamentos: completa",
+    "metricas": "M2 — Casos: 3",
+    "observaciones": "O1 — algo no cuadra",
+    "archivos": "roles/po/instrucciones.md: Título",
+}
+
+
+def test_los_bloques_de_la_retrospectiva_tienen_titulo_y_son_estaticos():
+    texto, recortados = armar(BLOQUES_RETRO, **TEXTOS_RETRO)
+    assert recortados == []
+    assert [linea for linea in texto.splitlines() if linea.startswith("## ")] == [
+        "## Resumen de la cadena",
+        "## Métricas",
+        "## Observaciones del resultado",
+        "## Archivos que se pueden proponer cambiar",
+    ]
+    assert armar(BLOQUES_RETRO, primer_turno=False, **TEXTOS_RETRO)[0] == ""
+
+
+def test_el_limite_recorta_el_resumen_antes_que_los_archivos():
+    largos = {"resumen": "r" * 500, "archivos": "a" * 500, "metricas": "M2: 3"}
+    texto, recortados = armar(["resumen", "metricas", "archivos"], limite=800, **largos)
+    assert recortados == ["resumen"]
+    assert "a" * 500 in texto and "M2: 3" in texto
+    _, recortados = armar(["resumen", "metricas", "archivos"], limite=200, **largos)
+    assert recortados == ["resumen", "archivos"]

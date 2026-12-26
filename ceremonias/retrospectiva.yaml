@@ -1,0 +1,58 @@
+# Retrospectiva de la preparación. Agenda fija que sigue el Scrum Master (principio III).
+# Corre después del Sprint Planning y solo dentro de la cadena: el equipo revisa cómo trabajó, con
+# un resumen que arma el sistema. No cambia el tablero (lo impide el tablero). Solo proceso: nada
+# del dominio de la Feature (sala limpia).
+nombre: retrospectiva
+titulo: Retrospectiva de la preparación
+objetivo: >-
+  Revisar cómo trabajó el equipo al preparar el sprint: qué salió bien, qué no y qué cambiaría en
+  su forma de trabajar.
+facilitador: sm
+participantes: [sm, po, dev-ana, dev-bruno, qe, ta]
+criterio_entrada:
+  features: true
+criterio_salida: >-
+  El equipo dijo qué salió bien, qué no y qué cambiaría, con referencias a lo que pasó en la cadena.
+contexto: [resumen, metricas, observaciones, archivos]
+max_turnos: 22
+max_propuestas: 3
+pasos:
+  - nombre: Qué salió bien
+    tipo: ronda_independiente
+    responsable: sm
+    participantes: [sm, po, dev-ana, dev-bruno, qe, ta]
+    se_espera: >-
+      En pocas líneas y desde tu rol, qué funcionó en la forma de trabajar de la cadena. Citá
+      E<n>, M<x> u O<n> cuando corresponda. No cambies el tablero.
+
+  - nombre: Qué no salió bien
+    tipo: ronda_independiente
+    responsable: sm
+    participantes: [sm, po, dev-ana, dev-bruno, qe, ta]
+    se_espera: >-
+      En pocas líneas y desde tu rol, qué falló o costó de más en la forma de trabajar. Citá
+      E<n>, M<x> u O<n> cuando corresponda. No cambies el tablero.
+
+  - nombre: Qué cambiaríamos
+    tipo: discusion
+    responsable: sm
+    participantes: [sm, po, dev-ana, dev-bruno, qe, ta]
+    max_vueltas: 1
+    se_espera: >-
+      En pocas líneas y desde tu rol, qué cambiarías en las instrucciones, el conocimiento o las
+      agendas, y por qué. Citá E<n>, M<x> u O<n> cuando corresponda. No cambies el tablero.
+
+  - nombre: Acciones
+    tipo: propuestas
+    responsable: sm
+    se_espera: >-
+      De lo que dijo el equipo, elegí las mejoras que más importan y proponelas: cambios concretos
+      en las instrucciones, el conocimiento o las agendas, con su evidencia de la cadena. No cambies
+      el tablero.
+
+  - nombre: Cierre
+    tipo: cierre
+    responsable: sm
+    se_espera: >-
+      En pocas líneas, resumí lo que el equipo quiere mantener y cambiar, citando E<n>, M<x> u
+      O<n> cuando corresponda. No cambies el tablero.

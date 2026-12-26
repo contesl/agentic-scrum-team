@@ -483,3 +483,12 @@ def test_el_sm_deja_de_responder(proyecto, facilitador_simulado, capsys):
         f"El Scrum Master dejó de responder. El acta quedó en actas/{ID}/"
         in capsys.readouterr().err
     )
+
+
+@pytest.mark.anyio
+async def test_la_retrospectiva_no_se_facilita_suelta(proyecto, levantar_agente, servidor):
+    sm = levantar_agente("sm", [{"texto": "No se usa."}])
+    with pytest.raises(ErrorConsulta) as error:
+        await enviar(sm.url, "Facilitá.", metadata={"facilitar": "retrospectiva"}, tiempo=20)
+    assert "La retrospectiva solo corre dentro de la cadena." in str(error.value)
+    assert sm.pedidos == []

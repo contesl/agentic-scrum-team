@@ -8,6 +8,7 @@ import importlib
 import sqlite3
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 from conftest import sembrar_feature, sembrar_story
@@ -78,3 +79,35 @@ def test_la_conexion_es_de_solo_lectura(recorridos, tablero_abierto):
     with pytest.raises(sqlite3.OperationalError, match="readonly"):
         equipo.leer_base("DELETE FROM stories")
     assert len(tablero_abierto.listar_stories()) == 2  # no se borró nada
+
+
+# --- spec 010: el recorrido de la cadena conoce la retrospectiva ---
+
+
+@pytest.fixture
+def recorrido_cadena(recorridos):
+    yield importlib.import_module("recorrido_cadena")
+    sys.modules.pop("recorrido_cadena", None)
+
+
+@pytest.mark.parametrize("con_retrospectiva", [True, False])
+def test_valida_las_agendas_que_la_cadena_incluye(recorrido_cadena, con_retrospectiva):
+    nombres = ["fundamentos", "refinement", "refinement"]
+    nombres += ["retrospectiva"] if con_retrospectiva else []
+    config = SimpleNamespace(eslabones=[SimpleNamespace(ceremonia=n) for n in nombres])
+    esperadas = ["fundamentos", "refinement"] + nombres[3:]
+    assert recorrido_cadena.agendas_de(config) == esperadas
+
+
+@pytest.mark.parametrize(("acta", "ok"), [("## Propuestas\n", True), ("# Acta\n", False)])
+def test_comprueba_la_seccion_de_propuestas(recorrido_cadena, tmp_path, acta, ok):
+    (tmp_path / "corrida").mkdir()
+    (tmp_path / "corrida" / "acta.md").write_text(acta, encoding="utf-8")
+    estado = {"eslabones": [{"ceremonia": "retrospectiva", "corridas": ["corrida"]}]}
+    resultado = recorrido_cadena.comprobar_retrospectiva(estado, tmp_path)
+    assert resultado == {"La retrospectiva dejó su sección de propuestas": ok}
+
+
+def test_sin_retrospectiva_no_hay_nada_que_comprobar(recorrido_cadena, tmp_path):
+    estado = {"eslabones": [{"ceremonia": "planning", "corridas": ["x"]}]}
+    assert recorrido_cadena.comprobar_retrospectiva(estado, tmp_path) == {}

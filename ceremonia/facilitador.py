@@ -42,6 +42,7 @@ from ceremonia.acta_cadena import (
 from ceremonia.agenda import CADENA, Agenda, cargar_agenda, para_vuelta
 from ceremonia.cadena import (
     NO_ES_CEREMONIA,
+    RETROSPECTIVA,
     SIN_ESPERA,
     ConfigCadena,
     EntradaEslabon,
@@ -62,10 +63,12 @@ from ceremonia.cadena import (
 from ceremonia.compuerta import Parametros
 from ceremonia.contexto import crear_lector
 from ceremonia.motor import Tablero, ejecutar, limites_efectivos
+from ceremonia.retrospectiva import Revision, revision_de_cadena
 
 CARPETA_ACTAS = "actas"
 TIEMPO_TARJETA = 5
 SOLO_EL_SM = "Solo el Scrum Master facilita ceremonias."
+SOLO_EN_LA_CADENA = "La retrospectiva solo corre dentro de la cadena."
 DETENIDA = "detenida por el usuario"
 SE_DETUVO = "se detuvo el SM"
 HERRAMIENTA_ESTIMAR = "estimar_story"
@@ -284,6 +287,7 @@ def crear_facilitador(
         parametros: Parametros,
         carpeta_cadena: Path | None = None,
         pendientes: dict[str, str] | None = None,
+        revision: Revision | None = None,
     ) -> Corrida:
         """Corre la ceremonia hasta el final y deja su acta. Devuelve la corrida terminada."""
         agenda, corrida, carpeta = preparada.agenda, preparada.corrida, preparada.carpeta
@@ -350,6 +354,7 @@ def crear_facilitador(
                 al_documento=al_documento,
                 parametros=parametros,
                 puede_crear=con_herramienta(agenda, HERRAMIENTA_CREAR),
+                revision=revision,
             )
         finally:
             como = corrida.como_termino + (f" ({corrida.motivo})" if corrida.motivo else "")
@@ -362,6 +367,8 @@ def crear_facilitador(
         nombre = pedido.facilitar
         if nombre == CADENA:
             raise InvalidParamsError(NO_ES_CEREMONIA)
+        if nombre == RETROSPECTIVA:  # no tendría cadena que revisar (spec 010)
+            raise InvalidParamsError(SOLO_EN_LA_CADENA)
         if nombre not in config.facilita:
             facilitadas = ", ".join(c for c in config.facilita if c != CADENA)
             raise InvalidParamsError(
@@ -438,7 +445,16 @@ def crear_facilitador(
                 agenda, eslabon.ceremonia, eslabon.vuelta, limites, carpeta, estado.id
             )
             entrada.empezo(preparada.corrida.id)
-            return await correr(preparada, parametros, carpeta, dict(entrada.pendientes))
+            revision = None
+            if eslabon.ceremonia == RETROSPECTIVA:
+                revision = await asyncio.to_thread(
+                    revision_de_cadena, raiz, estado.id, entrada.observaciones
+                )
+                for falta in revision.faltantes:
+                    registro.evento("aviso", f"Retrospectiva sin {falta}.")
+            return await correr(
+                preparada, parametros, carpeta, dict(entrada.pendientes), revision
+            )
 
         async def correr_todo() -> None:
             registro.evento("ceremonia", f"Cadena {estado.id}: empieza. Acta: actas/{estado.id}/")

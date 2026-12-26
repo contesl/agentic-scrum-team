@@ -15,6 +15,7 @@ from ceremonia.acta import (
     Compuerta,
     Corrida,
     Estimacion,
+    Propuesta,
     RechazoMotor,
     RegistroPaso,
     ResultadoStory,
@@ -55,6 +56,9 @@ CLAVES_CORRIDA = [
     "compuerta",
     "sprint",
     "rechazos_motor",
+    "propuestas",
+    "propuestas_fuera",
+    "faltantes_revision",
 ]
 ID = "2026-12-05_10-30-00_prueba"
 NOMBRES = {
@@ -723,3 +727,74 @@ def test_markdown_de_compuerta_sprint_y_documento():
     sin = a_dict(nueva_corrida(como_termino="completa"))
     sin["pasos"] = [{**p, "tipo": "documento"} for p in a_dict(corrida)["pasos"]]
     assert "No se produjo el documento." in armar_markdown(sin)
+
+
+# --- spec 010: las propuestas de la retrospectiva (T023) ---
+
+
+def propuesta(**cambios):
+    campos = {
+        "id": "P1",
+        "problema": "Se repite\nla consulta.",
+        "evidencia": ["E3"],
+        "cambio": "Aclararlo.",
+        "archivo": "roles/po/instrucciones.md",
+        "seccion": "Rol",
+        "duenio": "po",
+    } | cambios
+    return Propuesta(**campos)
+
+
+def markdown_con(propuestas, **cambios):
+    corrida = nueva_corrida(propuestas=propuestas, **cambios)
+    return armar_markdown(a_dict(corrida))
+
+
+def test_el_acta_muestra_cada_propuesta_pendiente():
+    texto = markdown_con(
+        [
+            propuesta(),
+            propuesta(id="P2", evidencia=[], sin_evidencia=True, no_valida="dueño no admitido: x"),
+        ],
+        propuestas_fuera=1,
+        faltantes_revision=["métricas (x)"],
+    )
+    assert "## Propuestas" in texto
+    assert (
+        "### P1 — pendiente\n\n- **Problema**: Se repite la consulta.\n- **Evidencia**: E3\n"
+        "- **Cambio**: Aclararlo.\n- **Archivo**: roles/po/instrucciones.md, sección «Rol»\n"
+        "- **Dueño**: po"
+    ) in texto
+    assert "- **Evidencia**: —\n" in texto
+    assert "- **Marcas**: sin evidencia; no válida (dueño no admitido: x)" in texto
+    assert "Quedaron fuera por el máximo: 1." in texto
+    assert "Faltó al armar la revisión: métricas (x)." in texto
+
+
+def test_sin_propuestas_dice_por_que():
+    respondio = RegistroPaso(
+        numero="4",
+        nombre="Acciones",
+        tipo="propuestas",
+        turnos=[Turno(numero=1, agente="sm", resultado="paso", texto="Paso.")],
+    )
+    assert "El equipo no propuso cambios." in markdown_con([], pasos=[respondio])
+    assert "No se llegaron a registrar propuestas." in markdown_con([])
+    rechazo = RechazoMotor(turno=1, agente="sm", pedido="Mejorar.", motivo="falta Cambio")
+    texto = markdown_con([], pasos=[respondio], rechazos_motor=[rechazo])
+    assert "- Turno #1: falta Cambio" in texto and "no propuso cambios" not in texto
+
+
+def test_las_demas_ceremonias_no_tienen_seccion_de_propuestas():
+    datos = a_dict(nueva_corrida())
+    assert datos["propuestas"] is None
+    assert "## Propuestas" not in armar_markdown(datos)
+
+
+def test_el_acta_dice_a_que_se_refiere_cada_codigo():
+    detalles = {"E3": "eslabón 3 de la cadena, Refinement: acta c3/acta.md", "O1": "observación: x"}
+    texto = markdown_con([propuesta(evidencia=["E3", "O1"], detalles=detalles)])
+    assert (
+        "- **Evidencia**: E3 (eslabón 3 de la cadena, Refinement: acta c3/acta.md); "
+        "O1 (observación: x)\n"
+    ) in texto

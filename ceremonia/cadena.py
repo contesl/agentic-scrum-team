@@ -64,6 +64,7 @@ from tablero.configuracion import Identidad
 
 RUTA_CADENA = ruta_agenda(CADENA)
 PLANNING = "planning"
+RETROSPECTIVA = "retrospectiva"  # spec 010: lo único que puede ir después del planning
 VUELTAS = (1, 2)
 # Parámetros de `cadena.yaml`: nombre → (mínimo, valor por defecto de `Parametros`)
 PARAMETROS = (
@@ -234,6 +235,18 @@ def _leer_eslabon(
     )
 
 
+def _exigir_planning_al_final(lista: list, problemas: list[str]) -> None:
+    """`planning` es el último eslabón, o el penúltimo seguido de `retrospectiva` (spec 010)."""
+    nombres = [e.get("ceremonia") if isinstance(e, dict) else None for e in lista]
+    antes = nombres[:-1] if nombres[-1] == RETROSPECTIVA else nombres
+    if not antes or antes[-1] != PLANNING:
+        problemas.append(f"{RUTA_CADENA}: el último eslabón tiene que ser '{PLANNING}'.")
+    elif RETROSPECTIVA in antes:
+        problemas.append(
+            f"{RUTA_CADENA}: '{RETROSPECTIVA}' va una sola vez, después de '{PLANNING}'."
+        )
+
+
 def cargar_cadena(raiz: Path, equipo: Mapping[str, Identidad]) -> ConfigCadena:
     """La configuración validada. Junta todos los problemas en un ErrorConfiguracion."""
     datos = _leer_archivo(raiz)
@@ -253,9 +266,7 @@ def cargar_cadena(raiz: Path, equipo: Mapping[str, Identidad]) -> ConfigCadena:
             leido = _leer_eslabon(numero, eslabon, raiz, equipo, sm, titulos, problemas)
             if leido is not None:
                 eslabones.append(leido)
-        ultimo = lista[-1]
-        if not isinstance(ultimo, dict) or ultimo.get("ceremonia") != PLANNING:
-            problemas.append(f"{RUTA_CADENA}: el último eslabón tiene que ser '{PLANNING}'.")
+        _exigir_planning_al_final(lista, problemas)
     objetivo = datos.get("objetivo")
     if problemas:
         raise ErrorConfiguracion(problemas)
@@ -373,6 +384,8 @@ class EntradaEslabon:
     config: ConfigCadena
     pendientes: Mapping[str, str]  # story → lo que quedó pendiente en el último Refinement
     empezo: Callable[[str], None]  # avisa el id de la corrida cuando empieza
+    # Spec 010: solo para la retrospectiva; `None` si no se pudieron calcular.
+    observaciones: list[str] | None = None
 
 
 CorrerEslabon = Callable[[Eslabon, EntradaEslabon], Awaitable[Corrida]]
@@ -484,6 +497,11 @@ async def correr_cadena(
             tramo.eslabones.append(eslabon_corrido.numero)
             al_cambiar(estado)
 
+            observaciones = None
+            if eslabon.ceremonia == RETROSPECTIVA:
+                with contextlib.suppress(Exception):  # sin tablero la retrospectiva corre igual
+                    observaciones = await observaciones_de(estado, tablero)
+
             def empezo(id: str, e: EslabonCorrido = eslabon_corrido) -> None:
                 e.corridas.append(id)
                 al_cambiar(estado)
@@ -494,6 +512,7 @@ async def correr_cadena(
                 config=config,
                 pendientes=pendientes_del_refinement(estado, carpeta),
                 empezo=empezo,
+                observaciones=observaciones,
             )
             try:
                 corrida = await correr_eslabon(eslabon, entrada)
@@ -563,6 +582,17 @@ async def comprobar_resultado_de(estado: CorridaCadena, tablero: Any) -> None:
     Si algo no cuadra, la cadena queda `terminada_con_observaciones` con la lista completa. Son
     comprobaciones sobre el resultado: no juzgan la calidad de las stories ni las decisiones.
     """
+    estado.observaciones = await observaciones_de(estado, tablero)
+    if estado.observaciones:
+        estado.estado = TERMINADA_CON_OBSERVACIONES
+
+
+async def observaciones_de(estado: CorridaCadena, tablero: Any) -> list[str]:
+    """Las observaciones del resultado hasta ahora, sin cambiar el estado de la cadena.
+
+    Antes del cierre (la retrospectiva, spec 010) el resumen todavía no tiene el sprint: sale del
+    `crear_sprint` aceptado en el historial del Planning.
+    """
     sprint_id = (estado.sprint or {}).get("id")
     planning = next((e for e in reversed(estado.eslabones) if e.ceremonia == PLANNING), None)
     historiales = {
@@ -571,15 +601,22 @@ async def comprobar_resultado_de(estado: CorridaCadena, tablero: Any) -> None:
         for corrida in eslabon.corridas
     }
     historial_planning = historiales.get(planning.corridas[-1], []) if planning else []
+    if sprint_id is None:
+        sprint_id = next(
+            (
+                e.get("elemento")
+                for e in historial_planning
+                if e.get("accion") == "crear_sprint" and e.get("resultado") == "aceptado"
+            ),
+            None,
+        )
     sprint = await tablero.ver_sprint(sprint_id) if sprint_id else None
-    estado.observaciones = comprobar_resultado(
+    return comprobar_resultado(
         features=[f["id"] for f in estado.features],
         sprint=sprint,
         historial_planning=historial_planning,
         historiales=historiales,
     )
-    if estado.observaciones:
-        estado.estado = TERMINADA_CON_OBSERVACIONES
 
 
 async def cerrar_integridad(estado: CorridaCadena, carpeta: Path, tablero: Any) -> None:

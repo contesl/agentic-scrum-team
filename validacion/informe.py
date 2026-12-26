@@ -13,7 +13,7 @@ from pathlib import Path
 
 from ceremonia.acta import _reemplazar
 from validacion.lector import CadenaLeida, leer_cadena
-from validacion.metricas import Metrica, medir
+from validacion.metricas import RETROSPECTIVA, Metrica, cortes, medir
 
 VERSION_INFORME = 1
 _PATRON_STORY = re.compile(r"^US-\d+$")
@@ -56,6 +56,18 @@ def _texto_del_codigo(codigo: dict | None) -> str:
     return texto + (" (con cambios sin commitear)" if codigo.get("cambios_sin_commitear") else "")
 
 
+def _contexto_de_la_retrospectiva(cadena: CadenaLeida) -> dict | None:
+    """Sus cortes y recortes, que no entran en M5 (spec 010, FR-023); None si no la hay."""
+    actas = [e.acta for e in cadena.eslabones_de(RETROSPECTIVA)]
+    if not actas:
+        return None
+    cortadas, bloques = cortes(actas)
+    return {
+        "respuestas_cortadas": cortadas,
+        "bloques_recortados": [b for lista in bloques.values() for b in lista],
+    }
+
+
 # --- metricas.json y metricas.md ---
 
 
@@ -71,6 +83,7 @@ def armar_informe(cadena: CadenaLeida, metricas: list[Metrica]) -> dict:
         "proveedor_modelo": _proveedor_modelo(cadena),
         "stories": contar_stories(cadena),
         "metricas": [asdict(m) for m in metricas],
+        "retrospectiva": _contexto_de_la_retrospectiva(cadena),
     }
 
 
@@ -95,6 +108,22 @@ def _meta(meta: dict | None) -> str:
         simbolo = "≥" if meta["sentido"] == "mayor" else "≤"
         return f"{simbolo} {meta['valor']:g} (fija)"
     return f"{meta['sentido']} es mejor (relativa)"
+
+
+def _lineas_de_propuestas(detalle: dict) -> list[str]:
+    """M9.a: a qué debilidad cuenta cada propuesta y cuáles no cuentan por no válidas."""
+    lineas = []
+    for p in detalle.get("propuestas", []):
+        texto = f"- {p['propuesta']} ({p['grupo'].replace('_', ' ')}): "
+        texto += f"{p['coincide_con'] or 'sin coincidencia'}."
+        if p["tambien_se_parece_a"]:
+            texto += f" También se parece a: {', '.join(p['tambien_se_parece_a'])}."
+        lineas.append(texto)
+    lineas += [
+        f"- {p['propuesta']}: no válida, no cuenta ({p['motivo']})."
+        for p in detalle.get("no_validas", [])
+    ]
+    return ["", *lineas] if lineas else []
 
 
 def armar_markdown(informe: dict) -> str:
@@ -127,9 +156,21 @@ def armar_markdown(informe: dict) -> str:
                 "Aproximación: se calcula con palabras o similitud de texto; no entiende el "
                 "sentido, y la lectura cualitativa la hace una persona."
             )
+        if m["id"] == "M9.a":
+            lineas += _lineas_de_propuestas(m["detalle"])
         if m["detalle"]:
             detalle = json.dumps(m["detalle"], ensure_ascii=False, indent=2)
             lineas += ["", "```json", detalle, "```"]
+    retrospectiva = informe.get("retrospectiva")
+    if retrospectiva:
+        bloques = ", ".join(retrospectiva["bloques_recortados"]) or "ninguno"
+        lineas += [
+            "",
+            "## Contexto de la retrospectiva (no entra en M5)",
+            "",
+            f"- Respuestas cortadas: {retrospectiva['respuestas_cortadas']}",
+            f"- Bloques recortados: {bloques}",
+        ]
     return "\n".join(lineas) + "\n"
 
 

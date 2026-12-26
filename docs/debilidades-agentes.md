@@ -27,6 +27,7 @@ Estados finales cargados el 08/12/2026 con las corridas 2a y 2b (ver `docs/infor
 | D19 | Los riesgos son genéricos y se repiten: R-5 a R-8 de Planning repiten R-1 a R-4 del Refinement; "rendimiento en consultas masivas" para una usuaria única. Las dependencias reales (US-3 necesita US-1, que el QE detectó) no se registraron como dependencia. | instrucciones | Spec 006: sin cambios nuevos en agendas ni instrucciones para esta debilidad (siguen las de la 005); solo se mide mejor | M4b | revisión | lectura a mano de los pares candidatos; sin meta numérica | pares candidatos: 5, 1 y 6 (corrida 1, 2a, 2b). Leídos: los 5 esperados en la corrida 1; en 2b, 2 duplicados reales y 4 falsas alarmas | sin cambio, límite del modelo |
 | D20 | Las preguntas abiertas quedan en los fundamentos con dueño PO y nadie las decide, ni en el Refinement (corridas 2a y 2b). | agenda | Spec 006: Refinement y Planning empiezan con las preguntas con dueño y el TA registra las respuestas; preguntas numeradas; asignar un dueño no las cierra; decisión, o razón y plazo | M8 | relativa | menor que 2a | 3 en 2a; no aplica en 2b; 2 en la corrida 1 | mejorada |
 | D21 | En Planning el SM vuelve a listar como abiertas preguntas ya decididas, con los números corridos. | agenda | La agenda de Planning y el conocimiento del SM piden copiar solo las preguntas de "Preguntas abiertas y riesgos", con su número original, y nada de "Decisiones" | revisión | revisión | revisión de las actas: lectura a mano del paso 1 de Planning (el SM copia solo las preguntas abiertas, con su número original, y no re-lista las decididas); M8 de apoyo, no lo detecta por sí sola | el SM re-listó tres preguntas ya decididas como P2, P3 y P4 (09/12, con M8 = 0) | mejorada |
+| D22 | La retrospectiva no propone mejoras: en Qué no salió bien, Qué cambiaríamos y Acciones todos los agentes pasan. | agenda | Todavía nada. Hipótesis, sin comprobar: las agendas de esos pasos dejan pasar sin exigir una mejora, y un resumen con casi todas las métricas en su meta empuja a conformarse | revisión | revisión | al menos una propuesta en el acta de la retrospectiva, leída a mano | 0 propuestas (26/12) | abierta |
 
 ## Notas
 - Las tres aparecen con el modelo Lite y no con el Flash: parte de la diferencia es el tamaño del modelo y no se va a resolver solo con instrucciones.
@@ -76,3 +77,11 @@ Comprobado con la corrida real (etapa 9). Es una sola corrida:
 - **Estado**: mejorada, con una sola corrida (10/12, `actas/2026-12-10_17-56-35_cadena`): el SM copió solo el riesgo abierto, sin re-listar las preguntas decididas. Residuo: el PO volvió a contestar P1 a P3.
 - **Corrección**: en la agenda y en el conocimiento del SM, copiar solo lo que figura en "Preguntas abiertas y riesgos". No es de código.
 - **Cómo se comprueba**: lectura a mano del paso 1 de Planning en el acta. M8 sirve de apoyo, pero no lo detecta por sí sola: el 09/12 dio 0 con el defecto presente.
+
+## D22 (abierta): la retrospectiva no propone mejoras
+
+- **Qué se vio** (26/12/2026, `actas/2026-12-26_13-46-29_cadena/2026-12-26_14-02-24_retrospectiva/acta.md`): en "Qué salió bien" intervinieron los seis; en "Qué no salió bien", "Qué cambiaríamos" y "Acciones" todos pasaron, y el equipo no propuso ningún cambio.
+- **Había de qué hablar**: la medición de esa cadena muestra M4b = 2 (pares candidatos a riesgo duplicado, sin leer a mano) y el DoR verificado en el tablero en 0,83 (M3b.a).
+- **Hipótesis, sin comprobar**: las agendas de esos pasos dejan pasar sin exigir una mejora, y un resumen con casi todas las métricas en su meta empuja a conformarse.
+- **Estado**: abierta. Una sola corrida. SC-004 de la spec 010 queda como no cumplido.
+- **M9**: no entra en `validacion/debilidades.yaml`, cuyos términos se fijaron antes de la corrida en la que se vio.

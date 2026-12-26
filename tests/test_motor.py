@@ -20,6 +20,7 @@ from ceremonia.motor import (
     limites_efectivos,
     valor_final,
 )
+from ceremonia.retrospectiva import Revision
 
 pytestmark = pytest.mark.anyio
 
@@ -1006,3 +1007,161 @@ async def test_sin_contexto_el_texto_es_el_de_la_spec_003():
             "Si no tenés nada que agregar, respondé exactamente: Paso.",
         ]
     )
+
+
+# --- spec 010: el contexto de la retrospectiva y lo dicho antes (T013) ---
+
+REVISION = Revision(
+    resumen="E0 Fundamentos: completa",
+    metricas="M2 — Casos: 3",
+    observaciones="O1 — algo no cuadra",
+    archivos="roles/po/instrucciones.md: Rol",
+)
+
+
+def agenda_retro(*extra):
+    return agenda(
+        paso("1", "Qué salió bien", "ronda_independiente", participantes=("po", "qe")),
+        paso("2", "Qué cambiaríamos", "discusion", participantes=("po", "qe"), max_vueltas=2),
+        *extra,
+        cierre("9"),
+        features=True,
+        contexto=("resumen", "metricas", "observaciones", "archivos"),
+    )
+
+
+async def correr_retro(agenda_, revision):
+    tablero = tablero_simulado(features=[{"id": "F-1", "titulo": "x", "prioridad": 2}])
+    guion = {"po": ["Bien po.", "Cambio po.", "Paso."], "qe": ["Bien qe.", "Cambio qe.", "Paso."]}
+    hablar = participantes_simulados(guion | {"sm": "Resumen."})
+    corrida = nueva_corrida(agenda_)
+    await ejecutar(agenda_, corrida, hablar, tablero, EQUIPO, revision=revision)
+    hablar.corrida = corrida
+    return hablar
+
+
+async def correr_retro_corrida(agenda_):
+    return (await correr_retro(agenda_, REVISION)).corrida
+
+
+async def test_los_bloques_de_la_revision_llegan_al_primer_turno_de_cada_agente():
+    hablar = await correr_retro(agenda_retro(), REVISION)
+    primero, segundo = textos(hablar, "po")[:2]
+    for esperado in (
+        "## Resumen de la cadena\nE0 Fundamentos: completa",
+        "## Métricas\nM2 — Casos: 3",
+        "## Observaciones del resultado\nO1 — algo no cuadra",
+        "## Archivos que se pueden proponer cambiar\nroles/po/instrucciones.md: Rol",
+    ):
+        assert esperado in primero
+        assert esperado not in segundo
+
+
+async def test_con_un_paso_propuestas_la_discusion_oye_los_pasos_anteriores():
+    acciones = paso("3", "Acciones", "propuestas")
+    hablar = await correr_retro(agenda_retro(acciones), REVISION)
+    _, primera, segunda = textos(hablar, "qe")[:3]
+    assert "Lo dicho en los pasos anteriores:\n- " in primera
+    assert "Bien po." in primera and "Bien qe." in primera
+    assert "Lo dicho en los pasos anteriores:" not in segunda
+
+
+async def test_sin_paso_propuestas_cada_turno_muestra_solo_su_paso():
+    hablar = await correr_retro(agenda_retro(), REVISION)
+    assert not any("pasos anteriores" in texto for _, texto in hablar.recibidos)
+
+
+# --- spec 010: el paso propuestas (T021) ---
+
+PROPUESTA = (
+    "Propuesta:\nProblema: Se repite.\nEvidencia: E0\nCambio: Aclararlo.\n"
+    "Archivo: roles/po/instrucciones.md\nSección: Rol\nDueño: po"
+)
+REVISION_PROPUESTAS = Revision(
+    resumen="E0 Fundamentos: completa",
+    archivos="roles/po/instrucciones.md: Rol",
+    referencias={"E0"},
+    rutas={"roles/po/instrucciones.md"},
+    faltantes=["métricas (no se pudo)"],
+)
+
+
+def agenda_propuestas(max_turnos=50):
+    return agenda(
+        paso("1", "Qué salió bien", "ronda_independiente", participantes=("po", "qe")),
+        paso("2", "Acciones", "propuestas"),
+        cierre("3"),
+        features=True,
+        contexto=("resumen", "metricas", "observaciones", "archivos"),
+        max_propuestas=3,
+        max_turnos=max_turnos,
+    )
+
+
+async def correr_propuestas(*respuestas_sm, max_turnos=50):
+    tablero = tablero_simulado(features=[{"id": "F-1", "titulo": "x", "prioridad": 2}])
+    guion = {"po": ["Bien po."], "qe": ["Bien qe."], "sm": [*respuestas_sm, "Resumen."]}
+    hablar = participantes_simulados(guion)
+    agenda_ = agenda_propuestas(max_turnos)
+    corrida = nueva_corrida(agenda_)
+    await ejecutar(
+        agenda_, corrida, hablar, tablero, EQUIPO, revision=REVISION_PROPUESTAS
+    )
+    return corrida, hablar
+
+
+async def test_el_paso_propuestas_es_un_turno_del_responsable():
+    corrida, hablar = await correr_propuestas(PROPUESTA)
+    acciones = corrida.pasos[1]
+    assert acciones.tipo == "propuestas" and [t.agente for t in acciones.turnos] == ["sm"]
+    [propuesta] = corrida.propuestas
+    assert propuesta.id == "P1" and not propuesta.sin_evidencia and propuesta.no_valida is None
+    assert corrida.propuestas_fuera == 0 and corrida.rechazos_motor == []
+    assert corrida.faltantes_revision == ["métricas (no se pudo)"]
+    pedido, final = textos(hablar, "sm")
+    for esperado in (
+        "## Resumen de la cadena\nE0 Fundamentos: completa",
+        "## Archivos que se pueden proponer cambiar",
+        "Lo dicho en los pasos anteriores:\n- ",
+        "Bien qe.",
+        "Propuesta:\nProblema: <qué se vio>",
+        "como máximo 3",
+    ):
+        assert esperado in pedido
+    assert "Propuestas registradas" in final and "- P1 (po): Se repite." in final
+    assert "Resultado de la ceremonia" not in final
+    assert corrida.como_termino == "completa"
+
+
+async def test_si_no_quedo_ninguna_se_pide_una_sola_correccion():
+    corrida, hablar = await correr_propuestas("Mejoraría todo.", PROPUESTA)
+    assert [t.agente for t in corrida.pasos[1].turnos] == ["sm", "sm"]
+    assert [p.id for p in corrida.propuestas] == ["P1"]
+    assert "No quedó ninguna propuesta" in textos(hablar, "sm")[1]
+    [rechazo] = corrida.rechazos_motor
+    assert rechazo.agente == "sm" and rechazo.turno == corrida.pasos[1].turnos[0].numero
+    assert rechazo.pedido == "Mejoraría todo." and "Propuesta:" in rechazo.motivo
+
+
+async def test_dos_respuestas_invalidas_no_rompen_la_ceremonia():
+    corrida, _ = await correr_propuestas("Mejoraría todo.", "Propuesta:\nProblema: x")
+    assert corrida.propuestas == [] and len(corrida.rechazos_motor) == 2
+    assert corrida.rechazos_motor[1].motivo == "falta Cambio, Archivo, Sección, Dueño"
+    assert len(corrida.pasos[1].turnos) == 2 and corrida.como_termino == "completa"
+
+
+async def test_paso_no_pide_correccion():
+    corrida, hablar = await correr_propuestas("Paso.")
+    assert corrida.propuestas == [] and corrida.rechazos_motor == []
+    assert "- Ninguna." in textos(hablar, "sm")[1]
+
+
+async def test_sin_turnos_el_paso_propuestas_no_se_ejecuta():
+    corrida, _ = await correr_propuestas(max_turnos=3)
+    assert corrida.pasos[1].termino_por == "no_ejecutado" and corrida.pasos[1].turnos == []
+    assert corrida.propuestas == [] and corrida.como_termino == "timebox"
+
+
+async def test_una_ceremonia_sin_paso_propuestas_no_las_tiene():
+    corrida = await correr_retro_corrida(agenda_retro())
+    assert corrida.propuestas is None

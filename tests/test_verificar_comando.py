@@ -379,3 +379,14 @@ def test_cadena_real_integra_y_cada_alteracion_se_detecta(
     assert codigo == 1 and f"modificado: {acta.relative_to(carpeta).as_posix()}" in salida
     acta.write_bytes(original)
     assert verificar_equipo(proyecto, capsys, id)[0] == 0
+
+
+def test_las_decisiones_sobre_propuestas_se_informan_aparte(raiz, almacen, capsys):
+    carpeta = cerrar_cadena(raiz, "c1", almacen)
+    (carpeta / "decisiones.json").write_text("{}", encoding="utf-8")
+    codigo, salida = verificar_equipo(raiz, capsys, "c1")
+    assert codigo == 0 and "Cadena c1 íntegra: 5 archivos verificados." in salida
+    assert (
+        "Ignorado (decisiones del usuario, sin huella; la copia está en el historial): "
+        "decisiones.json."
+    ) in salida

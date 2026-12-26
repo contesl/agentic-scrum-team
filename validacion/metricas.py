@@ -9,6 +9,10 @@ import re
 import unicodedata
 from dataclasses import dataclass, field
 from datetime import datetime
+from functools import cache
+from pathlib import Path
+
+import yaml
 
 from validacion.lector import CadenaLeida
 
@@ -50,6 +54,8 @@ METAS: dict[str, dict] = {
     "M3b.c": {"tipo": "relativa", "valor": None, "sentido": "mayor"},
     "M8": {"tipo": "relativa", "valor": None, "sentido": "menor"},
     "M4b": {"tipo": "informativa", "valor": None, "sentido": "menor"},
+    "M9.a": {"tipo": "informativa", "valor": None, "sentido": "mayor"},
+    "M9.b": {"tipo": "informativa", "valor": None, "sentido": "mayor"},
 }
 
 
@@ -562,14 +568,13 @@ def m4b(cadena: CadenaLeida) -> Metrica:
 M5_NOMBRE = "Contexto recortado"
 M5_DEFINICION = (
     'Respuestas cortadas (turnos con "Respuesta cortada") más ceremonias con contexto recortado '
-    "por el límite. El objetivo es cero."
+    "por el límite. El objetivo es cero. No cuenta la retrospectiva."
 )
+RETROSPECTIVA = "retrospectiva"
 
 
-def m5(cadena: CadenaLeida) -> Metrica:
-    actas = [e.acta for e in cadena.eslabones if e.acta is not None]
-    if not actas:
-        return _sin_datos("M5", M5_NOMBRE, M5_DEFINICION, "no hay actas de eslabones para medir")
+def cortes(actas: list[dict]) -> tuple[int, dict[str, list]]:
+    """Respuestas cortadas y bloques recortados (ceremonia → bloques) de esas actas."""
     cortadas = sum(
         1
         for acta in actas
@@ -578,6 +583,16 @@ def m5(cadena: CadenaLeida) -> Metrica:
         if "Respuesta cortada" in (turno.get("texto") or "")
     )
     bloques = {a["id"]: list(a["contexto_recortado"]) for a in actas if a["contexto_recortado"]}
+    return cortadas, bloques
+
+
+def m5(cadena: CadenaLeida) -> Metrica:
+    actas = [
+        e.acta for e in cadena.eslabones if e.acta is not None and e.ceremonia != RETROSPECTIVA
+    ]
+    if not actas:
+        return _sin_datos("M5", M5_NOMBRE, M5_DEFINICION, "no hay actas de eslabones para medir")
+    cortadas, bloques = cortes(actas)
     detalle = {
         "respuestas_cortadas": cortadas,
         "ceremonias_con_contexto_recortado": len(bloques),
@@ -760,9 +775,156 @@ def m8(cadena: CadenaLeida) -> Metrica:
     return _metrica("M8", M8_NOMBRE, M8_DEFINICION, sin_decidir, {"preguntas": detalle}, **extra)
 
 
+# --- M9: debilidades conocidas que encontró la retrospectiva (spec 010) ---
+
+RUTA_DE_DEBILIDADES = Path(__file__).with_name("debilidades.yaml")
+M9A_NOMBRE = "Debilidades conocidas, con evidencia de actas"
+M9A_DEFINICION = (
+    "Las métricas que ve el equipo se diseñaron a partir de las debilidades conocidas. Aquí "
+    "cuentan solo las propuestas que además citan un acta, que es lo más cercano a haber visto el "
+    "problema. Que el acta exista no prueba que diga lo que la propuesta afirma: se lee a mano."
+)
+M9B_NOMBRE = "Debilidades conocidas, solo con métricas u observaciones"
+M9B_DEFINICION = (
+    "Propuestas que se apoyan solo en métricas u observaciones ya calculadas. Muestran que el "
+    "equipo leyó la medición, no que haya encontrado la debilidad. No cuentan para SC-004."
+)
+M9_SIN_DATOS = "sin datos: la cadena no tiene una retrospectiva terminada con propuestas"
+
+
+@cache
+def leer_debilidades() -> dict[str, list[list[str]]]:
+    """id → grupos de términos. No lo lee ningún agente: solo la medición."""
+    datos = yaml.safe_load(RUTA_DE_DEBILIDADES.read_text(encoding="utf-8"))
+    return {id: fila["grupos"] for id, fila in datos.items()}
+
+
+def coincidencia(texto: str, grupos: list[list[str]]) -> list[str] | None:
+    """Todos los términos hallados, o None si a algún grupo no le aparece ninguno."""
+    normalizado = normalizar(texto)
+    hallados: list[str] = []
+    for grupo in grupos:
+        del_grupo = [t for t in grupo if _aparece(normalizar(t), normalizado)]
+        if not del_grupo:
+            return None
+        hallados += [t for t in del_grupo if t not in hallados]
+    return hallados
+
+
+def _aparece(termino: str, texto: str) -> bool:
+    """Al principio de una palabra; con tres letras o menos, la palabra entera."""
+    fin = r"\b" if len(termino) <= 3 else ""
+    return re.search(rf"\b{re.escape(termino)}{fin}", texto) is not None
+
+
+def _por_cercania(terminos: dict[str, list[str]]) -> list[str]:
+    """La que coincide con más términos primero; en un empate, la de número menor."""
+    return sorted(terminos, key=lambda id: (-len(terminos[id]), int(id[1:])))
+
+
+def _propuestas_clasificadas(cadena: CadenaLeida) -> list[dict] | None:
+    """Cada propuesta con su grupo y su debilidad; None si no hay retrospectiva que leer."""
+    terminados = [e for e in cadena.eslabones if e.acta is not None and e.estado == "terminado"]
+    registradas = [
+        e.acta["propuestas"]
+        for e in terminados
+        if e.ceremonia == RETROSPECTIVA and e.acta.get("propuestas") is not None
+    ]
+    if not registradas:
+        return None
+    actas = {f"e{e.numero}" for e in terminados if e.ceremonia != RETROSPECTIVA}
+    clasificadas = []
+    for propuesta in (p for lista in registradas for p in lista):
+        evidencia = propuesta.get("evidencia") or []
+        if propuesta.get("no_valida"):
+            grupo = "no_valida"
+        elif propuesta.get("sin_evidencia") or not evidencia:
+            grupo = "sin_evidencia"
+        elif any(normalizar(r) in actas for r in evidencia):
+            grupo = "actas"
+        else:
+            grupo = "sin_actas"
+        texto = f"{propuesta['problema']} {propuesta['cambio']}"
+        terminos = {
+            id: hallados
+            for id, grupos in leer_debilidades().items()
+            if (hallados := coincidencia(texto, grupos)) is not None
+        }
+        orden = _por_cercania(terminos)
+        principal = orden[0] if orden else None
+        clasificadas.append(
+            {
+                **propuesta,
+                "grupo": grupo,
+                "debilidad": principal,
+                "terminos": terminos.get(principal, []),
+                "otras": sorted(orden[1:], key=lambda id: int(id[1:])),
+            }
+        )
+    return clasificadas
+
+
+def _coincidencias_del_grupo(clasificadas: list[dict], grupo: str) -> list[dict]:
+    return [
+        {
+            "debilidad": p["debilidad"],
+            "propuesta": p["id"],
+            "evidencia": p["evidencia"],
+            "terminos": p["terminos"],
+            "problema": p["problema"],
+        }
+        for p in clasificadas
+        if p["grupo"] == grupo and p["debilidad"]
+    ]
+
+
+def m9a(cadena: CadenaLeida) -> Metrica:
+    extra = {"aproximacion": True}
+    clasificadas = _propuestas_clasificadas(cadena)
+    if clasificadas is None:
+        return _sin_datos("M9.a", M9A_NOMBRE, M9A_DEFINICION, M9_SIN_DATOS, **extra)
+    coincidencias = _coincidencias_del_grupo(clasificadas, "actas")
+    detalle = {
+        "coincidencias": coincidencias,
+        "propuestas": [
+            {
+                "propuesta": p["id"],
+                "grupo": p["grupo"],
+                "coincide_con": p["debilidad"],
+                "tambien_se_parece_a": p["otras"],
+            }
+            for p in clasificadas
+            if p["grupo"] != "no_valida"
+        ],
+        "no_validas": [
+            {"propuesta": p["id"], "motivo": p["no_valida"], "problema": p["problema"]}
+            for p in clasificadas
+            if p["grupo"] == "no_valida"
+        ],
+    }
+    valor = len({c["debilidad"] for c in coincidencias})
+    return _metrica("M9.a", M9A_NOMBRE, M9A_DEFINICION, valor, detalle, **extra)
+
+
+def m9b(cadena: CadenaLeida) -> Metrica:
+    extra = {"aproximacion": True}
+    clasificadas = _propuestas_clasificadas(cadena)
+    if clasificadas is None:
+        return _sin_datos("M9.b", M9B_NOMBRE, M9B_DEFINICION, M9_SIN_DATOS, **extra)
+    con_actas = {c["debilidad"] for c in _coincidencias_del_grupo(clasificadas, "actas")}
+    coincidencias = [
+        c
+        for c in _coincidencias_del_grupo(clasificadas, "sin_actas")
+        if c["debilidad"] not in con_actas
+    ]
+    valor = len({c["debilidad"] for c in coincidencias})
+    detalle = {"coincidencias": coincidencias}
+    return _metrica("M9.b", M9B_NOMBRE, M9B_DEFINICION, valor, detalle, **extra)
+
+
 # --- todas juntas ---
 
-METRICAS = (m1, m2, m3, m4, m5, m6, m7, m3b_a, m3b_b, m3b_c, m4b, m8)
+METRICAS = (m1, m2, m3, m4, m5, m6, m7, m3b_a, m3b_b, m3b_c, m4b, m8, m9a, m9b)
 
 
 def medir(cadena: CadenaLeida, referencia: CadenaLeida | None = None) -> list[Metrica]:

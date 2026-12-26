@@ -181,7 +181,7 @@ R = "ceremonias/prueba.yaml"
         (
             lambda d: d["pasos"][1].update(tipo="debate"),
             f"{R}, paso 2 (\"Ajuste\"): tipo 'debate' desconocido. Tipos válidos: exposicion, "
-            "discusion, ronda_independiente, por_story, cierre, documento, pull.",
+            "discusion, ronda_independiente, por_story, cierre, documento, pull, propuestas.",
         ),
         (
             lambda d: d["pasos"][0].update(responsable="pm"),
@@ -482,6 +482,10 @@ CONTEXTOS = (
     "compuerta",
     "sprint",
     "cerradas",
+    "resumen",
+    "metricas",
+    "observaciones",
+    "archivos",
 )
 
 
@@ -752,3 +756,68 @@ def test_refinement_real_abre_la_segunda_ronda_desde_1_y_ve_las_cerradas():
     agenda = agenda_real()
     assert agenda.segunda_ronda_desde == 1
     assert "cerradas" in agenda.contexto
+
+
+# --- spec 010: contextos de la retrospectiva y paso propuestas (T002) ---
+
+ACCIONES = {
+    "nombre": "Acciones",
+    "tipo": "propuestas",
+    "responsable": "sm",
+    "se_espera": "Proponé.",
+}
+
+
+def con_acciones(cambio=lambda d: None):
+    def aplicar(d):
+        d["pasos"].insert(-1, copy.deepcopy(ACCIONES))
+        d["max_propuestas"] = 3
+        cambio(d)
+
+    return con(aplicar)
+
+
+def test_acepta_los_contextos_de_la_retrospectiva(proyecto):
+    nombres = ["resumen", "metricas", "observaciones", "archivos"]
+    agenda = cargar(proyecto, con(lambda d: d.update(contexto=nombres)))
+    assert agenda.contexto == tuple(nombres)
+    assert agenda.max_propuestas is None
+
+
+def test_paso_propuestas_participa_solo_el_responsable(proyecto):
+    agenda = cargar(proyecto, con_acciones())
+    acciones = agenda.pasos[-2]
+    assert (acciones.tipo, acciones.participantes) == ("propuestas", ("sm",))
+    assert agenda.max_propuestas == 3
+
+
+@pytest.mark.parametrize(
+    ("cambio", "esperado"),
+    [
+        (
+            lambda d: d["pasos"][-2].update(participantes=["po"]),
+            "un paso propuestas no lleva 'participantes'",
+        ),
+        (lambda d: d["pasos"][-2].pop("se_espera"), "falta 'se_espera'"),
+        (lambda d: d["pasos"][-2].pop("responsable"), "falta 'responsable'"),
+        (
+            lambda d: d["pasos"].insert(-1, {**ACCIONES, "nombre": "Más acciones"}),
+            "solo puede haber un paso propuestas",
+        ),
+        (
+            lambda d: d["pasos"][2]["pasos"].append(copy.deepcopy(ACCIONES)),
+            "no puede haber un paso propuestas dentro de un por_story",
+        ),
+        (lambda d: d.pop("max_propuestas"), "falta 'max_propuestas'"),
+        (
+            lambda d: d.update(max_propuestas=0),
+            "'max_propuestas' tiene que ser un número entero, 1 o más.",
+        ),
+        (
+            lambda d: d.update(max_propuestas="tres"),
+            "'max_propuestas' tiene que ser un número entero, 1 o más.",
+        ),
+    ],
+)
+def test_errores_del_paso_propuestas(proyecto, cambio, esperado):
+    assert any(esperado in p for p in problemas(proyecto, con_acciones(cambio)))

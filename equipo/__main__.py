@@ -1,7 +1,8 @@
-"""Comandos del usuario: python -m equipo levantar | detener | mensaje | ceremonia | cadena."""
+"""Comandos del usuario: python -m equipo levantar | detener | mensaje | ceremonia | cadena…"""
 
 import argparse
 import asyncio
+import json
 import os
 import re
 import subprocess
@@ -12,7 +13,14 @@ from pathlib import Path
 from agente.cliente_a2a import ErrorConsulta, enviar
 from agente.configuracion import EQUIPO_YAML, leer_direcciones
 from agente.entorno import ErrorConfiguracion, cargar_entorno
-from ceremonia.acta import COMO_TERMINO_TEXTO, EN_CURSO, INTERRUMPIDA, leer_acta
+from ceremonia.acta import (
+    COMO_TERMINO_TEXTO,
+    EN_CURSO,
+    INTERRUMPIDA,
+    evidencia_de,
+    leer_acta,
+    marcas_de,
+)
 from ceremonia.acta_cadena import (
     CORTADA,
     ESPERANDO_APROBACION,
@@ -32,8 +40,16 @@ from ceremonia.huellas import (
     huella_de,
     verificar_huellas,
 )
+from ceremonia.retrospectiva import (
+    ErrorPropuestas,
+    PropuestasDeCadena,
+    buscar_decision,
+    escribir_decision,
+    leer_decisiones,
+    propuestas_de_cadena,
+)
 from equipo import lanzador
-from tablero.configuracion import validar_ceremonia
+from tablero.configuracion import IDENTIDAD_USUARIO, validar_ceremonia
 from validacion.informe import (
     armar_markdown_comparacion,
     comparar,
@@ -289,7 +305,24 @@ def _linea_eslabon(estado: dict, eslabon: dict, como: str) -> str:
     return f"[{eslabon['numero']}/{ultimo}] {eslabon['titulo']} — {como}"
 
 
-def _mostrar_resumen_cadena(estado: dict) -> None:
+def _avisar_pendientes(raiz: Path, id: str) -> None:
+    """Si la retrospectiva dejó propuestas sin decidir, dice cuántas y cómo verlas."""
+    try:
+        dejadas = propuestas_de_cadena(raiz / CARPETA_ACTAS, id)
+        decisiones = leer_decisiones(raiz / CARPETA_ACTAS / id)
+    except ErrorPropuestas:
+        return
+    pendientes = sum(
+        1
+        for p in dejadas.propuestas
+        if buscar_decision(decisiones, dejadas.corrida, p["id"]) is None
+    )
+    if pendientes:
+        que = "propuesta pendiente" if pendientes == 1 else "propuestas pendientes"
+        print(f"{pendientes} {que}: uv run python -m equipo propuestas ver {id}")
+
+
+def _mostrar_resumen_cadena(raiz: Path, estado: dict) -> None:
     id = estado["id"]
     if estado["estado"] == TERMINADA:
         print(f"Cadena {id} terminada.")
@@ -335,6 +368,7 @@ def _mostrar_resumen_cadena(estado: dict) -> None:
         corte = next((e for e in estado["eslabones"] if e["estado"] != "terminado"), None)
         donde = f" en el eslabón {corte['numero']}" if corte else ""
         print(f"Cadena {id} cortada{donde}. Para seguir: uv run python -m equipo cadena continuar")
+    _avisar_pendientes(raiz, id)
     print(f"Resumen: {CARPETA_ACTAS}/{id}/resumen.md", flush=True)
 
 
@@ -377,7 +411,7 @@ def seguir_cadena(raiz: Path, id: str, url: str, nombre: str, tiempo: float) -> 
                                 como += f" ({eslabon['motivo']})"
                             print(_linea_eslabon(estado, eslabon, como), flush=True)
                 if estado["estado"] != CADENA_EN_CURSO:
-                    _mostrar_resumen_cadena(estado)
+                    _mostrar_resumen_cadena(raiz, estado)
                     if estado["estado"] == ESPERANDO_APROBACION:
                         return CODIGO_ESPERANDO
                     return 0 if estado["estado"] == TERMINADA else 1
@@ -529,6 +563,133 @@ def cadena(
     )
 
 
+# --- propuestas (spec 010, contracts/comandos.md): la persona decide, nada se edita solo ---
+
+ACCIONES_PROPUESTAS = ("ver", "aprobar", "descartar")
+DECIDIDA = {"aprobar": "aprobada", "descartar": "descartada"}
+
+
+def _ver_propuestas(id: str, dejadas: PropuestasDeCadena, decisiones: list[dict]) -> None:
+    print(f"Propuestas de la cadena {id} (retrospectiva {dejadas.corrida}):")
+    for p in dejadas.propuestas:
+        decision = buscar_decision(decisiones, dejadas.corrida, p["id"])
+        estado = f"{decision['decision']} el {decision['momento']}" if decision else "pendiente"
+        print(f"\n{p['id']} — {estado}")
+        if decision and decision.get("motivo"):
+            print(f"  Motivo: {decision['motivo']}")
+        if marcas_de(p):
+            print(f"  Marcas: {'; '.join(marcas_de(p))}")
+        campos = {
+            "Dueño": p["duenio"],
+            "Archivo": f"{p['archivo']}, sección «{p['seccion']}»",
+            "Problema": p["problema"],
+            "Evidencia": "\n".join(evidencia_de(p)) or "—",
+            "Cambio": p["cambio"],
+        }
+        for nombre, valor in campos.items():
+            print(f"  {nombre}: " + "\n      ".join(valor.splitlines()))
+    if not dejadas.propuestas:
+        print("\nEl equipo no propuso cambios.")
+    if dejadas.fuera:
+        print(f"\nQuedaron fuera por el máximo: {dejadas.fuera}.")
+    if dejadas.faltantes:
+        print(f"Faltó al armar la revisión: {'; '.join(dejadas.faltantes)}.")
+
+
+def _decidir_propuesta(
+    raiz: Path,
+    accion: str,
+    id: str,
+    dejadas: PropuestasDeCadena,
+    propuesta: str,
+    motivo: str | None,
+) -> int:
+    """Registra la decisión en el historial (`tablero.admin`) y la copia en `decisiones.json`."""
+    elegida = next((p for p in dejadas.propuestas if p["id"] == propuesta), None)
+    if elegida is None:
+        print(f"No existe la propuesta {propuesta}.", file=sys.stderr)
+        return 1
+    if accion == "aprobar" and elegida.get("no_valida"):
+        print(
+            f"{propuesta} no es válida ({elegida['no_valida']}): solo se puede descartar.",
+            file=sys.stderr,
+        )
+        return 1
+    carpeta = raiz / CARPETA_ACTAS / id
+    previa = buscar_decision(leer_decisiones(carpeta), dejadas.corrida, propuesta)
+    if previa is not None:  # una decisión es final, aunque se haya vaciado el tablero
+        if previa["decision"] != DECIDIDA[accion]:
+            print(
+                f"{propuesta} ya está {previa['decision']}: no se puede cambiar.", file=sys.stderr
+            )
+            return 1
+        print(f"{propuesta} ya estaba {previa['decision']}: no se escribió otra.")
+        return 0
+
+    argumentos = [sys.executable, "-m", "tablero.admin", "decision-propuesta", accion, id]
+    argumentos += ["--corrida", dejadas.corrida, "--propuesta", propuesta]
+    if motivo:
+        argumentos.append(f"--motivo={motivo}")
+    repo = str(Path(__file__).resolve().parent.parent)
+    proceso = subprocess.run(
+        argumentos,
+        cwd=raiz,
+        env={**os.environ, "PYTHONUTF8": "1", "PYTHONPATH": repo},
+        capture_output=True,
+        encoding="utf-8",
+        errors="replace",
+    )
+    if proceso.returncode not in (0, CODIGO_YA_REGISTRADA):
+        print((proceso.stderr or proceso.stdout).strip(), file=sys.stderr)
+        return 1
+    registrada = json.loads(proceso.stdout.splitlines()[0])
+    escribir_decision(
+        carpeta,
+        {
+            "corrida": dejadas.corrida,
+            "propuesta": propuesta,
+            "decision": DECIDIDA[accion],
+            "motivo": registrada["motivo"],
+            "quien": IDENTIDAD_USUARIO.agente,
+            "momento": registrada["momento"],
+        },
+    )
+    if proceso.returncode == CODIGO_YA_REGISTRADA:
+        print(f"La decisión ya estaba en el historial: se repuso en {CARPETA_ACTAS}/{id}/.")
+    else:
+        print(f"Decisión registrada: {accion} la propuesta {propuesta} de la cadena {id}.")
+    if accion == "aprobar":
+        print(
+            f"Aplicala a mano: editá {elegida['archivo']}, sección «{elegida['seccion']}», y "
+            "registrá el cambio en docs/cambios-validacion.md. El sistema no edita nada."
+        )
+    return 0
+
+
+def propuestas(raiz: Path, accion: str, id: str, propuesta: str | None, motivo: str | None) -> int:
+    problemas = []
+    if accion == "ver" and propuesta is not None:
+        problemas.append("ver no lleva propuesta: uv run python -m equipo propuestas ver <id>.")
+    if accion != "ver" and propuesta is None:
+        problemas.append(f"Indicá la propuesta: propuestas {accion} <id> P-n.")
+    if motivo is not None and accion != "descartar":
+        problemas.append("El motivo va solo con descartar.")
+    motivo = (motivo or "").strip() or None
+    if accion == "descartar" and propuesta is not None and motivo is None:
+        problemas.append('Indicá el motivo: propuestas descartar <id> P-n "<motivo>".')
+    if problemas:
+        raise ErrorConfiguracion(problemas)
+    try:
+        dejadas = propuestas_de_cadena(raiz / CARPETA_ACTAS, id)
+        if accion == "ver":
+            _ver_propuestas(id, dejadas, leer_decisiones(raiz / CARPETA_ACTAS / id))
+            return 0
+        return _decidir_propuesta(raiz, accion, id, dejadas, propuesta.upper(), motivo)
+    except ErrorPropuestas as error:
+        print(error, file=sys.stderr)
+        return 1
+
+
 # --- verificar (spec 009, contracts/comandos.md): solo lee ---
 
 
@@ -554,6 +715,11 @@ def verificar(raiz: Path, id: str) -> int:
         print(
             "Ignorados (derivados de las actas, se regeneran con equipo medir): "
             f"{', '.join(resultado.ignorados)}."
+        )
+    if resultado.decisiones:
+        print(
+            "Ignorado (decisiones del usuario, sin huella; la copia está en el historial): "
+            "decisiones.json."
         )
     # El ancla del historial la compara `tablero.admin`, que es quien lee la base.
     repo = str(Path(__file__).resolve().parent.parent)
@@ -659,6 +825,13 @@ def _parser() -> argparse.ArgumentParser:
         "verificar", help="comprueba que las actas de una cadena cerrada no se alteraron"
     )
     verificar_.add_argument("id", metavar="id_cadena", help="cadena a verificar")
+    propuestas_ = subcomandos.add_parser(
+        "propuestas", help="ver y decidir las propuestas de la retrospectiva de una cadena"
+    )
+    propuestas_.add_argument("accion", choices=ACCIONES_PROPUESTAS)
+    propuestas_.add_argument("id", metavar="id_cadena")
+    propuestas_.add_argument("propuesta", nargs="?", metavar="P-n")
+    propuestas_.add_argument("motivo", nargs="?", help="con descartar: el motivo, entre comillas")
     cadena_ = subcomandos.add_parser(
         "cadena", help="el SM corre la cadena de preparación del sprint"
     )
@@ -690,6 +863,8 @@ def main(argv: list[str] | None = None, raiz: Path = Path(".")) -> int:
             return ceremonia(raiz, args.nombre, args.stories, args.detener)
         if args.comando == "verificar":
             return verificar(raiz, args.id)
+        if args.comando == "propuestas":
+            return propuestas(raiz, args.accion, args.id, args.propuesta, args.motivo)
         if args.comando == "medir":
             return medir(raiz, args.ids, args.contra)
         if args.comando == "cadena":

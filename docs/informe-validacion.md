@@ -178,3 +178,30 @@ Base: antes de cualquier corrección. 005 y 006: después de las correcciones de
 | M5 contexto recortado | Bajo | 6 | 0 | 0 | 0 | 0 | 0 | 0 |
 | M6 segunda ronda del poker | Alto | 0,00 | 1,00 | 1,00 | n/a | 1,00 | 1,00 | 1,00 |
 | M8 preguntas del PO sin decidir | Bajo | 2 | 3 | — | 0 | 0 | 0 | 0 |
+
+## Corrida con retrospectiva (spec 010, 26/12/2026)
+
+Una sola corrida, con los términos de M9 commiteados antes (`validacion/debilidades.yaml`, commit `2ecf501`). Cadena `2026-12-26_13-46-29_cadena`, `gemini-3.5-flash-lite` en su plan gratuito, la misma Feature y los mismos requerimientos, sobre el commit `25999bf`. El acta dice "con cambios sin commitear" por un documento de `docs/entradas-specs/` que no interviene en la corrida. No entra en la tabla de las siete corridas de arriba.
+
+**Resultado de la cadena:** terminada, sin observaciones, nueve eslabones. Las 3 stories llegaron a Ready y quedaron comprometidas en el Sprint 1 (16 de 24 puntos). `equipo verificar`: íntegra (25 archivos).
+
+| M1 | M2 | M3 | M3b.a | M3b.b | M3b.c | M4 | M4b | M5 | M6 | M7 | M8 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1,00 | 1,00 | 0,90 | 0,83 | 1,00 | 1,00 | 0 | 2 | 0 | 1,00 | 0 | 0 |
+
+**Retrospectiva:** completa, 20 turnos de 22, sin contexto recortado ni respuestas cortadas. **El equipo no propuso ningún cambio.** En "Qué salió bien" intervinieron los seis; en "Qué no salió bien", en "Qué cambiaríamos" y en "Acciones" todos pasaron. El cierre del Scrum Master pide mantener la forma de trabajar y dice que no queda nada pendiente.
+
+| Criterio | Resultado |
+|---|---|
+| **M9.a** (con evidencia de actas) | 0 |
+| **M9.b** (solo con métricas u observaciones) | 0 |
+| **SC-004** (al menos una propuesta con acta que coincida con una debilidad conocida) | **No se cumple** |
+| SC-002 (propuestas completas, no más de 3) | No hay propuestas que revisar |
+| SC-007 (entra en la cuota de 500 pedidos) | Se cumple: unos 270, 20 de ellos de la retrospectiva |
+
+Los pedidos son una estimación desde los logs (175 mensajes respondidos más 96 usos de herramientas), sin contar reintentos.
+
+**Lectura a mano.** No hay coincidencias que confirmar. Las dos métricas en 0 salen de que no hubo propuestas, no de propuestas que no coincidieran: esta corrida no dice nada sobre si la coincidencia de M9 funciona con texto de un modelo real. Lo que el equipo dijo que salió bien cita E3, E7 y las métricas M1, M3 y M6. Nadie nombró nada para mejorar, aunque la medición final muestra 2 pares candidatos a duplicado (M4b) y M3b.a en 0,83.
+
+**Qué no se sabe.** La causa no está comprobada. Una hipótesis es que las agendas de los pasos 2 y 3 dejan pasar sin exigir una mejora, y que un resumen con casi todas las métricas en su meta empuja a conformarse. Según la constitución, lo primero a revisar serían la agenda (`ceremonias/retrospectiva.yaml`) y las instrucciones, y comprobarlo pide otra corrida. Queda registrada como D22, abierta, en `docs/debilidades-agentes.md`.
+

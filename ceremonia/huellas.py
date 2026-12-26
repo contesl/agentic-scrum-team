@@ -7,7 +7,8 @@ texto que se escribe: `escribir_acta_cadena` la agrega al cerrar. La verificaci�
 y no regenera nada, así que no depende de la versión del código que escribió el resumen.
 `metricas.json`, `metricas.md`, `comparacion.json` y `comparacion.md`, en la raíz de la carpeta,
 quedan fuera: son derivados de las actas y `equipo medir` los regenera, también después de cerrar la
-cadena.
+cadena. `decisiones.json` (spec 010), también en la raíz, queda fuera: la persona decide sobre las
+propuestas después del cierre; su copia a prueba de alteraciones está en el historial del tablero.
 """
 
 import hashlib
@@ -17,6 +18,7 @@ from pathlib import Path
 CADENA_JSON = "cadena.json"
 RESUMEN = "resumen.md"
 DERIVADOS = ("metricas.json", "metricas.md", "comparacion.json", "comparacion.md")
+DECISIONES = "decisiones.json"
 FINALES = ("terminada", "terminada_con_observaciones", "descartada")
 
 # ResultadoHuellas.estado
@@ -43,7 +45,7 @@ def _huellas(carpeta: Path, excluir: set[str]) -> dict[str, str]:
 def calcular_huellas(carpeta: Path) -> dict[str, str]:
     """Las huellas de todos los archivos de la cadena, menos `cadena.json` y el `resumen.md` que hay
     en disco (los dos se reescriben en la misma operación que cierra la cadena) y los derivados."""
-    return _huellas(carpeta, {CADENA_JSON, RESUMEN, *DERIVADOS})
+    return _huellas(carpeta, {CADENA_JSON, RESUMEN, DECISIONES, *DERIVADOS})
 
 
 @dataclass
@@ -54,6 +56,7 @@ class ResultadoHuellas:
         default_factory=list
     )  # (modificado|falta|agregado, ruta)
     ignorados: list[str] = field(default_factory=list)  # derivados presentes, sin comparar
+    decisiones: bool = False  # hay un decisiones.json, sin comparar
 
 
 def verificar_huellas(carpeta: Path, datos: dict) -> ResultadoHuellas:
@@ -65,7 +68,7 @@ def verificar_huellas(carpeta: Path, datos: dict) -> ResultadoHuellas:
         return ResultadoHuellas(ANTERIOR)
     # Una cadena medida antes de cerrarse puede tener los derivados entre sus huellas.
     guardadas = {ruta: valor for ruta, valor in guardadas.items() if ruta not in DERIVADOS}
-    actuales = _huellas(carpeta, {CADENA_JSON, *DERIVADOS})
+    actuales = _huellas(carpeta, {CADENA_JSON, DECISIONES, *DERIVADOS})
     problemas = []
     for ruta in sorted(guardadas):
         if ruta not in actuales:
@@ -76,4 +79,5 @@ def verificar_huellas(carpeta: Path, datos: dict) -> ResultadoHuellas:
     estado = ALTERADA if problemas else INTEGRA
     verificados = len(guardadas) - sum(1 for t, _ in problemas if t != "agregado")
     ignorados = [ruta for ruta in DERIVADOS if (carpeta / ruta).is_file()]
-    return ResultadoHuellas(estado, verificados, problemas, ignorados)
+    decisiones = (carpeta / DECISIONES).is_file()
+    return ResultadoHuellas(estado, verificados, problemas, ignorados, decisiones)

@@ -17,7 +17,15 @@ import equipo.__main__ as comando
 GUION = Path(__file__).parent / "guiones" / "cadena.yaml"
 CLAVE = "AIza-clave-de-prueba-que-no-se-muestra"
 CORTE = "el modelo dejó de responder (posible límite de uso del proveedor)"
-TODAS = ["refinement", "fundamentos", "story-writing", "prioritization", "planning", "cadena"]
+TODAS = [
+    "refinement",
+    "fundamentos",
+    "story-writing",
+    "prioritization",
+    "planning",
+    "retrospectiva",
+    "cadena",
+]
 HERRAMIENTAS_NUEVAS = {
     "sm": ["registrar_dor", "editar_sprint"],
     "po": ["editar_story"],
@@ -94,10 +102,10 @@ def test_cadena_cortada_y_continuada(
     assert estado["estado"] == "cortada"
     assert [e["estado"] for e in estado["eslabones"]] == ["terminado"] * 3 + ["interrumpido"] + [
         "pendiente"
-    ] * 4
+    ] * 5
     assert estado["eslabones"][3]["motivo"] == CORTE
     assert estado["tramos"][0]["motivo_fin"] == CORTE
-    assert f"[3/7] Backlog Refinement #1 — interrumpida ({CORTE})" in salida
+    assert f"[3/8] Backlog Refinement #1 — interrumpida ({CORTE})" in salida
     assert f"Cadena {id} cortada en el eslabón 3." in salida
     corte = leer_json(carpeta / estado["eslabones"][3]["corridas"][0] / "acta.json")
     assert (
@@ -115,21 +123,22 @@ def test_cadena_cortada_y_continuada(
     salida = capsys.readouterr().out
     assert f"Cadena continuada: {id} (desde el eslabón 3: Backlog Refinement #1)" in salida
     assert f"Cadena {id} espera tu aprobación antes del eslabón 7: Sprint Planning." in salida
-    assert "[7/7] Sprint Planning" not in salida
+    assert "[7/8] Sprint Planning" not in salida
     espera = leer_json(carpeta / "cadena.json")
     assert espera["estado"] == "esperando_aprobacion"
-    assert [e["estado"] for e in espera["eslabones"]] == ["terminado"] * 7 + ["pendiente"]
+    assert [e["estado"] for e in espera["eslabones"]] == ["terminado"] * 7 + ["pendiente"] * 2
     assert comando.main(["cadena", "aprobar"], raiz=proyecto) == 0
     salida = capsys.readouterr().out
     assert f"Cadena aprobada: {id} (sigue desde el eslabón 7: Sprint Planning)" in salida
     assert f"Cadena {id} terminada." in salida
-    assert "[7/7] Sprint Planning — completa" in salida
+    assert "[7/8] Sprint Planning — completa" in salida
 
     estado = leer_json(carpeta / "cadena.json")
     assert estado["estado"] == "terminada"
-    assert [e["estado"] for e in estado["eslabones"]] == ["terminado"] * 8
-    assert [len(e["corridas"]) for e in estado["eslabones"]] == [1, 1, 1, 2, 1, 1, 1, 1]  # SC-003
-    assert [len(t["eslabones"]) for t in estado["tramos"]] == [4, 4, 1]
+    assert [e["estado"] for e in estado["eslabones"]] == ["terminado"] * 9
+    corridas = [len(e["corridas"]) for e in estado["eslabones"]]
+    assert corridas == [1, 1, 1, 2, 1, 1, 1, 1, 1]  # SC-003
+    assert [len(t["eslabones"]) for t in estado["tramos"]] == [4, 4, 2]
     assert [t["motivo_fin"] for t in estado["tramos"]] == [
         CORTE,
         "esperando aprobación",
@@ -149,7 +158,27 @@ def test_cadena_cortada_y_continuada(
         "sin_candidatas",
         "completa",
         "completa",
+        "completa",
     ]
+
+    # --- Retrospectiva (spec 010): con su acta, a la vista la cadena y sin cambiar nada ---
+    [(_, retro)] = actas_de(carpeta, estado, "retrospectiva")
+    assert retro["cambios_tablero"] == [] and retro["resultados"] == []
+    assert [p["nombre"] for p in retro["pasos"]] == [
+        "Qué salió bien",
+        "Qué no salió bien",
+        "Qué cambiaríamos",
+        "Acciones",
+        "Cierre",
+    ]
+    assert retro["turnos_usados"] == 20
+    assert retro["cierre"]["disponible"]
+    valida, sin_evidencia = retro["propuestas"]
+    assert not valida["sin_evidencia"] and sin_evidencia["sin_evidencia"]
+    assert "Backlog Refinement #1: acta " in valida["detalles"]["E3"]
+    resumen = (carpeta / "resumen.md").read_text(encoding="utf-8")
+    assert "## Propuestas de la retrospectiva" in resumen
+    assert f"E3 ({valida['detalles']['E3']})" in resumen
 
     # --- el acta de cada eslabón, dentro de la carpeta de la cadena (principio V) ---
     for eslabon in estado["eslabones"]:
@@ -242,5 +271,46 @@ def test_cadena_cortada_y_continuada(
     assert len(archivos) > 20
     for archivo in archivos:
         assert CLAVE not in archivo.read_text(encoding="utf-8"), archivo
-    ultimo = leer_json(carpeta / estado["eslabones"][7]["corridas"][0] / "acta.json")
+    ultimo = leer_json(carpeta / estado["eslabones"][8]["corridas"][0] / "acta.json")
     assert "No se ve la clave ***." in ultimo["cierre"]["resumen"]
+
+
+def test_con_la_retrospectiva_desactivada_la_cadena_tiene_ocho_eslabones(
+    proyecto, levantar_agente, servidor, requerimientos, monkeypatch, capsys
+):
+    """Spec 010 US4 (SC-001): comentada la línea de `cadena.yaml`, todo termina como antes."""
+    preparar(proyecto)
+    ruta_cadena = proyecto / "ceremonias" / "cadena.yaml"
+    texto = ruta_cadena.read_text(encoding="utf-8")
+    linea = "  - {ceremonia: retrospectiva, vuelta: 1}"
+    assert linea in texto
+    ruta_cadena.write_text(texto.replace(linea, "  # " + linea.strip()), encoding="utf-8")
+    _, almacen = servidor
+    sembrar_feature(almacen)
+    guion = yaml.safe_load(GUION.read_text(encoding="utf-8"))
+    monkeypatch.setattr(comando, "ESPERA_AVANCE", 0.05)
+    iniciar = ["cadena", "iniciar", "--requerimientos", str(requerimientos), "--stories", "2"]
+
+    primeros = levantar_todos(levantar_agente, guion["tramo-1"])
+    assert comando.main(iniciar, raiz=proyecto) == 1
+    for agente in primeros.values():
+        agente.detener()
+    levantar_todos(levantar_agente, guion["tramo-2"])
+    assert comando.main(["cadena", "continuar"], raiz=proyecto) == 3
+    capsys.readouterr()
+    assert comando.main(["cadena", "aprobar"], raiz=proyecto) == 0
+    salida = capsys.readouterr().out
+    id = next((proyecto / "actas").glob("*_cadena")).name
+    assert f"Cadena {id} terminada." in salida and "Retrospectiva" not in salida
+
+    carpeta = proyecto / "actas" / id
+    estado = leer_json(carpeta / "cadena.json")
+    assert estado["estado"] == "terminada"
+    assert [e["estado"] for e in estado["eslabones"]] == ["terminado"] * 8
+    assert estado["eslabones"][-1]["ceremonia"] == "planning"
+    # ni propuestas, ni acta, ni contexto de la retrospectiva
+    assert not list(carpeta.glob("*_retrospectiva"))
+    assert all(not acta.get("propuestas") for _, acta in actas_de(carpeta, estado))
+    resumen = (carpeta / "resumen.md").read_text(encoding="utf-8")
+    assert "Propuestas de la retrospectiva" not in resumen
+    assert comando.main(["verificar", id], raiz=proyecto) == 0

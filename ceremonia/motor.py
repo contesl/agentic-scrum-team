@@ -47,6 +47,7 @@ from ceremonia.agenda import (
     DOCUMENTO,
     EXPOSICION,
     POR_STORY,
+    PROPUESTAS,
     PULL,
     RONDA,
     Agenda,
@@ -55,6 +56,7 @@ from ceremonia.agenda import (
 )
 from ceremonia.compuerta import Parametros, evaluar_compuerta, sprint_a_crear
 from ceremonia.contexto import DatosContexto, armar_contexto
+from ceremonia.retrospectiva import Revision, leer_propuestas
 from tablero.configuracion import Identidad
 from tablero.reglas import CRITERIOS_DOR, STORY_POINTS
 
@@ -79,6 +81,21 @@ INSTRUCCION_PASAR = "Si no tenés nada que agregar, respondé exactamente: Paso.
 INSTRUCCION_CIERRE = (
     'Resumí en dos secciones, "Decisiones" y "Pendiente", lo que pasó en la ceremonia. '
     "No cambies el tablero."
+)
+INSTRUCCION_PROPUESTAS = (
+    "Respondé con un bloque por propuesta, como máximo {maximo}:\n"
+    "\n"
+    "Propuesta:\n"
+    "Problema: <qué se vio>\n"
+    "Evidencia: <E3, M2, O1 — una o más, separadas por coma>\n"
+    "Cambio: <qué texto se agregaría o cambiaría>\n"
+    'Archivo: <ruta de la lista "Archivos que se pueden proponer cambiar">\n'
+    "Sección: <título de la sección o nombre del paso de la agenda>\n"
+    "Dueño: <sm | po | ta | qe | dev>\n"
+    "\n"
+    "Una propuesta que no cita nada de la cadena queda marcada sin evidencia. No cambies el "
+    "tablero: las propuestas las decide la persona.\n"
+    "Si no hay ninguna mejora que proponer, respondé exactamente: Paso."
 )
 MOTIVO_CANCELADA = "se canceló la ceremonia"
 MOTIVO_SIN_MODELO = "el modelo dejó de responder (posible límite de uso del proveedor)"
@@ -242,6 +259,7 @@ async def ejecutar(
     al_documento: Callable[[str, str], Any] | None = None,
     parametros: Parametros | None = None,
     puede_crear: tuple[str, ...] = (),
+    revision: Revision | None = None,
 ) -> None:
     """Ejecuta la ceremonia completa sobre `corrida`, que queda con el resultado.
 
@@ -251,6 +269,7 @@ async def ejecutar(
     `al_documento(archivo, texto)` guarda el documento de un paso `documento`. `parametros` son
     los de la cadena (máximo de stories nuevas, compuerta, capacity) y `puede_crear` los agentes
     con `crear_story`, a los que se les aplica el máximo de stories nuevas de la agenda.
+    `revision` trae los textos de la retrospectiva (spec 010).
 
     Si se cancela (el motivo viaja como mensaje de la cancelación) o falla, la corrida termina
     como interrumpida, con lo hecho hasta ese momento, y la cancelación se vuelve a levantar.
@@ -268,6 +287,7 @@ async def ejecutar(
         al_documento,
         parametros or Parametros(),
         puede_crear,
+        revision,
     )
     try:
         await motor.recorrer()
@@ -299,7 +319,9 @@ class _Motor:
         al_documento,
         parametros,
         puede_crear,
+        revision=None,
     ):
+        self.revision: Revision | None = revision
         self.fallidos_seguidos = 0
         self.sprint_id: str | None = None  # el sprint que creó esta corrida
         self.pull_sin_sprint = False
@@ -327,6 +349,10 @@ class _Motor:
     # --- recorrido ---
 
     async def recorrer(self) -> None:
+        if self.hay_propuestas():
+            self.corrida.propuestas = []
+        if self.revision is not None:
+            self.corrida.faltantes_revision = list(self.revision.faltantes)
         if self.agenda.criterio_entrada.features:
             hay_entrada = bool(await self.tablero.listar_features())
             self.corrida.candidatas = []
@@ -387,6 +413,8 @@ class _Motor:
             await self.documento(paso)
         elif paso.tipo == PULL:
             await self.pull(paso)
+        elif paso.tipo == PROPUESTAS:
+            await self.propuestas(paso)
 
     async def terminar(self) -> None:
         """Lecturas finales del tablero (si responde) y última escritura del acta."""
@@ -740,6 +768,50 @@ class _Motor:
                 self.fundamentos = turno.texto
         self.al_cambiar(self.corrida)
 
+    def hay_propuestas(self) -> bool:
+        return any(paso.tipo == PROPUESTAS for paso in self.agenda.pasos)
+
+    async def propuestas(self, paso: Paso) -> None:
+        """Un turno del responsable con las mejoras que propone (spec 010).
+
+        Si habló y no quedó ninguna, se le pide una corrección, una sola vez. Lo que no cumple el
+        formato queda en los rechazos del motor; la ceremonia sigue igual.
+        """
+        registro = self.nuevo_registro(paso)
+        try:
+            self.exigir(1, registro)
+        except _Corte:
+            registro.termino_por = NO_EJECUTADO
+            raise
+        await self.cargar_datos()
+        texto = self.texto_propuestas(paso, registro)
+        motivos = await self.proponer(paso, registro, texto)
+        if motivos and self.disponibles() >= 1:
+            self.revisar_corte()
+            await self.proponer(paso, registro, self.texto_correccion(paso, motivos))
+
+    async def proponer(self, paso: Paso, registro: RegistroPaso, texto: str) -> list[str]:
+        """Pide las propuestas. Devuelve por qué no quedó ninguna, si habló y no quedó ninguna."""
+        turno = await self.pedir(self.contar(), paso.responsable, texto)
+        registro.turnos.append(turno)
+        motivos: list[str] = []
+        if turno.resultado == HABLO:
+            propuestas, rechazos, fuera = leer_propuestas(
+                turno.texto, self.agenda.max_propuestas, self.revision or Revision()
+            )
+            for pedido, motivo in rechazos:
+                self.corrida.rechazos_motor.append(
+                    RechazoMotor(
+                        turno=turno.numero, agente=turno.agente, pedido=pedido, motivo=motivo
+                    )
+                )
+            self.corrida.propuestas = propuestas
+            self.corrida.propuestas_fuera = fuera
+            if not propuestas:
+                motivos = [motivo for _, motivo in rechazos]
+        self.al_cambiar(self.corrida)
+        return motivos
+
     async def a_la_vez(self, agentes: tuple[str, ...], textos: dict[str, str]) -> list[Turno]:
         """Todos a la vez, sin consultas entre ellos; los turnos quedan en el orden fijo."""
         pedidos = [self.pedir(self.contar(), a, textos[a], sin_consultas=True) for a in agentes]
@@ -907,6 +979,10 @@ class _Motor:
             self.datos = DatosContexto()
         if self.fundamentos is not None:
             self.datos.fundamentos = self.fundamentos
+        if self.revision is not None:
+            for bloque in ("resumen", "metricas", "observaciones", "archivos"):
+                if bloque in self.agenda.contexto:
+                    setattr(self.datos, bloque, getattr(self.revision, bloque))
         if "cerradas" in self.agenda.contexto:
             self.datos.cerradas = [
                 {
@@ -952,6 +1028,33 @@ class _Motor:
                 lineas += ["", *texto.split("\n")]
         return lineas
 
+    def instruccion_propuestas(self) -> str:
+        return INSTRUCCION_PROPUESTAS.format(maximo=self.agenda.max_propuestas)
+
+    def texto_propuestas(self, paso: Paso, registro: RegistroPaso) -> str:
+        """El turno de quien propone: la revisión completa a la vista y lo dicho antes."""
+        bloques = ("resumen", "metricas", "observaciones", "archivos")
+        siempre = tuple(b for b in bloques if b in self.agenda.contexto)
+        lineas = [
+            *self.encabezado(paso),
+            *self.contexto(paso.responsable, siempre),
+            *self.pasos_anteriores(paso, registro),
+            "",
+            self.instruccion_propuestas(),
+        ]
+        return "\n".join(lineas)
+
+    def texto_correccion(self, paso: Paso, motivos: list[str]) -> str:
+        lineas = [
+            *self.encabezado(paso),
+            "",
+            f"No quedó ninguna propuesta que se pueda registrar: {'; '.join(motivos)}.",
+            "Corregila en una sola respuesta.",
+            "",
+            self.instruccion_propuestas(),
+        ]
+        return "\n".join(lineas)
+
     def encabezado(self, paso: Paso) -> list[str]:
         lineas = [
             f"[Ceremonia: {self.agenda.nombre} ({self.corrida.id})]",
@@ -974,6 +1077,8 @@ class _Motor:
         lineas = self.con_responsable(paso, agente)
         if paso.tipo != RONDA:
             propios = [i for i, t in enumerate(registro.turnos) if t.agente == agente]
+            if not propios:
+                lineas += self.pasos_anteriores(paso, registro)
             desde = propios[-1] + 1 if propios else 0
             nuevos = [self.dicho(t) for t in registro.turnos[desde:]]
             lineas += ["", "Lo dicho en este paso desde tu último turno:"]
@@ -989,6 +1094,23 @@ class _Motor:
             INSTRUCCION_PASAR,
         ]
         return "\n".join(lineas)
+
+    def pasos_anteriores(self, paso: Paso, registro: RegistroPaso) -> list[str]:
+        """Lo dicho antes de este paso, en una agenda que termina en propuestas (spec 010).
+
+        Sin esto, quien discute y quien escribe las propuestas no habría oído las rondas.
+        """
+        con_propuestas = any(p.tipo == PROPUESTAS for p in self.agenda.pasos)
+        if not con_propuestas or paso.tipo not in (DISCUSION, PROPUESTAS):
+            return []
+        dichos = [
+            self.dicho(turno)
+            for anterior in self.corrida.pasos
+            if anterior is not registro
+            for turno in anterior.turnos
+            if turno.resultado == HABLO
+        ]
+        return ["", "Lo dicho en los pasos anteriores:", *dichos] if dichos else []
 
     def instruccion_responder(self, agente: str, consultas: bool = True) -> str:
         texto = f"Respondé lo que decidas como {self.equipo[agente].rol}. Podés usar tus "
@@ -1098,7 +1220,25 @@ class _Motor:
             texto += f' Usá motivo_excepcion_dor: "{excepcion}".'
         return "\n".join([*self.encabezado(paso), *self.contexto(agente), "", texto])
 
+    def texto_cierre_propuestas(self, paso: Paso) -> str:
+        """El cierre de una agenda con propuestas: lo registrado, en lugar de las stories."""
+        lineas = [
+            *self.encabezado(paso),
+            *self.contexto(paso.responsable),
+            "",
+            "Propuestas registradas (pendientes de que la persona decida):",
+        ]
+        lineas += [
+            f"- {p.id} ({p.duenio}): {' '.join(p.problema.split())} — {p.archivo}"
+            for p in self.corrida.propuestas or []
+        ] or ["- Ninguna."]
+        if self.corrida.como_termino == TIMEBOX:
+            lineas.append(f"La ceremonia terminó por timebox: {self.corrida.motivo}.")
+        return "\n".join([*lineas, "", INSTRUCCION_CIERRE])
+
     def texto_cierre(self, paso: Paso) -> str:
+        if self.hay_propuestas():
+            return self.texto_cierre_propuestas(paso)
         lineas = [
             *self.encabezado(paso),
             *self.contexto(

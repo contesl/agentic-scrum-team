@@ -41,6 +41,7 @@ TITULOS = {
     "prioritization": "Prioritization",
     "refinement": "Backlog Refinement",
     "planning": "Sprint Planning",
+    "retrospectiva": "Retrospectiva de la preparación",
 }
 CAMPOS_DE_LA_SPEC_004 = (
     "cadena",
@@ -174,6 +175,7 @@ def acta(
     contexto_recortado=(),
     cierre=None,
     documento=None,
+    propuestas=None,
     cadena=ID,
 ):
     """El `acta.json` de una corrida, con la estructura real (spec 003 más los campos de la 004)."""
@@ -198,6 +200,7 @@ def acta(
     datos["pasos"] = list(pasos)
     datos["resultados"] = list(resultados)
     datos["cambios_tablero"] = list(cambios)
+    datos["propuestas"] = None if propuestas is None else list(propuestas)
     datos["turnos_usados"] = sum(len(p["turnos"]) for p in datos["pasos"])
     return datos
 
@@ -476,4 +479,52 @@ def acta_de_la_spec_003(raiz, id=ID):
         id=id,
         estado="cortada",
         como_spec_003=True,
+    )
+
+
+# --- la retrospectiva (spec 010) ---
+
+
+def propuesta(id, problema, cambio_, evidencia=()):
+    """Una propuesta como la guarda el acta de la retrospectiva."""
+    return {
+        "id": id,
+        "problema": problema,
+        "evidencia": list(evidencia),
+        "cambio": cambio_,
+        "archivo": "ceremonias/refinement.yaml",
+        "seccion": "Aclaración",
+        "duenio": "sm",
+        "sin_evidencia": not evidencia,
+        "no_valida": None,
+        "detalles": {},
+    }
+
+
+# Los cuatro casos de M9 (contracts/metrica-m9.md): con acta, solo con métrica, sin evidencia y
+# con evidencia pero sin coincidencia.
+CUATRO_CASOS = (
+    propuesta("P1", "El DoR se aprueba en bloque.", "Verificar antes de registrar.", ["E3"]),
+    propuesta(
+        "P2", "Estimaciones distintas sin segunda ronda.", "Abrir la segunda ronda.", ["M6"]
+    ),
+    propuesta("P3", "El contexto llega recortado.", "Resumir lo ya cerrado."),
+    propuesta("P4", "Las ceremonias tardan en empezar.", "Avisar antes de cada una.", ["E0"]),
+)
+
+
+def cadena_con_retrospectiva(raiz, propuestas=CUATRO_CASOS, id=ID, **retrospectiva):
+    """Cadena terminada cuyo último eslabón dejó `propuestas`. E3 es el Refinement."""
+    return escribir_cadena(
+        raiz,
+        [
+            eslabon("fundamentos"),
+            eslabon("story-writing"),
+            eslabon("prioritization"),
+            eslabon("refinement", **_refinement(con_cortes=False)),
+            eslabon("planning"),
+            eslabon("retrospectiva", propuestas=propuestas, **retrospectiva),
+        ],
+        id=id,
+        fundamentos=FUNDAMENTOS_SIN_PREGUNTAS,
     )

@@ -1,0 +1,90 @@
+# Términos fijos con los que M9 reconoce cada debilidad conocida (spec 010, research R7;
+# contracts/metrica-m9.md). Una propuesta coincide si su problema más su cambio, en minúsculas y
+# sin acentos, traen al menos un término de CADA grupo, al principio de una palabra (los de tres
+# letras o menos, la palabra entera).
+#
+# Salen de las columnas "Qué se vio" y "Qué se cambia" de docs/debilidades-agentes.md. Van todas
+# sus filas menos las que "no es un defecto" y D22, registrada después de la primera corrida real.
+# No las lee ningún agente. No se ajustan después de
+# ver una corrida real.
+D1:
+  grupos:
+  - [story generica, user story de prueba, sin leer, antes de escribir]
+  - [feature, story en curso, tablero]
+D2:
+  grupos:
+  - [decid, ofrec, escenario]
+  - [no lo hizo, registr, editar_story, mismo turno]
+D3:
+  grupos:
+  - [qe, quality, pregunt, consult]
+  - [nombr, repregunt, que story]
+D4:
+  grupos:
+  - [aclaracion]
+  - [superficial, cuestion, caso limite, casos limite, caso de error, casos de error]
+D5:
+  grupos:
+  - [definition of ready, dor]
+  - [en bloque, sin verificar, formulari]
+D6:
+  grupos:
+  - [supus, supon, dio por hech, dar por hech, asum, inexistente, no esta dado]
+  - [dato, tecnic, api, pregunta, riesgo]
+D7:
+  grupos:
+  - [pregunta abierta, preguntas abiertas, sin decidir, framework, decision tecnica]
+  - [ninguna, cierre, cerr, duen]
+D8:
+  grupos:
+  - [fundamentos, documento]
+  - [actualiz, no vuelve, sigue abierta, siguio con]
+D9:
+  grupos:
+  - [aclaracion, criterios de aceptacion]
+  - [muda, pasa sin, todo en orden, una linea, por buenos]
+D10:
+  grupos:
+  - [criterio 9, criterios de equipo, demostr, review]
+  - [no se habl, sin habl, sin conversa, nombr, escuch]
+D11:
+  grupos:
+  - [criterio, escenario]
+  - [perd, piso, pisa, borr, reescri, partir de los existentes]
+D12:
+  grupos:
+  - [estimacion, estimaron, planning poker, votar, voto]
+  - [segunda ronda, unanim, diferencia, mas bajo]
+D13:
+  grupos:
+  - [contexto, respuesta cortada, respuestas cortadas]
+  - [lleno, llena, no entran, resum, datos del paso, recortad]
+D15:
+  grupos:
+  - [en el chat, en la conversacion, solo en el acta, respondio, decision]
+  - [editar_story, criterios de aceptacion, story actualizada]
+D16:
+  grupos:
+  - [criterios de aceptacion]
+  - [copi, no descubr, entrada, casos que]
+D17:
+  grupos:
+  - [sensible, datos personales, datos de salud, informacion_sensible]
+  - [story, fundamentos, seguridad, marc]
+D18:
+  grupos:
+  - [respuesta cortada, respuestas cortadas, contexto]
+  - [fundamentos, cerro, cerrar]
+D19:
+  grupos:
+  - [riesgo, dependencia]
+  - [generic, repit, repeti, duplicad, no se registr]
+D20:
+  grupos:
+  - [pregunta]
+  - [nadie, sin decidir, no se decid, plazo]
+  - [duen, po, product owner]
+D21:
+  grupos:
+  - [pregunta]
+  - [ya decidid, numero, renumer, de nuevo como abiert]

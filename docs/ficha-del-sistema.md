@@ -1,6 +1,6 @@
 # Ficha del sistema
 
-Versión 1.0, 24/12/2026. Describe esta implementación tal como está en el repositorio. Es la
+Versión 1.1, 26/12/2026. Describe esta implementación tal como está en el repositorio. Es la
 documentación técnica de referencia para el mapeo de gobierno de IA (`docs/gobierno-ia.md`).
 
 ## Finalidad
@@ -8,7 +8,8 @@ documentación técnica de referencia para el mapeo de gobierno de IA (`docs/gob
 Un equipo Scrum de seis agentes de IA prepara un sprint a partir de una Feature: escribe user
 stories, las prioriza, las refina hasta el Definition of Ready y arma el Sprint Planning. Es un
 proyecto de aprendizaje y de investigación sobre cómo se comporta y cómo se mide un equipo de
-agentes. Llega hasta el Sprint Planning: no ejecuta el sprint ni escribe código del producto.
+agentes. Llega hasta el Sprint Planning, seguido de una retrospectiva de esa preparación: no
+ejecuta el sprint ni escribe código del producto.
 
 ## Usos fuera de alcance
 
@@ -54,6 +55,7 @@ Los resultados publicados (`docs/informe-validacion.md`) se obtuvieron con un ú
 4. Cuando la cadena queda esperando, leer en el resumen lo que hay que aprobar y decidir con
    `uv run python -m equipo cadena aprobar` o `uv run python -m equipo cadena rechazar "<motivo>"`.
 5. Leer el resumen y las actas de la cadena y medirla con `equipo medir`.
+   Ver las propuestas de la retrospectiva y decidirlas (ver más abajo).
 6. Comprobar que nada se alteró: `uv run python -m equipo verificar <id_cadena>` (actas) y
    `uv run python -m tablero.admin verificar` (historial). Informan "íntegro" o lo primero que no
    cuadra.
@@ -81,10 +83,40 @@ desactivarla, se borra `requiere_aprobacion: true` del eslabón del Sprint Plann
 `ceremonias/cadena.yaml` (o se pone en `false`); ahí mismo, junto a la opción, está explicado.
 Es una pausa antes del Planning, no una revisión de cada decisión de los agentes.
 
+## Retrospectiva de la preparación
+
+Es el último eslabón de la cadena, después del Sprint Planning, y viene activada. El Scrum Master la
+facilita y los seis agentes dicen qué salió bien, qué no y qué cambiarían en su forma de trabajar.
+Deja en su acta hasta tres propuestas, cada una con el problema, la evidencia (un acta, una métrica
+o una observación), el cambio, el archivo y la sección que tocaría y el rol dueño. No cambia
+stories, sprints ni registros: el tablero rechaza esas escrituras. Para revisar usa un resumen de
+las actas, no la conversación completa.
+
+El equipo propone y la persona decide:
+
+- `uv run python -m equipo propuestas ver <id_cadena>`: las propuestas, sus marcas ("sin
+  evidencia", "no válida") y su estado.
+- `uv run python -m equipo propuestas aprobar <id_cadena> P1`
+- `uv run python -m equipo propuestas descartar <id_cadena> P2 "<motivo>"`
+
+Una decisión es final y queda en el historial a nombre del usuario, con una copia en
+`decisiones.json`, junto a las actas. Una propuesta no válida (apunta a un archivo o a un dueño no
+admitido) solo se puede descartar. Aprobar no edita nada: la persona aplica el cambio y lo anota en
+`docs/cambios-validacion.md`.
+
+Para desactivarla se comenta la línea de `retrospectiva` en `ceremonias/cadena.yaml`: la cadena
+termina en el Sprint Planning, como antes. Las actas ya guardadas no cambian. Cuesta de 21 a 45
+pedidos al modelo (estimado; en la única corrida real fueron unos 20).
+
 ## Exactitud y límites conocidos
 
 - Validado con siete corridas de un solo modelo; algunas métricas oscilan entre corridas por
   variación del modelo.
+- En la única corrida con un modelo real, la retrospectiva terminó sin ninguna propuesta: todavía
+  no hay evidencia de que detecte debilidades.
+- En la retrospectiva el equipo ve un resumen de sus actas que arma el sistema, con las métricas y
+  las observaciones, y no la conversación completa ni el contenido de los archivos que propone
+  cambiar. Que una propuesta cite un acta que existe no prueba que el acta diga lo que afirma.
 - Falla silenciosa: al terminar, la cadena comprueba su resultado (el sprint lo creó ella, sus
   stories son de las Features de la cadena, lo comprometido no pasa la capacity, hay al menos una
   story comprometida y ninguna acción fue rechazada por identidad). Si algo no cuadra queda

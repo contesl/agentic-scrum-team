@@ -51,7 +51,7 @@ def test_medir_escribe_los_dos_archivos_y_devuelve_cero(tmp_path, capsys):
     assert medir(tmp_path, BASE) == 0
     assert {"metricas.json", "metricas.md"} <= archivos(tmp_path, BASE)
     datos = json.loads((tmp_path / "actas" / BASE / "metricas.json").read_text(encoding="utf-8"))
-    assert datos["cadena"] == BASE and len(datos["metricas"]) == 12
+    assert datos["cadena"] == BASE and len(datos["metricas"]) == 14
     salida = capsys.readouterr().out
     for id in (f"M{n}" for n in range(1, 8)):
         assert id in salida

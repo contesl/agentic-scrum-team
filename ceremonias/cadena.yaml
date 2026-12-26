@@ -42,3 +42,9 @@ eslabones:
   #   - Cómo desactivarla: borrá `requiere_aprobacion: true` de esta línea (o ponelo en false) y la
   #     cadena corre el Sprint Planning sin esperar.
   - {ceremonia: planning, vuelta: 1, requiere_aprobacion: true}
+  # Retrospectiva de la preparación (viene activada):
+  #   - Qué hace: el equipo revisa cómo trabajó en la cadena. No cambia stories, sprints ni
+  #     registros: el tablero rechaza sus escrituras.
+  #   - Cuánto cuesta: de 21 a 45 pedidos al modelo (estimado, sin medir).
+  #   - Cómo desactivarla: comentá la línea de abajo y la cadena termina en el Sprint Planning.
+  - {ceremonia: retrospectiva, vuelta: 1}

@@ -13,9 +13,18 @@ from tablero.reglas import CRITERIOS_DOR, PRIORIDADES
 
 ENCABEZADO = "Contexto de la ceremonia:"
 # Bloques que van solo en el primer turno de cada agente (R4): su memoria los conserva.
-ESTATICOS = ("features", "requerimientos", "fundamentos", "dor_faltante")
+ESTATICOS = (
+    "features",
+    "requerimientos",
+    "fundamentos",
+    "dor_faltante",
+    "resumen",
+    "metricas",
+    "observaciones",
+    "archivos",
+)
 # Orden en que se recortan cuando el contexto pasa el límite.
-RECORTABLES = ("features", "requerimientos", "fundamentos")
+RECORTABLES = ("features", "requerimientos", "fundamentos", "resumen", "archivos")
 TITULOS = {
     "features": "Features",
     "requerimientos": "Requerimientos técnicos dados",
@@ -25,6 +34,10 @@ TITULOS = {
     "compuerta": "Compuerta",
     "sprint": "Sprint",
     "cerradas": "Stories ya cerradas en esta ceremonia",
+    "resumen": "Resumen de la cadena",
+    "metricas": "Métricas",
+    "observaciones": "Observaciones del resultado",
+    "archivos": "Archivos que se pueden proponer cambiar",
 }
 
 
@@ -43,6 +56,11 @@ class DatosContexto:
     sprint: dict | None = None  # {"a_crear": {...}, "actual": <ver_sprint> | None}
     # [{story, titulo, estado, story_points, criterios_faltantes: [int]}]: stories ya cerradas
     cerradas: list[dict] = field(default_factory=list)
+    # Spec 010: los bloques de la retrospectiva llegan como textos ya armados.
+    resumen: str = ""
+    metricas: str = ""
+    observaciones: str = ""
+    archivos: str = ""
 
 
 # --- un texto por bloque (cada función devuelve "" si no hay datos) ---
@@ -138,6 +156,10 @@ _BLOQUES = {
     "compuerta": _compuerta,
     "sprint": _sprint,
     "cerradas": _cerradas,
+    "resumen": lambda d: d.resumen,
+    "metricas": lambda d: d.metricas,
+    "observaciones": lambda d: d.observaciones,
+    "archivos": lambda d: d.archivos,
 }
 
 

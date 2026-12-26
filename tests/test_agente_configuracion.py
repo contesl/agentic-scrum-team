@@ -509,6 +509,7 @@ def test_solo_el_sm_facilita_en_el_repo_real():
         "story-writing",
         "prioritization",
         "planning",
+        "retrospectiva",
         "cadena",
     )
     assert facilitan == {id: (del_sm if id == "sm" else ()) for id in EQUIPO}

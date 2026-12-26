@@ -206,3 +206,23 @@ def test_quien_escribe_los_fundamentos_conserva_la_numeracion(nombre):
 def test_un_dueno_solo_ya_no_cierra_una_pregunta():
     aportes = agenda_real("fundamentos").pasos[1]
     assert "asignar un dueño no la cierra" in " ".join(aportes.se_espera.split())
+
+
+# --- retrospectiva (spec 010, FR-002) ---
+
+
+def test_retrospectiva_real():
+    agenda = agenda_real("retrospectiva")
+    todos = ("sm", "po", "dev-ana", "dev-bruno", "qe", "ta")
+    assert agenda.titulo == "Retrospectiva de la preparación"
+    assert agenda.facilitador == "sm" and agenda.participantes == todos
+    assert agenda.criterio_entrada.features is True
+    assert agenda.contexto == ("resumen", "metricas", "observaciones", "archivos")
+    assert agenda.max_turnos == 22 and agenda.max_propuestas == 3
+    assert resumen_pasos(agenda) == [
+        ("Qué salió bien", "ronda_independiente", "sm", todos, None),
+        ("Qué no salió bien", "ronda_independiente", "sm", todos, None),
+        ("Qué cambiaríamos", "discusion", "sm", todos, 1),
+        ("Acciones", "propuestas", "sm", ("sm",), None),
+        ("Cierre", "cierre", "sm", ("sm",), None),
+    ]

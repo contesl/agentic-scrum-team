@@ -21,7 +21,8 @@ POR_STORY = "por_story"
 CIERRE = "cierre"
 DOCUMENTO = "documento"
 PULL = "pull"
-TIPOS = (EXPOSICION, DISCUSION, RONDA, POR_STORY, CIERRE, DOCUMENTO, PULL)
+PROPUESTAS = "propuestas"  # spec 010: las propuestas de la retrospectiva
+TIPOS = (EXPOSICION, DISCUSION, RONDA, POR_STORY, CIERRE, DOCUMENTO, PULL, PROPUESTAS)
 CONTEXTOS = (
     "features",
     "requerimientos",
@@ -31,6 +32,10 @@ CONTEXTOS = (
     "compuerta",
     "sprint",
     "cerradas",
+    "resumen",
+    "metricas",
+    "observaciones",
+    "archivos",
 )
 ROLES_PULL = ("TA", "QE", "Dev")
 EQUIPO_YAML = "config/equipo.yaml"
@@ -85,6 +90,7 @@ class Agenda:
     max_stories_nuevas: bool = False
     segunda_vuelta: SegundaVuelta | None = None
     segunda_ronda_desde: int = 3  # distancia (en posiciones) que abre la segunda ronda
+    max_propuestas: int | None = None  # con un paso propuestas
 
 
 def para_vuelta(agenda: Agenda, vuelta: int) -> Agenda:
@@ -216,7 +222,7 @@ def _leer_paso(
     if dentro_de_por_story and tipo == CIERRE:
         problemas.append(f"{donde}: no puede haber un cierre dentro de un por_story.")
         return None
-    if dentro_de_por_story and tipo in (DOCUMENTO, PULL):
+    if dentro_de_por_story and tipo in (DOCUMENTO, PULL, PROPUESTAS):
         problemas.append(f"{donde}: no puede haber un paso {tipo} dentro de un por_story.")
         return None
 
@@ -226,7 +232,7 @@ def _leer_paso(
     else:
         _agentes([responsable], "responsable", participantes, equipo, donde, problemas)
 
-    if tipo in (EXPOSICION, CIERRE, DOCUMENTO):
+    if tipo in (EXPOSICION, CIERRE, DOCUMENTO, PROPUESTAS):
         if "participantes" in datos:
             problemas.append(
                 f"{donde}: un paso {tipo} no lleva 'participantes' (participa solo el responsable)."
@@ -482,6 +488,11 @@ def cargar_agenda(raiz: Path, nombre: str, equipo: Mapping[str, Identidad]) -> A
     if tipos_de_paso.count(PULL) > 1:
         problemas.append(f"{ruta}: solo puede haber un paso pull.")
     hay_pull = PULL in tipos_de_paso
+    if tipos_de_paso.count(PROPUESTAS) > 1:
+        problemas.append(f"{ruta}: solo puede haber un paso propuestas.")
+    max_propuestas = None
+    if PROPUESTAS in tipos_de_paso or "max_propuestas" in datos:
+        max_propuestas = _entero(datos, "max_propuestas", 1, ruta, problemas)
     if "cerradas" in contexto and POR_STORY not in tipos_de_paso:
         problemas.append(f"{ruta}: el contexto 'cerradas' necesita un paso por_story.")
     for nombre_contexto in ("compuerta", "sprint"):
@@ -534,4 +545,5 @@ def cargar_agenda(raiz: Path, nombre: str, equipo: Mapping[str, Identidad]) -> A
         max_stories_nuevas=limita,
         segunda_vuelta=segunda,
         segunda_ronda_desde=segunda_ronda_desde,
+        max_propuestas=max_propuestas,
     )

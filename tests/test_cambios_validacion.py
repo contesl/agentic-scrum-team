@@ -82,8 +82,8 @@ def test_el_registro_actual_es_coherente():
     assert problemas(cambios(), debilidades()) == []
 
 
-def test_las_debilidades_van_de_d1_a_d21():
-    assert list(debilidades()) == [f"D{n}" for n in range(1, 22)]
+def test_las_debilidades_van_de_d1_a_d22():
+    assert list(debilidades()) == [f"D{n}" for n in range(1, 23)]
 
 
 def test_cada_debilidad_de_instrucciones_tiene_su_rol():

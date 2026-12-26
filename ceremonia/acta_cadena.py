@@ -1,7 +1,8 @@
 """El acta de la cadena: cadena.json (estado) y resumen.md (acta-cadena.md, data-model §4).
 
 Escritura atómica con reintentos (spec 003) y sin secretos. El resumen sale del estado y de lo que
-el tablero dice, nunca de lo que dicen los agentes (FR-036).
+el tablero dice, nunca de lo que dicen los agentes (FR-036). De las propuestas de la retrospectiva
+(spec 010) solo lleva dueño, archivo, marcas y evidencia, sin el texto libre.
 """
 
 import json
@@ -15,7 +16,10 @@ from ceremonia.acta import (
     _reemplazar,
     _tabla,
     convertir,
+    evidencia_de,
+    leer_acta,
     marca_ia,
+    marcas_de,
     texto_compuerta,
 )
 from ceremonia.compuerta import Parametros, capacity
@@ -377,8 +381,40 @@ def _tramos(datos: dict) -> list[str]:
     return ["## Tramos", "", *_tabla(encabezados, filas)]
 
 
-def armar_resumen(datos: dict) -> str:
-    """`resumen.md` a partir de los datos de `cadena.json`."""
+def _propuestas(datos: dict, retrospectiva: dict | None) -> list[str]:
+    if retrospectiva is None or retrospectiva.get("propuestas") is None:
+        return []
+    lineas = ["## Propuestas de la retrospectiva", ""]
+    if not retrospectiva["propuestas"]:
+        return [*lineas, "No quedó ninguna propuesta."]
+    lineas += [
+        f"El texto completo está en {retrospectiva['id']}/acta.md. Las decide la persona, con "
+        f"`uv run python -m equipo propuestas ver {datos['id']}`.",
+        "",
+    ]
+    filas = [
+        [
+            p["id"],
+            p["duenio"],
+            p["archivo"],
+            "; ".join(evidencia_de(p)),
+            "; ".join(marcas_de(p)),
+        ]
+        for p in retrospectiva["propuestas"]
+    ]
+    return [*lineas, *_tabla(["Propuesta", "Dueño", "Archivo", "Evidencia", "Marcas"], filas)]
+
+
+def _acta_retrospectiva(carpeta: Path, datos: dict) -> dict | None:
+    """El acta de la última corrida de la retrospectiva, si ese eslabón terminó."""
+    for e in datos["eslabones"]:
+        if e["ceremonia"] == "retrospectiva" and e["estado"] == TERMINADO and e["corridas"]:
+            return leer_acta(carpeta / e["corridas"][-1] / "acta.json")
+    return None
+
+
+def armar_resumen(datos: dict, retrospectiva: dict | None = None) -> str:
+    """`resumen.md` a partir de los datos de `cadena.json` y del acta de la retrospectiva."""
     secciones = (
         _datos(datos),
         _eslabones(datos),
@@ -388,6 +424,7 @@ def armar_resumen(datos: dict) -> str:
         _pendiente(datos),
         _aprobacion(datos),
         _observaciones(datos),
+        _propuestas(datos, retrospectiva),
         _tramos(datos),
     )
     pares = [(t["proveedor"], t["modelo"]) for t in datos["tramos"]]
@@ -409,7 +446,8 @@ def escribir_acta_cadena(
     """
     carpeta.mkdir(parents=True, exist_ok=True)
     datos = a_dict(estado)
-    _escribir(carpeta, "resumen.md", ocultar(armar_resumen(datos)))
+    resumen = armar_resumen(datos, _acta_retrospectiva(carpeta, datos))
+    _escribir(carpeta, "resumen.md", ocultar(resumen))
     if datos.get("huellas") is not None:
         huella = huella_de((carpeta / RESUMEN).read_bytes())
         datos["huellas"] = {**datos["huellas"], RESUMEN: huella}

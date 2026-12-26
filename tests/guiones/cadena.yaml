@@ -188,6 +188,12 @@ tramo-1:
     texto: Paso.
 tramo-2:
   sm:
+  - cuando: 'Paso: Qué salió bien'
+    texto: 'Las ceremonias terminaron según la agenda (E0).'
+  - cuando: 'Paso: Qué no salió bien'
+    texto: 'Paso.'
+  - cuando: 'Paso: Qué cambiaríamos'
+    texto: 'Paso.'
   - cuando: 'Paso: Preguntas con dueño'
     texto: Paso.
   - cuando: 'Paso: Preguntas con dueño'
@@ -280,7 +286,32 @@ tramo-2:
     texto: Registré el sprint goal.
   - cuando: 'Paso: Cierre'
     texto: 'Decisiones: sprint creado y dos stories comprometidas. Pendiente: nada.'
+  - cuando: 'Paso: Acciones'
+    texto: |-
+      Propuesta:
+      Problema: Las aclaraciones se piden tarde.
+      Evidencia: E3
+      Cambio: Pedirlas al empezar el refinamiento.
+      Archivo: ceremonias/refinement.yaml
+      Sección: Aclaración
+      Dueño: sm
+
+      Propuesta:
+      Problema: Los motivos del DoR son muy cortos.
+      Evidencia: ninguna
+      Cambio: Pedir que cada motivo diga qué se revisó.
+      Archivo: roles/qe/instrucciones.md
+      Sección: Reglas de oficio
+      Dueño: qe
+  - cuando: 'Paso: Cierre'
+    texto: 'Decisiones: seguir igual. Pendiente: nada.'
   po:
+  - cuando: 'Paso: Qué salió bien'
+    texto: 'Las ceremonias terminaron según la agenda (E0).'
+  - cuando: 'Paso: Qué no salió bien'
+    texto: 'Paso.'
+  - cuando: 'Paso: Qué cambiaríamos'
+    texto: 'Paso.'
   - cuando: 'Paso: Preguntas con dueño'
     texto: Paso.
   - cuando: 'Paso: Preguntas con dueño'
@@ -331,6 +362,12 @@ tramo-2:
   - cuando: 'Paso: Sprint goal'
     texto: 'Propongo: la lista de tareas se puede usar de punta a punta.'
   ta:
+  - cuando: 'Paso: Qué salió bien'
+    texto: 'Las ceremonias terminaron según la agenda (E0).'
+  - cuando: 'Paso: Qué no salió bien'
+    texto: 'Paso.'
+  - cuando: 'Paso: Qué cambiaríamos'
+    texto: 'Paso.'
   - cuando: 'Paso: Preguntas con dueño'
     texto: Paso.
   - cuando: 'Paso: Preguntas con dueño'
@@ -412,6 +449,12 @@ tramo-2:
   - cuando: 'Paso: Sprint goal'
     texto: Paso.
   qe:
+  - cuando: 'Paso: Qué salió bien'
+    texto: 'Las ceremonias terminaron según la agenda (E0).'
+  - cuando: 'Paso: Qué no salió bien'
+    texto: 'Paso.'
+  - cuando: 'Paso: Qué cambiaríamos'
+    texto: 'Paso.'
   - cuando: 'Paso: Ajuste de candidatas'
     texto: Paso.
   - cuando: 'Paso: Aclaración'
@@ -507,6 +550,12 @@ tramo-2:
   - cuando: 'Paso: Sprint goal'
     texto: Paso.
   dev-ana:
+  - cuando: 'Paso: Qué salió bien'
+    texto: 'Las ceremonias terminaron según la agenda (E0).'
+  - cuando: 'Paso: Qué no salió bien'
+    texto: 'Paso.'
+  - cuando: 'Paso: Qué cambiaríamos'
+    texto: 'Paso.'
   - cuando: 'Paso: Revisión del DoR'
     texto: Paso.
   - cuando: 'Paso: Revisión del DoR'
@@ -630,6 +679,12 @@ tramo-2:
   - cuando: 'Paso: Sprint goal'
     texto: Registré una dependencia.
   dev-bruno:
+  - cuando: 'Paso: Qué salió bien'
+    texto: 'Las ceremonias terminaron según la agenda (E0).'
+  - cuando: 'Paso: Qué no salió bien'
+    texto: 'Paso.'
+  - cuando: 'Paso: Qué cambiaríamos'
+    texto: 'Paso.'
   - cuando: 'Paso: Revisión del DoR'
     texto: Paso.
   - cuando: 'Paso: Revisión del DoR'

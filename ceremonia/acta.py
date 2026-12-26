@@ -139,6 +139,25 @@ class RechazoMotor:
 
 
 @dataclass(kw_only=True)
+class Propuesta:
+    """Una mejora que propone la retrospectiva (spec 010, data-model.md).
+
+    El acta no guarda el estado: toda propuesta nace pendiente y la decisión va aparte.
+    """
+
+    id: str  # P1, P2…
+    problema: str
+    evidencia: list[str] = field(default_factory=list)  # referencias tal como vinieron
+    cambio: str
+    archivo: str
+    seccion: str
+    duenio: str
+    sin_evidencia: bool = False
+    no_valida: str | None = None  # motivo: archivo o dueño no admitido
+    detalles: dict[str, str] = field(default_factory=dict)  # referencia → a qué se refiere
+
+
+@dataclass(kw_only=True)
 class Corrida:
     id: str
     ceremonia: str
@@ -165,6 +184,9 @@ class Corrida:
     compuerta: Compuerta | None = None
     sprint: SprintPlanning | None = None
     rechazos_motor: list[RechazoMotor] = field(default_factory=list)
+    propuestas: list[Propuesta] | None = None  # solo la retrospectiva (spec 010)
+    propuestas_fuera: int = 0  # las que no entraron por el máximo
+    faltantes_revision: list[str] = field(default_factory=list)  # lo que no se pudo armar
 
 
 def convertir(valor: Any) -> Any:
@@ -399,6 +421,75 @@ def _documento(datos: dict) -> list[str]:
     return ["## Documento", "", "No se produjo el documento."]
 
 
+def _linea(texto: str) -> str:
+    return " ".join(texto.split()) or "—"
+
+
+def marcas_de(propuesta: dict) -> list[str]:
+    """Lo que hay que mirar antes de decidir una propuesta (acta y `equipo propuestas ver`)."""
+    marcas = ["sin evidencia"] if propuesta.get("sin_evidencia") else []
+    if propuesta.get("no_valida"):
+        marcas.append(f"no válida ({propuesta['no_valida']})")
+    return marcas
+
+
+def evidencia_de(propuesta: dict) -> list[str]:
+    """Cada referencia citada con lo que significa, para quien decide."""
+    detalles = propuesta.get("detalles") or {}
+    citadas = propuesta.get("evidencia") or []
+    return [f"{r} ({detalles[r]})" if r in detalles else r for r in citadas]
+
+
+def _sin_propuestas(datos: dict) -> str:
+    """Por qué no quedó ninguna, cuando no hubo bloques rechazados."""
+    respondio = any(
+        turno["resultado"] in (HABLO, PASO)
+        for paso in datos.get("pasos") or []
+        if paso["tipo"] == "propuestas"
+        for turno in paso["turnos"]
+    )
+    if respondio:
+        return "El equipo no propuso cambios."
+    return "No se llegaron a registrar propuestas."
+
+
+def _propuestas(datos: dict) -> list[str]:
+    propuestas = datos.get("propuestas")
+    if propuestas is None:
+        return []
+    lineas = ["## Propuestas"]
+    if propuestas:
+        lineas += [
+            "",
+            "Las decide la persona, con `uv run python -m equipo propuestas ver <id_cadena>`: "
+            "nada se cambia solo.",
+        ]
+    for p in propuestas:
+        lineas += [
+            "",
+            f"### {p['id']} — pendiente",
+            "",
+            f"- **Problema**: {_linea(p['problema'])}",
+            f"- **Evidencia**: {_linea('; '.join(evidencia_de(p)))}",
+            f"- **Cambio**: {_linea(p['cambio'])}",
+            f"- **Archivo**: {p['archivo']}, sección «{_linea(p['seccion'])}»",
+            f"- **Dueño**: {p['duenio']}",
+        ]
+        if marcas_de(p):
+            lineas.append(f"- **Marcas**: {'; '.join(marcas_de(p))}")
+    rechazos = datos.get("rechazos_motor") or []
+    if rechazos:
+        lineas += ["", "No entraron, por no cumplir el formato:", ""]
+        lineas += [f"- Turno #{r['turno']}: {r['motivo']}" for r in rechazos]
+    elif not propuestas:
+        lineas += ["", _sin_propuestas(datos)]
+    if datos.get("propuestas_fuera"):
+        lineas += ["", f"Quedaron fuera por el máximo: {datos['propuestas_fuera']}."]
+    if datos.get("faltantes_revision"):
+        lineas += ["", f"Faltó al armar la revisión: {'; '.join(datos['faltantes_revision'])}."]
+    return lineas
+
+
 def _decisiones(datos: dict) -> list[str]:
     if datos["como_termino"] == EN_CURSO:
         texto = "(La ceremonia sigue en curso.)"
@@ -550,6 +641,7 @@ def armar_markdown(datos: dict) -> str:
             _compuerta(datos),
             _sprint(datos, nombres),
             _documento(datos),
+            _propuestas(datos),
             _decisiones(datos),
             _conversacion(datos, nombres),
             _dor(datos, nombres),

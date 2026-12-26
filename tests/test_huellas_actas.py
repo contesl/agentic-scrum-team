@@ -114,7 +114,7 @@ def test_un_archivo_agregado_se_senala(carpeta):
 def test_no_regenera_el_resumen_asi_que_no_depende_de_la_version_del_codigo(carpeta, monkeypatch):
     """Una cadena cerrada con otra versión de `armar_resumen` sigue dando íntegra."""
     datos = cerrar(carpeta)
-    monkeypatch.setattr(acta_cadena, "armar_resumen", lambda datos: "otro formato\n")
+    monkeypatch.setattr(acta_cadena, "armar_resumen", lambda *_: "otro formato\n")
     assert verificar_huellas(carpeta, datos).estado == INTEGRA
 
 
@@ -178,3 +178,25 @@ def test_un_archivo_convertido_a_crlf_se_senala_como_modificado(carpeta):
     (carpeta / "fundamentos.md").write_bytes(b"Linea 1\r\nLinea 2\r\n")
     resultado = verificar_huellas(carpeta, datos)
     assert resultado.problemas == [("modificado", "fundamentos.md")]
+
+
+# --- spec 010: decisiones.json queda fuera ---
+
+
+def test_las_decisiones_no_tienen_huella_ni_alteran_la_cadena(carpeta):
+    (carpeta / "decisiones.json").write_text("{}", encoding="utf-8")
+    datos = cerrar(carpeta)
+    assert "decisiones.json" not in datos["huellas"]
+    (carpeta / "decisiones.json").write_text("cambiado", encoding="utf-8")
+    resultado = verificar_huellas(carpeta, datos)
+    assert resultado.estado == INTEGRA and resultado.decisiones
+
+
+def test_sin_decisiones_la_verificacion_no_las_nombra(carpeta):
+    assert verificar_huellas(carpeta, cerrar(carpeta)).decisiones is False
+
+
+def test_un_decisiones_json_fuera_de_la_raiz_si_se_informa(carpeta):
+    datos = cerrar(carpeta)
+    (carpeta / CORRIDA / "decisiones.json").write_text("{}", encoding="utf-8")
+    assert verificar_huellas(carpeta, datos).estado == ALTERADA

@@ -66,7 +66,7 @@ Fuera del MVP: Daily, Demo, Review, Retro.
 - **Sprint Planning:** entrada: backlog priorizado, DoR y DoD, > 90% de candidatas Ready, capacity, dependencias. Agenda: objetivo y stories (PO) → preguntas → capacity → estimar y decidir cuánto entra → acordar Sprint Goal y Sprint Backlog. Salida: Sprint Goal comprometido, SP ≤ capacity, riesgos y dependencias registrados. Una story sin DoR solo entra si el equipo confía en llegar al DoD. Sistema pull: el equipo toma, el PO no empuja.
 
 ### La cadena (spec 004)
-La cadena corre dentro del SM los ocho eslabones de `ceremonias/cadena.yaml`, uno tras otro: Fundamentos técnicos, Story Writing #1, Prioritization #1, Refinement #1, Story Writing #2, Prioritization #2, Refinement #2 y Sprint Planning. Cada eslabón es una agenda que corre el motor de la spec 003; la vuelta 2 de Story Writing y de Prioritization usa la misma agenda con otra entrada (`segunda_vuelta`). Un eslabón que termina completo, por timebox o sin candidatas no corta la cadena; uno interrumpido sí.
+La cadena corre dentro del SM los nueve eslabones de `ceremonias/cadena.yaml`, uno tras otro: Fundamentos técnicos, Story Writing #1, Prioritization #1, Refinement #1, Story Writing #2, Prioritization #2, Refinement #2, Sprint Planning y la retrospectiva de la preparación (desactivable; spec 010). Cada eslabón es una agenda que corre el motor de la spec 003; la vuelta 2 de Story Writing y de Prioritization usa la misma agenda con otra entrada (`segunda_vuelta`). Un eslabón que termina completo, por timebox o sin candidatas no corta la cadena; uno interrumpido sí.
 
 **Aprobación humana (spec 009).** El eslabón del Sprint Planning viene marcado `requiere_aprobacion: true` en `ceremonias/cadena.yaml`: la cadena se detiene antes de correrlo, en el estado `esperando_aprobacion`, hasta que una persona aprueba (`equipo cadena aprobar`) o rechaza (`equipo cadena rechazar "<motivo>"`). Es supervisión humana por diseño (artículo 14 del EU AI Act; GOVERN 2 y MANAGE 2 del NIST AI RMF). Mientras espera no usa el modelo y deja en el resumen las candidatas y la compuerta. Rechazar deja la cadena cortada con el motivo; `continuar` abre una espera nueva. La decisión la escribe `tablero.admin` en el historial a nombre del usuario, una sola vez por espera. Sin la marca, la cadena corre sin pausa. `equipo cadena` sale con 0 si terminó bien, 3 si espera aprobación y 1 en el resto.
 
@@ -135,15 +135,17 @@ Un solo repo. Specs previstas:
 
 Orden de la hoja de ruta (a partir de la 007):
 - **007** Desarrollo del sprint, Daily y aceptación (entrada escrita, en pausa desde el 21/12).
-- **Review/Demo/Retro** (sin número todavía: la 008 pasó a ser la identidad por agente, así que la numeración del segundo kit corre; se asigna al escribir su entrada).
+- **010** Retrospectiva de la preparación (`specs/010-retrospectiva-preparacion`): el equipo revisa cómo trabajó y propone mejoras; la persona decide. Hecha; en su única corrida real el equipo no propuso cambios (`docs/informe-validacion.md`).
+- **Review/Demo/Retro del sprint**, en el segundo kit (sin número todavía: la 008 pasó a ser la identidad por agente, así que la numeración del segundo kit corre; se asigna al escribir su entrada).
 - **Entrada variable de Features** (sin número todavía): el equipo acepta una o más Features como entrada (hoy es una sola, F-1).
   - Pregunta abierta: ¿cómo se reparte la capacity entre Features?
   - Pregunta abierta: ¿cómo se divide la ejecución con la cuota diaria?
-- **Feature verificada y decisiones trazables** (sin número todavía): verificación de la Feature por agentes al inicio, origen de cada decisión (Feature o equipo) en el documento de decisiones, validación del SM contra el texto de la Feature antes del cierre, informe de preguntas y decisiones del equipo para la persona, y una métrica nueva (M9) de trazabilidad. No requiere cambios en el tablero.
+- **Feature verificada y decisiones trazables** (sin número todavía): verificación de la Feature por agentes al inicio, origen de cada decisión (Feature o equipo) en el documento de decisiones, validación del SM contra el texto de la Feature antes del cierre, informe de preguntas y decisiones del equipo para la persona, y una métrica nueva de trazabilidad (sin número asignado). No requiere cambios en el tablero.
 - **009** Controles de gobierno (`specs/009-controles-de-gobierno`): historial y actas a prueba de alteraciones, falla silenciosa, aprobación humana antes del Sprint Planning y entrada maliciosa. Hecha.
 - **Segundo sprint con velocidad** (sin número todavía).
-- **010** Jira (proyecto nuevo; Feature = Epic).
-- **011** AG-UI.
+- **Jira** (proyecto nuevo; Feature = Epic; sin número).
+- **011** Backlog legible y vitrina.
+- **AG-UI** (sin número).
 
 Proveedores de modelo (configurables en `.env`): LLM falso para los tests del software · Ollama `qwen3:8b` para ensayos de punta a punta sin costo · Claude para la validación de los agentes y el experimento.
 

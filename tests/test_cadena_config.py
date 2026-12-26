@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 import yaml
-from conftest import editar_yaml
+from conftest import editar_yaml, escribir_agenda
 
 from agente.entorno import ErrorConfiguracion
 from ceremonia.agenda import listar_ceremonias
@@ -22,7 +22,14 @@ from tablero.configuracion import cargar_equipo
 
 RAIZ_REPO = Path(__file__).resolve().parent.parent
 C = "ceremonias/cadena.yaml"
-TODAS = ["refinement", "fundamentos", "story-writing", "prioritization", "planning"]
+TODAS = [
+    "refinement",
+    "fundamentos",
+    "story-writing",
+    "prioritization",
+    "planning",
+    "retrospectiva",
+]
 
 CADENA = {
     "nombre": "cadena",
@@ -48,10 +55,26 @@ CADENA = {
     ],
 }
 
+RETRO_MINIMA = {
+    "nombre": "retrospectiva",
+    "objetivo": "Objetivo de prueba.",
+    "facilitador": "sm",
+    "participantes": ["sm"],
+    "criterio_entrada": {"features": True},
+    "criterio_salida": "Salida de prueba.",
+    "max_turnos": 2,
+    "pasos": [{"nombre": "Cierre", "tipo": "cierre", "responsable": "sm", "se_espera": "Resumir."}],
+}
+RETRO = {"ceremonia": "retrospectiva", "vuelta": 1}
+
 
 @pytest.fixture
 def raiz(proyecto):
-    """El proyecto de prueba con todas las ceremonias que facilita el SM."""
+    """El proyecto de prueba con todas las ceremonias que facilita el SM.
+
+    La retrospectiva es una agenda mínima propia (spec 010): estos tests miran la cadena.
+    """
+    escribir_agenda(proyecto, "retrospectiva", RETRO_MINIMA)
     editar_yaml(
         proyecto / "roles" / "sm" / "agente.yaml",
         lambda d: d.update(facilita=["prueba", *TODAS]),
@@ -100,10 +123,11 @@ def test_la_cadena_real_carga():
         (5, "prioritization", 2),
         (6, "refinement", 2),
         (7, "planning", 1),
+        (8, "retrospectiva", 1),
     ]
     refinements = [e for e in config.eslabones if e.ceremonia == "refinement"]
     assert all((e.max_turnos, e.max_stories) == (170, 4) for e in refinements)
-    assert [e.max_turnos for e in config.eslabones if e.ceremonia != "refinement"] == [None] * 6
+    assert [e.max_turnos for e in config.eslabones if e.ceremonia != "refinement"] == [None] * 7
 
 
 def test_titulos_con_numero_solo_en_las_repetidas():
@@ -118,6 +142,7 @@ def test_titulos_con_numero_solo_en_las_repetidas():
         "Prioritization #2",
         "Backlog Refinement #2",
         "Sprint Planning",
+        "Retrospectiva de la preparación",
     ]
 
 
@@ -271,7 +296,7 @@ def test_stories_solo_achica(raiz):
 def test_la_cadena_real_pide_aprobacion_antes_del_planning_y_lo_explica():
     equipo = cargar_equipo(RAIZ_REPO / "config" / "equipo.yaml")
     config = cargar_cadena(RAIZ_REPO, equipo)
-    assert [e.requiere_aprobacion for e in config.eslabones] == [False] * 7 + [True]
+    assert [e.requiere_aprobacion for e in config.eslabones] == [False] * 7 + [True, False]
     texto = (RAIZ_REPO / C).read_text(encoding="utf-8")
     # el comentario está junto a la opción y dice las cuatro cosas, en lenguaje simple (FR-021)
     comentario, _, opcion = texto.partition("  - {ceremonia: planning")
@@ -319,3 +344,26 @@ def test_una_cadena_guardada_sin_el_campo_se_lee_sin_pedir_aprobacion(raiz):
     for eslabon in guardada["eslabones"]:
         del eslabon["requiere_aprobacion"]  # como la dejó una versión anterior
     assert all(not e.requiere_aprobacion for e in config_desde_dict(guardada).eslabones)
+
+
+# --- spec 010: la retrospectiva va después del Sprint Planning (T003) ---
+
+
+def test_planning_puede_ser_el_ultimo_o_ir_seguido_de_la_retrospectiva(raiz):
+    assert cargar(raiz, CADENA).eslabones[-1].ceremonia == "planning"
+    config = cargar(raiz, con(lambda d: d["eslabones"].append(dict(RETRO))))
+    assert [e.ceremonia for e in config.eslabones][-2:] == ["planning", "retrospectiva"]
+
+
+@pytest.mark.parametrize(
+    "cambio",
+    [
+        lambda d: d["eslabones"].insert(7, dict(RETRO)),
+        lambda d: d["eslabones"].extend([dict(RETRO), dict(RETRO)]),
+        lambda d: d["eslabones"].append({"ceremonia": "prioritization", "vuelta": 1}),
+    ],
+    ids=["antes-de-planning", "repetida", "otro-despues-de-planning"],
+)
+def test_no_se_acepta_otra_cosa_alrededor_del_planning(raiz, cambio):
+    encontrados = problemas(raiz, con(cambio))
+    assert any("planning" in p for p in encontrados), encontrados

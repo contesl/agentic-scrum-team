@@ -50,6 +50,21 @@ PREFIJOS = ("Cadena iniciada: ", "Cadena continuada: ", "Cadena aprobada: ")
 CORTADA = 2  # código de salida: la cadena quedó cortada, no es un fallo
 
 
+def agendas_de(cadena) -> list[str]:
+    """Las agendas de los eslabones de `cadena.yaml`, sin repetir: se validan antes de empezar."""
+    return list(dict.fromkeys(e.ceremonia for e in cadena.eslabones))
+
+
+def comprobar_retrospectiva(estado: dict, carpeta: Path) -> dict[str, bool]:
+    """Si la cadena tiene retrospectiva (spec 010), su acta trae la sección de propuestas."""
+    eslabones = [e for e in estado["eslabones"] if e["ceremonia"] == "retrospectiva"]
+    if not eslabones:
+        return {}
+    acta = carpeta / (eslabones[-1]["corridas"] or ["-"])[-1] / "acta.md"
+    dejo = acta.is_file() and "\n## Propuestas\n" in f"\n{acta.read_text(encoding='utf-8')}"
+    return {"La retrospectiva dejó su sección de propuestas": dejo}
+
+
 def preparar_tablero() -> str:
     """Guarda una copia, reinicia y carga la Feature de prueba. Devuelve cómo volver al tablero."""
     copia = admin("copia").removeprefix("Copia guardada en ")
@@ -132,6 +147,7 @@ def comprobar_cadena(id: str | None, entorno: Entorno) -> dict[str, bool]:
         "La cadena terminó": estado["estado"] == "terminada",
         "El resultado no tiene observaciones": not estado.get("observaciones"),
         **comprobar_aprobacion(estado),
+        **comprobar_retrospectiva(estado, carpeta),
         "Hay un acta (acta.md) por cada eslabón": all(
             e["corridas"] and (carpeta / e["corridas"][-1] / "acta.md").is_file()
             for e in estado["eslabones"]
@@ -166,14 +182,7 @@ def main() -> int:
         titulo("Revisión previa")
         configs, entorno = revisar()
         equipo, _, puerto_control = lanzador.leer_direcciones(RAIZ)
-        cargar_cadena(RAIZ, equipo)
-        for ceremonia in (
-            "fundamentos",
-            "story-writing",
-            "prioritization",
-            "refinement",
-            "planning",
-        ):
+        for ceremonia in agendas_de(cargar_cadena(RAIZ, equipo)):
             cargar_agenda(RAIZ, ceremonia, equipo)
         if not continuar:
             titulo("Preparación del tablero")

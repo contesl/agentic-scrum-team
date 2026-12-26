@@ -399,3 +399,19 @@ def test_m8_no_aplica_si_fundamentos_tuvo_turnos_fallidos(tmp_path, resultado):
 def test_m8_sin_documento_no_aplica(tmp_path):
     m = m8(cadena_con(tmp_path, s.eslabon("refinement")))
     assert m.valor is None and m.no_aplica
+
+
+# --- spec 010: M5 no cuenta la retrospectiva (FR-023) ---
+
+
+def test_m5_no_cuenta_la_retrospectiva(tmp_path):
+    corte = s.turno(1, "sm", "Texto.\n[Respuesta cortada: contexto]")
+    s.cadena_con_retrospectiva(
+        tmp_path,
+        pasos=[s.paso("1", "Qué salió bien", turnos=[corte])],
+        contexto_recortado=["archivos"],
+    )
+    metrica = m5(leer_cadena(tmp_path, s.ID))
+    # quedan las 3 respuestas cortadas del Refinement sintético, sin la de la retrospectiva
+    assert metrica.valor == 3 and metrica.detalle["bloques"] == {}
+    assert "No cuenta la retrospectiva." in metrica.definicion

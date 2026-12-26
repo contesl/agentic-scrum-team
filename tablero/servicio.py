@@ -33,6 +33,12 @@ from tablero.reglas import (
 Cambio = dict[str, Any]
 
 
+SUFIJO_RETROSPECTIVA = "_retrospectiva"  # el id de esa corrida termina así
+SOLO_LECTURA = (
+    "La retrospectiva es de solo lectura: no se cambian stories, sprints ni registros."
+)
+
+
 class Rechazo(Exception):
     """Pedido rechazado por las reglas del tablero; el mensaje es el que recibe quien pidió."""
 
@@ -87,6 +93,9 @@ def ejecutar(
     Un `Rechazo` deshace todo y se registra aparte, en una transacción nueva.
     """
     try:
+        # Spec 010: durante la retrospectiva el equipo mira, no cambia (principio II).
+        if identidad != IDENTIDAD_USUARIO and (ceremonia or "").endswith(SUFIJO_RETROSPECTIVA):
+            raise Rechazo(SOLO_LECTURA)
         with almacen.transaccion():
             resultado, cambios = operacion()
             if elemento is None and isinstance(resultado, dict):
@@ -937,6 +946,48 @@ def registrar_decision_humana(
             }
         )
     return "escrita", None
+
+
+def registrar_decision_propuesta(
+    almacen: Almacen,
+    decision: str,
+    cadena: str,
+    corrida: str,
+    propuesta: str,
+    motivo: str | None = None,
+) -> tuple[str, dict]:
+    """Registra que el usuario aprobó o descartó una propuesta de la retrospectiva (spec 010).
+
+    Igual que `registrar_decision_humana`, con una decisión por `(corrida, propuesta)`. Devuelve el
+    resultado (`"escrita"`, `"ya_registrada"` o `"contraria"`) y la entrada del historial que vale.
+    """
+    acciones = {"aprobar": "aprobar_propuesta", "descartar": "descartar_propuesta"}
+    with almacen.transaccion():
+        for entrada in almacen.listar_historial(story=cadena):
+            pedido = entrada["pedido"] or {}
+            previa = next((d for d, a in acciones.items() if a == entrada["accion"]), None)
+            if previa and (pedido.get("corrida"), pedido.get("propuesta")) == (corrida, propuesta):
+                return ("ya_registrada" if previa == decision else "contraria"), entrada
+        nueva = {
+            "momento": ahora(),
+            "agente": IDENTIDAD_USUARIO.agente,
+            "rol": IDENTIDAD_USUARIO.rol,
+            "ceremonia": None,
+            "elemento": cadena,
+            "accion": acciones[decision],
+            "cambios": [],
+            "pedido": {
+                "cadena": cadena,
+                "corrida": corrida,
+                "propuesta": propuesta,
+                "motivo": motivo,
+            },
+            "resultado": "aceptado",
+            "motivo_rechazo": None,
+            "intervencion_humana": True,
+        }
+        almacen.agregar_historial(nueva)
+    return "escrita", nueva
 
 
 def reiniciar(almacen: Almacen) -> None:

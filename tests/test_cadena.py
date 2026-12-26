@@ -2,6 +2,7 @@
 
 import asyncio
 import subprocess
+from dataclasses import replace
 
 import pytest
 from conftest import (
@@ -651,3 +652,101 @@ async def test_si_el_tablero_no_responde_no_se_inventan_observaciones(tmp_path):
     await cadena.correr(ceremonia_simulada())
     assert cadena.estado.estado == "terminada"
     assert cadena.estado.observaciones == []
+
+
+# --- spec 010: la retrospectiva después del Sprint Planning (T009) ---
+
+
+def con_retrospectiva(tmp_path, planning_con_aprobacion=False):
+    cadena = Cadena(tmp_path)
+    eslabones = list(cadena.config.eslabones)
+    if planning_con_aprobacion:
+        eslabones[7] = replace(eslabones[7], requiere_aprobacion=True)
+    eslabones.append(Eslabon(8, "retrospectiva"))
+    cadena.config = replace(
+        cadena.config,
+        eslabones=tuple(eslabones),
+        titulos={**TITULOS, "retrospectiva": "Retrospectiva"},
+    )
+    cadena.estado = crear_estado(
+        ID, cadena.config, "requerimientos.md", [feature_simulada()], "falso", "guion.yaml"
+    )
+
+    async def ver_historial_de(corrida):
+        return []
+
+    cadena.tablero.ver_historial_de = ver_historial_de
+    return cadena
+
+
+async def test_la_retrospectiva_recibe_las_observaciones_sin_cambiar_el_estado(tmp_path):
+    cadena = con_retrospectiva(tmp_path)
+    estados = []
+
+    def mirar(eslabon, entrada):
+        estados.append((cadena.estado.estado, list(cadena.estado.observaciones)))
+        return "completa"
+
+    correr = ceremonia_simulada(["completa"] * 8 + [mirar])
+    await cadena.correr(correr)
+    assert [e.ceremonia for e, _ in correr.llamadas][-2:] == ["planning", "retrospectiva"]
+    assert [entrada.observaciones for _, entrada in correr.llamadas][:8] == [None] * 8
+    observaciones = correr.llamadas[-1][1].observaciones
+    assert observaciones == ["la cadena no creó ningún sprint"]
+    assert estados == [("en_curso", [])]
+    # el cierre da el mismo resultado que sin la retrospectiva
+    assert cadena.estado.estado == "terminada_con_observaciones"
+    assert cadena.estado.observaciones == observaciones
+
+
+async def test_las_observaciones_previas_toman_el_sprint_del_historial_del_planning(tmp_path):
+    cadena = con_retrospectiva(tmp_path)
+    cadena.tablero.sprints["S-1"] = sprint_simulado()
+    cadena.tablero.stories["US-1"] = story_simulada(
+        "US-1", estado="Committed", story_points=3, sprint="S-1"
+    )
+
+    async def ver_historial_de(corrida):
+        if not corrida.endswith("_planning"):
+            return []
+        return [{"accion": "crear_sprint", "resultado": "aceptado", "elemento": "S-1"}]
+
+    cadena.tablero.ver_historial_de = ver_historial_de
+    correr = ceremonia_simulada()
+    await cadena.correr(correr)
+    assert correr.llamadas[-1][1].observaciones == []
+
+
+async def test_si_el_tablero_falla_la_retrospectiva_corre_sin_observaciones(tmp_path):
+    cadena = con_retrospectiva(tmp_path)
+
+    async def ver_historial_de(corrida):
+        raise RuntimeError("sin tablero")
+
+    cadena.tablero.ver_historial_de = ver_historial_de
+    correr = ceremonia_simulada()
+    await cadena.correr(correr)
+    assert correr.llamadas[-1][1].observaciones is None
+    assert cadena.estados() == ["terminado"] * 9
+
+
+async def test_la_retrospectiva_no_corre_mientras_se_espera_la_aprobacion(tmp_path):
+    cadena = con_retrospectiva(tmp_path, planning_con_aprobacion=True)
+    correr = ceremonia_simulada()
+    await cadena.correr(correr)
+    assert cadena.estado.estado == "esperando_aprobacion"
+    assert "retrospectiva" not in [e.ceremonia for e, _ in correr.llamadas]
+
+
+async def test_una_retrospectiva_interrumpida_se_continua_sola(tmp_path):
+    cadena = con_retrospectiva(tmp_path)
+    corte = {"como_termino": "interrumpida", "motivo": "el modelo dejó de responder"}
+    await cadena.correr(ceremonia_simulada(["completa"] * 8 + [corte]))
+    assert cadena.estado.estado == "cortada"
+    assert cadena.estados() == ["terminado"] * 8 + ["interrumpido"]
+
+    reanudar(cadena.estado, "falso", "guion.yaml")
+    segunda = ceremonia_simulada()
+    await cadena.correr(segunda)
+    assert [e.ceremonia for e, _ in segunda.llamadas] == ["retrospectiva"]
+    assert cadena.estados() == ["terminado"] * 9

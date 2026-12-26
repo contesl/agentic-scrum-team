@@ -19,7 +19,7 @@ from validacion.metricas import medir
 
 BASE = "2026-12-06_10-00-00_cadena"
 NUEVA = "2026-12-07_10-00-00_cadena"
-IDS = [*(f"M{n}" for n in range(1, 8)), "M3b.a", "M3b.b", "M3b.c", "M4b", "M8"]
+IDS = [*(f"M{n}" for n in range(1, 8)), "M3b.a", "M3b.b", "M3b.c", "M4b", "M8", "M9.a", "M9.b"]
 CLAVES_METRICA = {
     "id", "nombre", "definicion", "valor", "aproximacion", "meta", "referencia", "no_aplica",
     "detalle",
@@ -61,7 +61,7 @@ def test_una_cadena_cortada_informa_lo_medido_y_lo_que_falta(tmp_path):
     assert informe["estado"] == "cortada"
     assert informe["eslabones_medidos"] == [0, 1, 2, 3]
     assert informe["eslabones_sin_medir"] == [4, 5, 6, 7]
-    assert len(informe["metricas"]) == 12
+    assert len(informe["metricas"]) == 14
 
 
 def test_la_referencia_solo_aparece_si_se_mide_con_una_cadena_base(tmp_path):
@@ -86,7 +86,7 @@ def test_metricas_md_sale_del_json_en_espanol(tmp_path):
     for id in IDS:
         assert f"## {id}" in texto
     assert "aproximación" in texto.lower()
-    assert texto.count("Aproximación:") == 6  # M2, M4, M3b.b, M3b.c, M4b y M8
+    assert texto.count("Aproximación:") == 8  # M2, M4, M3b.b, M3b.c, M4b, M8, M9.a y M9.b
     assert "ec80634" in texto  # el commit del código
 
 
@@ -267,3 +267,30 @@ def test_comparacion_md_y_archivos(tmp_path):
     assert BASE in texto and NUEVA in texto
     assert "ec80634" in texto  # el commit de la cadena base
     assert "desconocido" in texto  # la nueva no tiene bloque `codigo`
+
+
+# --- spec 010: el contexto de la retrospectiva va aparte de M5 (FR-023) ---
+
+
+def test_el_recorte_de_la_retrospectiva_se_informa_aparte(tmp_path):
+    corte = s.turno(1, "sm", "Texto.\n[Respuesta cortada: contexto]")
+    s.cadena_con_retrospectiva(
+        tmp_path,
+        pasos=[s.paso("1", "Qué salió bien", turnos=[corte])],
+        contexto_recortado=["archivos"],
+    )
+    informe = informe_de(tmp_path)
+    assert informe["retrospectiva"] == {
+        "respuestas_cortadas": 1,
+        "bloques_recortados": ["archivos"],
+    }
+    texto = armar_markdown(informe)
+    assert "## Contexto de la retrospectiva (no entra en M5)" in texto
+    assert "- Respuestas cortadas: 1" in texto and "- Bloques recortados: archivos" in texto
+
+
+def test_sin_retrospectiva_el_informe_no_la_nombra(tmp_path):
+    s.corrida_1_sintetica(tmp_path)
+    informe = informe_de(tmp_path)
+    assert informe["retrospectiva"] is None
+    assert "Contexto de la retrospectiva" not in armar_markdown(informe)

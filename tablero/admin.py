@@ -104,6 +104,34 @@ def decision_cadena(args: argparse.Namespace, almacen: AlmacenSqlite, sistema: d
     return 0
 
 
+# --- decision-propuesta (spec 010): lo que el usuario decide sobre la retrospectiva ---
+
+
+def decision_propuesta(args: argparse.Namespace, almacen: AlmacenSqlite, sistema: dict) -> int:
+    """Escribe la decisión en el historial; una sola vez por propuesta.
+
+    Siempre que la decisión queda registrada, la primera línea son su momento y su motivo en JSON
+    (los del historial), que es lo que `equipo propuestas` copia en `decisiones.json`.
+    """
+    motivo = (args.motivo or "").strip() or None
+    if args.decision == "descartar" and motivo is None:
+        print("Indicá el motivo del descarte.", file=sys.stderr)
+        return 1
+    resultado, entrada = servicio.registrar_decision_propuesta(
+        almacen, args.decision, args.cadena, args.corrida, args.propuesta, motivo
+    )
+    if resultado == "contraria":
+        que = "una aprobación" if entrada["accion"] == "aprobar_propuesta" else "un descarte"
+        print(
+            f"La propuesta {args.propuesta} ya tiene {que} en el historial: no se puede cambiar.",
+            file=sys.stderr,
+        )
+        return 1
+    datos = {"momento": entrada["momento"], "motivo": entrada["pedido"]["motivo"]}
+    print(json.dumps(datos, ensure_ascii=False))
+    return 0 if resultado == "escrita" else CODIGO_YA_REGISTRADA
+
+
 # --- verificar (spec 009): solo lee ---
 
 CARPETA_ACTAS = "actas"
@@ -225,6 +253,16 @@ def _parser() -> argparse.ArgumentParser:
     decision.add_argument("--espera", type=int, required=True, help="número de la espera")
     decision.add_argument("--motivo", help="obligatorio con rechazar")
     decision.set_defaults(funcion=decision_cadena)
+
+    propuesta = subcomandos.add_parser(
+        "decision-propuesta", help="Registra que se aprobó o descartó una propuesta."
+    )
+    propuesta.add_argument("decision", choices=["aprobar", "descartar"])
+    propuesta.add_argument("cadena", help="id de la cadena")
+    propuesta.add_argument("--corrida", required=True, help="corrida de la retrospectiva")
+    propuesta.add_argument("--propuesta", required=True, help="id de la propuesta, p. ej. P1")
+    propuesta.add_argument("--motivo", help="obligatorio con descartar")
+    propuesta.set_defaults(funcion=decision_propuesta)
 
     comprobar = subcomandos.add_parser(
         "verificar", help="Comprueba que el historial no se alteró (solo lee)."

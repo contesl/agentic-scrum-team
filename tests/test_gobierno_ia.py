@@ -7,6 +7,7 @@ cumplimiento ni certificación.
 """
 
 import re
+import tomllib
 from pathlib import Path
 
 import pytest
@@ -175,3 +176,91 @@ def test_la_aprobacion_se_explica_junto_a_la_opcion_en_cadena_yaml():
         "borrá requiere_aprobacion: true",
     ):
         assert _plano(frase) in comentario, frase
+
+
+# --- spec 010: la retrospectiva cierra el ciclo PDCA y la persona decide en Act ---
+
+RETRO_README = (
+    "ciclo PDCA",
+    "| Plan (planificar) |",
+    "| Do (hacer) |",
+    "| Check (verificar) |",
+    "| Act (actuar) |",
+    "el equipo propone y la persona decide",
+    "equipo propuestas ver",
+    "equipo propuestas aprobar",
+    "equipo propuestas descartar",
+)
+
+
+def test_el_readme_explica_el_ciclo_pdca_y_suma_la_retrospectiva_al_diagrama():
+    texto = README.read_text(encoding="utf-8")
+    for frase in RETRO_README:
+        assert frase in texto, frase
+    diagrama = _seccion_md(README, "Cómo fluye")
+    diagrama = diagrama[diagrama.index("```mermaid") :]
+    assert "Retrospectiva" in diagrama[: diagrama.index("```", 3)]
+
+
+@pytest.mark.parametrize(
+    ("categoria", "estado"), [("MEASURE 3", "Cubierto"), ("MANAGE 4", "Parcial")]
+)
+def test_la_matriz_cita_la_retrospectiva_sin_cambiar_estados(categoria, estado):
+    fila = next(f for f in _filas("nist") if f[0] == categoria)
+    assert "etrospectiva" in fila[2] and "retrospectiva" in fila[3]
+    assert fila[-1] == estado
+
+
+def test_el_principio_de_confiabilidad_cita_la_retrospectiva():
+    fila = next(f for f in _filas("principios") if f[0] == "Confiabilidad")
+    assert "etrospectiva" in fila[1] and fila[-1] == "Cubierto"
+
+
+def test_la_ficha_explica_la_retrospectiva_y_sus_decisiones():
+    texto = _plano(_seccion_md(FICHA, "Retrospectiva de la preparación"))
+    for frase in (
+        "propuestas ver",
+        "propuestas aprobar",
+        "propuestas descartar",
+        "desactiv",
+        "no la conversación completa",
+    ):
+        assert _plano(frase) in texto, frase
+
+
+def test_la_hoja_de_ruta_marca_hecha_solo_la_retrospectiva_de_la_preparacion():
+    texto = (RAIZ / "docs" / "diseno.md").read_text(encoding="utf-8")
+    preparacion = next(x for x in texto.splitlines() if "**010** Retrospectiva" in x)
+    assert "Hecha" in preparacion
+    sprint = next(x for x in texto.splitlines() if "Retro del sprint" in x)
+    assert "segundo kit" in sprint and "Hecha" not in sprint
+    jira = next(x for x in texto.splitlines() if "**Jira**" in x)
+    assert "sin número" in jira
+    assert "(M9)" not in texto
+    assert "**011** Backlog legible y vitrina" in texto and "**011** AG-UI" not in texto
+    readme = README.read_text(encoding="utf-8")
+    assert "| 011 | Backlog legible y vitrina |" in readme
+    assert "| — | Interfaz en vivo con AG-UI |" in readme
+
+
+def test_el_registro_de_riesgos_dice_que_las_decisiones_no_tienen_huella():
+    texto = (RAIZ / "docs" / "registro-de-riesgos.md").read_text(encoding="utf-8")
+    fila = next(x for x in texto.splitlines() if x.startswith("| R-06"))
+    assert "decisiones.json" in fila and "no tiene huella" in fila
+
+
+def test_cadena_yaml_dice_cuanto_cuesta_la_retrospectiva():
+    texto = CADENA_YAML.read_text(encoding="utf-8")
+    comentario = texto[texto.index("Retrospectiva de la preparación") :]
+    assert "pedidos al modelo" in comentario
+
+
+def test_la_spec_010_no_agrego_dependencias():
+    proyecto = tomllib.loads((RAIZ / "pyproject.toml").read_text(encoding="utf-8"))
+    assert proyecto["project"]["dependencies"] == [
+        "a2a-sdk[http-server]>=1.4,<2",
+        "anthropic>=2.17,<3",
+        "mcp>=2.3.0,<3",
+        "pyyaml>=6.0.4",
+    ]
+    assert proyecto["dependency-groups"]["dev"] == ["pytest>=9.2.0", "ruff>=0.17.6"]
