@@ -226,3 +226,17 @@ def test_retrospectiva_real():
         ("Acciones", "propuestas", "sm", ("sm",), None),
         ("Cierre", "cierre", "sm", ("sm",), None),
     ]
+
+
+def test_retrospectiva_no_deja_pasar_cuando_hay_evidencia():
+    """D22: la agenda dice cuándo no vale pasar y su umbral (el resumen no trae metas)."""
+    pasos = {p.nombre: " ".join(p.se_espera.split()) for p in agenda_real("retrospectiva").pasos}
+    for nombre in ("Qué no salió bien", "Acciones"):
+        assert "no vale responder «Paso»" in pasos[nombre]
+        assert "por debajo de 1" in pasos[nombre] and "por encima de 0" in pasos[nombre]
+        assert "umbral de la retrospectiva" in pasos[nombre]
+        assert "no reemplaza las metas de equipo medir" in pasos[nombre]
+        assert "fuera de su meta" not in pasos[nombre]
+    assert "al menos una cosa que no salió bien" in pasos["Qué no salió bien"]
+    assert "M4b es mayor que 0" in pasos["Acciones"]
+    assert "al menos una propuesta" in pasos["Acciones"]

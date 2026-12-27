@@ -30,8 +30,12 @@ pasos:
     responsable: sm
     participantes: [sm, po, dev-ana, dev-bruno, qe, ta]
     se_espera: >-
-      En pocas líneas y desde tu rol, qué falló o costó de más en la forma de trabajar. Citá
-      E<n>, M<x> u O<n> cuando corresponda. No cambies el tablero.
+      En pocas líneas y desde tu rol, nombrá al menos una cosa que no salió bien en la forma de
+      trabajar, con su evidencia: el acta de una ceremonia (E<n>) o una métrica (M<x>) que pasa
+      el umbral de la retrospectiva: M1, M2, M3, M3b o M6 por debajo de 1; M4, M4b, M5, M7 o M8
+      por encima de 0. Ese umbral no reemplaza las metas de equipo medir (fija para M1 y M5,
+      relativa para las demás). En este paso no vale responder «Paso», aunque la instrucción de
+      abajo lo ofrezca. No cambies el tablero.
 
   - nombre: Qué cambiaríamos
     tipo: discusion
@@ -47,8 +51,12 @@ pasos:
     responsable: sm
     se_espera: >-
       De lo que dijo el equipo, elegí las mejoras que más importan y proponelas: cambios concretos
-      en las instrucciones, el conocimiento o las agendas, con su evidencia de la cadena. No cambies
-      el tablero.
+      en las instrucciones, el conocimiento o las agendas, con su evidencia de la cadena. Si alguna
+      métrica pasa el umbral de la retrospectiva (M1, M2, M3, M3b o M6 por debajo de 1; M4, M5, M7
+      o M8 por encima de 0) o M4b es mayor que 0, convertí lo más importante en al menos una
+      propuesta: en ese caso no vale responder «Paso», aunque la instrucción de abajo lo ofrezca.
+      Ese umbral no reemplaza las metas de equipo medir (fija para M1 y M5, relativa para las
+      demás). No cambies el tablero.
 
   - nombre: Cierre
     tipo: cierre

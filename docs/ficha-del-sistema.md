@@ -106,14 +106,15 @@ admitido) solo se puede descartar. Aprobar no edita nada: la persona aplica el c
 
 Para desactivarla se comenta la línea de `retrospectiva` en `ceremonias/cadena.yaml`: la cadena
 termina en el Sprint Planning, como antes. Las actas ya guardadas no cambian. Cuesta de 21 a 45
-pedidos al modelo (estimado; en la única corrida real fueron unos 20).
+pedidos al modelo (estimado; en las dos corridas reales fueron unos 20).
 
 ## Exactitud y límites conocidos
 
-- Validado con siete corridas de un solo modelo; algunas métricas oscilan entre corridas por
+- Validado con nueve corridas de un solo modelo; algunas métricas oscilan entre corridas por
   variación del modelo.
-- En la única corrida con un modelo real, la retrospectiva terminó sin ninguna propuesta: todavía
-  no hay evidencia de que detecte debilidades.
+- En las dos corridas con un modelo real, la retrospectiva propuso cero cambios (26/12) y uno
+  (27/12), apoyado en una falsa alarma de una métrica: todavía no hay evidencia de que detecte
+  debilidades.
 - En la retrospectiva el equipo ve un resumen de sus actas que arma el sistema, con las métricas y
   las observaciones, y no la conversación completa ni el contenido de los archivos que propone
   cambiar. Que una propuesta cite un acta que existe no prueba que el acta diga lo que afirma.

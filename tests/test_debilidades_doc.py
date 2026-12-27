@@ -28,6 +28,8 @@ ESTADOS = {
     "abierta, corrección aplicada, falta la corrida 2",
     "abierta, corrección aplicada, falta medirla en la corrida siguiente",
     "corregida",
+    "corregida, pendiente de medir",
+    "corregida, mejora parcial",
     "mejorada",
     "sin cambio, límite del modelo",
     "empeoró",

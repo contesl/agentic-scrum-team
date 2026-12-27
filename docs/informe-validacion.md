@@ -203,5 +203,52 @@ Los pedidos son una estimación desde los logs (175 mensajes respondidos más 96
 
 **Lectura a mano.** No hay coincidencias que confirmar. Las dos métricas en 0 salen de que no hubo propuestas, no de propuestas que no coincidieran: esta corrida no dice nada sobre si la coincidencia de M9 funciona con texto de un modelo real. Lo que el equipo dijo que salió bien cita E3, E7 y las métricas M1, M3 y M6. Nadie nombró nada para mejorar, aunque la medición final muestra 2 pares candidatos a duplicado (M4b) y M3b.a en 0,83.
 
-**Qué no se sabe.** La causa no está comprobada. Una hipótesis es que las agendas de los pasos 2 y 3 dejan pasar sin exigir una mejora, y que un resumen con casi todas las métricas en su meta empuja a conformarse. Según la constitución, lo primero a revisar serían la agenda (`ceremonias/retrospectiva.yaml`) y las instrucciones, y comprobarlo pide otra corrida. Queda registrada como D22, abierta, en `docs/debilidades-agentes.md`.
+**Qué no se sabe.** La causa no está comprobada. Una hipótesis es que las agendas de los pasos 2 y 3 dejan pasar sin exigir una mejora, y que un resumen con casi todas las métricas en su meta empuja a conformarse. Según la constitución, lo primero a revisar serían la agenda (`ceremonias/retrospectiva.yaml`) y las instrucciones, y comprobarlo pide otra corrida. Queda registrada como D22 en `docs/debilidades-agentes.md`, con la agenda ya corregida y pendiente de medir.
 
+## Segunda corrida con retrospectiva (spec 010, 27/12/2026)
+
+Una sola corrida, con la agenda de la retrospectiva ya corregida para D22 (commit `7c01b2a`). Cadena `2026-12-27_11-28-53_cadena`, `gemini-3.5-flash-lite` en su plan gratuito, la misma Feature y los mismos requerimientos. El acta dice "con cambios sin commitear" por un documento de `docs/entradas-specs/` que no interviene en la corrida. Con esta y la del 26/12 son nueve las corridas medidas: las siete de la tabla de arriba y las dos con retrospectiva.
+
+**Resultado de la cadena:** terminada, sin observaciones, nueve eslabones, en dos tramos por la aprobación humana antes del Sprint Planning (aprobada a las 11:53). `equipo verificar`: íntegra (25 archivos, 77 entradas del historial).
+
+| | M1 | M2 | M3 | M3b.a | M3b.b | M3b.c | M4 | M4b | M5 | M6 | M7 | M8 | M9.a | M9.b |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 26/12 | 1,00 | 1,00 | 0,90 | 0,83 | 1,00 | 1,00 | 0 | 2 | 0 | 1,00 | 0 | 0 | 0 | 0 |
+| 27/12 | 1,00 | 1,00 | 1,00 | 0,90 | 1,00 | 1,00 | 0 | 9 | 0 | 1,00 | 1 | 0 | 1 | 0 |
+
+**Qué se comprometió en el Sprint Planning.** La compuerta se cumplió: 3 de 3 candidatas en Ready (100 %, umbral: más del 90 %). Se creó el S-1 "Sprint 1", del 27/12/2026 al 09/01/2027, con capacity 24 y 16 puntos comprometidos: US-1 (5), US-3 (8) y US-2 (3), sin excepciones del DoR. Prioridades 1, 2 y 3. Se acordó el sprint goal y las tres stories quedaron en Committed. La toma del pull fue Dev Ana con la US-1, Dev Bruno con la US-3 y el QE con la US-2. Las preguntas con dueño llegaron ya decididas, y el Planning las dejó en Decisiones.
+
+**Retrospectiva:** completa, 20 turnos de 22, sin contexto recortado ni respuestas cortadas. **El equipo propuso un cambio (P1)**, del SM, sobre `ceremonias/fundamentos.yaml`, sección «Cierre»: un control para que las preguntas con dueño estén respondidas antes de avanzar. Los seis hablaron en "Qué no salió bien" y en "Qué cambiaríamos", todos sobre M7. La decisión de P1 sigue pendiente.
+
+| Criterio | Resultado |
+|---|---|
+| **M9.a** (con evidencia de actas) | 1: P1 con D7 |
+| **M9.b** (solo con métricas u observaciones) | 0 |
+| **SC-004** (al menos una propuesta con acta que coincida con una debilidad conocida, confirmada a mano) | **No se cumple** |
+| SC-002 (propuestas completas, no más de 3) | Se cumple: una propuesta completa |
+| SC-007 (entra en la cuota de 500 pedidos) | Se cumple: unos 280, 20 de ellos de la retrospectiva |
+
+Los pedidos son una estimación desde los logs (183 mensajes respondidos más 99 usos de herramientas), sin contar reintentos.
+
+**Lectura a mano de P1 y de SC-004.** M9 la relaciona con D7 por las palabras «preguntas abiertas», «cierre» y «dueño», y por citar E0, el acta de Fundamentos. Leída a mano, la coincidencia no se confirma:
+
+- D7 dice que el SM cerró con "ninguna pregunta abierta" aunque el documento las listaba. En el acta E0 pasa lo contrario: el cierre del SM lista P1 a P3 como pendientes.
+- En el documento final de fundamentos esas tres preguntas ya figuran en Decisiones y la sección de preguntas abiertas dice «(Ninguna pregunta abierta)». M8 = 0 lo confirma.
+- **M7 = 1 es una falsa alarma de la métrica.** Cuenta como pregunta la viñeta «(Ninguna pregunta abierta)», y toma el «Ninguna» de «Ninguna decisión cerrada en esta sesión», del cierre del SM, como un cierre que dice "ninguna". El equipo propuso a partir de ese número.
+- P1 pide que las preguntas se respondan antes de avanzar. La agenda de Fundamentos ya exige listarlas con su dueño y no decir "ninguna" si hay abiertas (la corrección de D7), y en esta corrida se respondieron después, en la cadena.
+
+Por el texto de SC-004, lo que sostiene a P1 es M7, que es una métrica: eso es del tipo de M9.b, y las coincidencias solo con métricas no lo cumplen. M9.a = 1 no alcanza. Esta corrida enseña además un límite de M9: que el acta citada exista no prueba que diga lo que la propuesta afirma, y acá no lo decía. La falsa alarma de M7 no se corrigió: queda como un defecto de la métrica a tratar aparte.
+
+**Lo que el equipo no propuso**, leído a mano en las actas y en el tablero:
+
+- **M4b = 9.** Salen de dos grupos de registros repetidos: cuatro registros de una misma dependencia de la US-3 con la US-1 (R-3, R-4 y R-5 del Refinement, R-15 del Planning, 6 pares) y tres de la US-2 con la US-3 (R-7, R-8 y R-9, 3 pares). Son 7 pares de duplicados reales (los 6 del primer grupo y R-8 con R-9) y 2 de coincidencia parcial: R-7 es más amplio e incluye lo de R-8 y R-9. Hay además dos riesgos de la US-3 (R-12 y R-13, ambos del TA, con cuatro segundos de diferencia) que dicen lo mismo y que M4b no marcó. De 15 registros, unos 10 son distintos. M4 dio 0: no lo ve.
+- **M3b.a = 0,90.** Los 3 registros sin consultar la story son el criterio 7 del DoR (enfoque técnico de alto nivel), del TA, en las tres stories. Los otros 27 sí se verificaron.
+- **Una dependencia de la US-2 consigo misma.** En el acta del Refinement (US-2, paso 5.3) Dev Ana dice: "He registrado la dependencia con la US-2 en el tablero". En el tablero no hay ninguna dependencia de la US-2 consigo misma: lo que registró (R-8) es de la US-2 con la US-3. Es un error de la conversación y no del tablero; nadie lo señaló ni en el Refinement ni en la retrospectiva.
+
+**Lectura de D22.** Con la agenda corregida el equipo propone cuando hay una señal que el resumen le muestra (antes: ninguna propuesta), pero propone lo mínimo: una sola, sobre una sola métrica, que además es una falsa alarma. Quedan afuera M4b, el DoR y la dependencia. D22 pasa a "corregida, mejora parcial" (`docs/debilidades-agentes.md`). Con dos corridas y un solo modelo no se puede decir si lo que falta es de la agenda o del modelo.
+
+## Un caso en que la aprobación humana detuvo una corrida (27/12/2026)
+
+La cadena `2026-12-27_11-08-42_cadena` no cuenta como corrida y no se midió. Se lanzó sin reiniciar el tablero: quedaban las 3 stories de la corrida anterior en Committed. Fundamentos terminó completo. Story Writing #1 terminó completo sin escribir ninguna story (el PO solo respondió las preguntas abiertas) y los otros cinco eslabones terminaron "sin candidatas". La cadena llegó a la espera de aprobación antes del Sprint Planning (spec 009) y la persona la rechazó a las 11:18, con el motivo "Tablero no reiniciado: quedaban las stories de la corrida anterior y no hubo candidatas". Después se descartó (estado `descartada`). El Sprint Planning y la retrospectiva no corrieron.
+
+Es el caso para el que está esa aprobación: sin ella, la cadena habría seguido hasta crear un sprint con las stories de la corrida anterior. La corrida válida siguió con el tablero reiniciado y la Feature cargada, como lo hace `scripts/correr_experimento.py`.
