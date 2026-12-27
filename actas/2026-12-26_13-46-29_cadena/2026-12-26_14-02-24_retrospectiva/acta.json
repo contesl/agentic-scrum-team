@@ -1,0 +1,262 @@
+{
+  "version": 1,
+  "id": "2026-12-26_14-02-24_retrospectiva",
+  "ceremonia": "retrospectiva",
+  "objetivo": "Revisar cómo trabajó el equipo al preparar el sprint: qué salió bien, qué no y qué cambiaría en su forma de trabajar.",
+  "participantes": {
+    "sm": "Scrum Master",
+    "po": "Product Owner",
+    "dev-ana": "Dev Ana",
+    "dev-bruno": "Dev Bruno",
+    "qe": "Quality Engineer",
+    "ta": "Tech Architect"
+  },
+  "inicio": "2026-12-26T14:02:24-03:00",
+  "fin": "2026-12-26T14:02:51-03:00",
+  "proveedor": "compatible",
+  "modelo": "gemini-3.5-flash-lite",
+  "limites": {
+    "max_turnos": 22,
+    "max_stories": null,
+    "pasos": {
+      "Qué cambiaríamos": {
+        "max_vueltas": 1
+      }
+    },
+    "segunda_ronda_desde": 3,
+    "max_fallidos_seguidos": 6
+  },
+  "como_termino": "completa",
+  "motivo": null,
+  "turnos_usados": 20,
+  "candidatas": [],
+  "no_tratadas": [],
+  "pasos": [
+    {
+      "numero": "1",
+      "nombre": "Qué salió bien",
+      "tipo": "ronda_independiente",
+      "story": null,
+      "termino_por": "completo",
+      "turnos": [
+        {
+          "numero": 1,
+          "agente": "sm",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Destaco que la E3 (Backlog Refinement #1) y la E7 (Sprint Planning) se completaron sin fallos y con el 100 % de las candidatas en Ready, superando el umbral de la compuerta.",
+          "momento": "2026-12-26T14:02:33-03:00"
+        },
+        {
+          "numero": 2,
+          "agente": "po",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Destaco que logramos dejar el 100% de las candidatas en Ready y cumplir la compuerta con éxito para arrancar el sprint S-1 sin demoras.",
+          "momento": "2026-12-26T14:02:34-03:00"
+        },
+        {
+          "numero": 3,
+          "agente": "dev-ana",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "¡Funcionó excelente la colaboración en el refinement y el planning! Logramos dejar el 100 % de las candidatas en Ready y armar un sprint sólido y bien acotado (M1, M3 y M6).",
+          "momento": "2026-12-26T14:02:33-03:00"
+        },
+        {
+          "numero": 4,
+          "agente": "dev-bruno",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Funcionó muy bien la estimación y el rigor en el DoR durante el refinamiento, alcanzando un excelente nivel en las métricas M3 y M6 (planning poker en segunda ronda sin fricciones).",
+          "momento": "2026-12-26T14:02:33-03:00"
+        },
+        {
+          "numero": 5,
+          "agente": "qe",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Qué funcionó bien: en M3 (DoR con variedad) y M6 (planning poker) logramos excelentes métricas, validando con rigor la calidad y los criterios de prueba desde el refinamiento (E3).",
+          "momento": "2026-12-26T14:02:34-03:00"
+        },
+        {
+          "numero": 6,
+          "agente": "ta",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Destaco la sólida base técnica y el rigor en las estimaciones y DoR durante el Backlog Refinement (E3), logrando que todas las stories lleguen a Ready sin fricciones.",
+          "momento": "2026-12-26T14:02:32-03:00"
+        }
+      ],
+      "estimacion": null
+    },
+    {
+      "numero": "2",
+      "nombre": "Qué no salió bien",
+      "tipo": "ronda_independiente",
+      "story": null,
+      "termino_por": "completo",
+      "turnos": [
+        {
+          "numero": 7,
+          "agente": "sm",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-26T14:02:35-03:00"
+        },
+        {
+          "numero": 8,
+          "agente": "po",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-26T14:02:37-03:00"
+        },
+        {
+          "numero": 9,
+          "agente": "dev-ana",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-26T14:02:35-03:00"
+        },
+        {
+          "numero": 10,
+          "agente": "dev-bruno",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-26T14:02:35-03:00"
+        },
+        {
+          "numero": 11,
+          "agente": "qe",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-26T14:02:36-03:00"
+        },
+        {
+          "numero": 12,
+          "agente": "ta",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-26T14:02:35-03:00"
+        }
+      ],
+      "estimacion": null
+    },
+    {
+      "numero": "3",
+      "nombre": "Qué cambiaríamos",
+      "tipo": "discusion",
+      "story": null,
+      "termino_por": "sin_aportes",
+      "turnos": [
+        {
+          "numero": 13,
+          "agente": "sm",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-26T14:02:40-03:00"
+        },
+        {
+          "numero": 14,
+          "agente": "po",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-26T14:02:41-03:00"
+        },
+        {
+          "numero": 15,
+          "agente": "dev-ana",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-26T14:02:42-03:00"
+        },
+        {
+          "numero": 16,
+          "agente": "dev-bruno",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-26T14:02:44-03:00"
+        },
+        {
+          "numero": 17,
+          "agente": "qe",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-26T14:02:46-03:00"
+        },
+        {
+          "numero": 18,
+          "agente": "ta",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-26T14:02:47-03:00"
+        }
+      ],
+      "estimacion": null
+    },
+    {
+      "numero": "4",
+      "nombre": "Acciones",
+      "tipo": "propuestas",
+      "story": null,
+      "termino_por": "completo",
+      "turnos": [
+        {
+          "numero": 19,
+          "agente": "sm",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-26T14:02:49-03:00"
+        }
+      ],
+      "estimacion": null
+    },
+    {
+      "numero": "5",
+      "nombre": "Cierre",
+      "tipo": "cierre",
+      "story": null,
+      "termino_por": "completo",
+      "turnos": [
+        {
+          "numero": 20,
+          "agente": "sm",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Decisiones:\n- Mantener la sólida colaboración y el rigor en el cumplimiento del DoR y la estimación (M3, M6) observados en E3 y E7 para asegurar un flujo fluido hacia el sprint.\n\nPendiente:\n- Ninguna acción pendiente para la siguiente iteración.",
+          "momento": "2026-12-26T14:02:51-03:00"
+        }
+      ],
+      "estimacion": null
+    }
+  ],
+  "resultados": [],
+  "cierre": {
+    "disponible": true,
+    "resumen": "Decisiones:\n- Mantener la sólida colaboración y el rigor en el cumplimiento del DoR y la estimación (M3, M6) observados en E3 y E7 para asegurar un flujo fluido hacia el sprint.\n\nPendiente:\n- Ninguna acción pendiente para la siguiente iteración."
+  },
+  "cambios_tablero": [],
+  "cadena": "2026-12-26_13-46-29_cadena",
+  "vuelta": 1,
+  "contexto_recortado": [],
+  "documento": null,
+  "compuerta": null,
+  "sprint": null,
+  "rechazos_motor": [],
+  "propuestas": [],
+  "propuestas_fuera": 0,
+  "faltantes_revision": []
+}

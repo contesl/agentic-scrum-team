@@ -440,3 +440,20 @@ def test_cadena_json_no_lleva_la_marca(tmp_path):
     escribir_acta_cadena(tmp_path / ID, estado, lambda t: t)
     assert "Contenido generado" not in (tmp_path / ID / "cadena.json").read_text(encoding="utf-8")
     assert (tmp_path / ID / "resumen.md").read_text(encoding="utf-8").startswith("> Contenido")
+
+
+# --- avisos (spec 011) ---
+
+
+def test_un_aviso_del_cierre_sale_en_el_resumen():
+    estado = estado_de_prueba(avisos=["no se pudo escribir backlog.md: disco lleno"])
+    assert seccion(resumen(estado), "Avisos") == ["- no se pudo escribir backlog.md: disco lleno."]
+
+
+def test_sin_avisos_no_hay_seccion():
+    assert "## Avisos" not in resumen(estado_de_prueba())
+
+
+def test_el_aviso_del_proveedor_distinto_no_se_repite_porque_ya_sale_en_datos():
+    estado = estado_de_prueba(avisos=["proveedor o modelo distinto entre tramos: a → b"])
+    assert "## Avisos" not in resumen(estado)

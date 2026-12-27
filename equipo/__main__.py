@@ -29,6 +29,13 @@ from ceremonia.acta_cadena import (
 )
 from ceremonia.acta_cadena import EN_CURSO as CADENA_EN_CURSO
 from ceremonia.agenda import CADENA, cargar_agenda
+from ceremonia.backlog import (
+    BACKLOG_MD,
+    ErrorBacklog,
+    armar_backlog,
+    escribir_backlog,
+    reconstruir_backlog,
+)
 from ceremonia.cadena import NO_ES_CEREMONIA, SIN_ESPERA, buscar_esperando, cargar_cadena
 from ceremonia.facilitador import CARPETA_ACTAS, levantado
 from ceremonia.huellas import (
@@ -38,6 +45,7 @@ from ceremonia.huellas import (
     INTEGRA,
     NO_CERRADA,
     huella_de,
+    sin_retrospectiva,
     verificar_huellas,
 )
 from ceremonia.retrospectiva import (
@@ -58,7 +66,7 @@ from validacion.informe import (
     resumen_comparacion,
     resumen_terminal,
 )
-from validacion.lector import ErrorMedicion, leer_cadena, validar_id
+from validacion.lector import ErrorMedicion, leer_cadena, listar_cadenas, validar_id
 from validacion.metricas import medir as calcular_metricas
 
 
@@ -596,6 +604,24 @@ def _ver_propuestas(id: str, dejadas: PropuestasDeCadena, decisiones: list[dict]
         print(f"Faltó al armar la revisión: {'; '.join(dejadas.faltantes)}.")
 
 
+def _poner_al_dia_el_backlog(carpeta: Path, id: str) -> None:
+    """Si la cadena tiene `backlog.md`, su línea de la retrospectiva refleja la decisión nueva.
+    Si no se puede, la decisión ya está registrada: solo se avisa."""
+    if not (carpeta / BACKLOG_MD).is_file():
+        return
+    try:
+        resultado, _ = _actualizar_backlog(carpeta)
+    except (ErrorBacklog, OSError) as error:
+        print(f"No se pudo poner al día el backlog de {id}: {error}", file=sys.stderr)
+        return
+    if resultado == "no_coincide":
+        print(
+            f"El backlog de {id} no coincide con las actas: no se tocó. "
+            f"Revisá: uv run python -m equipo verificar {id}.",
+            file=sys.stderr,
+        )
+
+
 def _decidir_propuesta(
     raiz: Path,
     accion: str,
@@ -654,6 +680,7 @@ def _decidir_propuesta(
             "momento": registrada["momento"],
         },
     )
+    _poner_al_dia_el_backlog(carpeta, id)
     if proceso.returncode == CODIGO_YA_REGISTRADA:
         print(f"La decisión ya estaba en el historial: se repuso en {CARPETA_ACTAS}/{id}/.")
     else:
@@ -711,11 +738,14 @@ def verificar(raiz: Path, id: str) -> int:
     if resultado.estado == ALTERADA:
         for tipo, ruta in resultado.problemas:
             print(f"{tipo}: {ruta}")
-    if resultado.ignorados:
+    medidos = [ruta for ruta in resultado.ignorados if ruta != BACKLOG_MD]
+    if medidos:
         print(
             "Ignorados (derivados de las actas, se regeneran con equipo medir): "
-            f"{', '.join(resultado.ignorados)}."
+            f"{', '.join(medidos)}."
         )
+    if BACKLOG_MD in resultado.ignorados:
+        print(f"Ignorado (derivado de las actas, se regenera con equipo backlog): {BACKLOG_MD}.")
     if resultado.decisiones:
         print(
             "Ignorado (decisiones del usuario, sin huella; la copia está en el historial): "
@@ -741,6 +771,79 @@ def verificar(raiz: Path, id: str) -> int:
         )
         return 0
     return 1
+
+
+# --- backlog (spec 011, contracts/comando-backlog.md): solo lee actas, no usa ningún modelo ---
+
+
+def _validar_ids_de_backlog(raiz: Path, ids: list[str]) -> None:
+    if not ids:
+        raise ErrorConfiguracion(["Indicá la cadena: uv run python -m equipo backlog <id_cadena>."])
+    try:
+        for id in ids:
+            validar_id(id)
+    except ErrorMedicion as error:
+        raise ErrorConfiguracion([str(error)]) from None
+    problemas = [f"El id '{id}' está repetido." for id in dict.fromkeys(ids) if ids.count(id) > 1]
+    disponibles = ", ".join(listar_cadenas(raiz)) or "ninguna"
+    problemas += [
+        f"No existe {CARPETA_ACTAS}/{id}/. Cadenas disponibles: {disponibles}."
+        for id in dict.fromkeys(ids)
+        if not (raiz / CARPETA_ACTAS / id).is_dir()
+    ]
+    if problemas:
+        raise ErrorConfiguracion(problemas)
+
+
+def _actualizar_backlog(carpeta: Path) -> tuple[str, int]:
+    """Escribe o pone al día `backlog.md`; devuelve qué pasó y cuántas stories tiene.
+
+    Si figura en las huellas de la cadena, no se pisa: se compara y, si solo difiere la línea de
+    la retrospectiva (la persona decidió después del cierre), se reescribe el archivo con ella.
+    Resultados: `escrito`, `al_dia`, `linea` o `no_coincide`.
+    """
+    datos = leer_acta(carpeta / CADENA_JSON) or {}
+    if BACKLOG_MD not in (datos.get("huellas") or {}):
+        return "escrito", escribir_backlog(carpeta, lambda texto: texto)
+    backlog = reconstruir_backlog(carpeta)
+    texto = armar_backlog(backlog).encode("utf-8")
+    actual = (carpeta / BACKLOG_MD).read_bytes()
+    if actual == texto:
+        return "al_dia", len(backlog.stories)
+    if sin_retrospectiva(actual) == sin_retrospectiva(texto):
+        return "linea", escribir_backlog(carpeta, lambda texto: texto)
+    return "no_coincide", len(backlog.stories)
+
+
+def _backlog_de(raiz: Path, id: str) -> int:
+    carpeta = raiz / CARPETA_ACTAS / id
+    try:
+        resultado, stories = _actualizar_backlog(carpeta)
+    except (ErrorBacklog, OSError) as error:
+        print(f"No se pudo armar el backlog de {id}: {error}", file=sys.stderr)
+        return 1
+    if resultado == "al_dia":
+        print(f"Backlog de {id}: ya está al día.")
+    elif resultado == "linea":
+        print(f"Backlog de {id}: puesta al día la línea de la retrospectiva.")
+    elif resultado == "no_coincide":
+        print(
+            f"El backlog de {id} no coincide con las actas. "
+            f"Revisá: uv run python -m equipo verificar {id}.",
+            file=sys.stderr,
+        )
+        return 1
+    else:
+        cuantas = f"{stories} story" if stories == 1 else f"{stories} stories"
+        print(f"Backlog de {id}: {CARPETA_ACTAS}/{id}/{BACKLOG_MD} ({cuantas}).")
+    return 0
+
+
+def backlog(raiz: Path, ids: list[str]) -> int:
+    """Escribe el `backlog.md` de cada cadena desde sus actas. No usa el tablero ni el modelo."""
+    _validar_ids_de_backlog(raiz, ids)
+    resultados = [_backlog_de(raiz, id) for id in dict.fromkeys(ids)]
+    return 1 if any(resultados) else 0
 
 
 # --- medir (spec 005, contracts/comando-medir.md): solo lee actas, no usa ningún modelo ---
@@ -821,6 +924,12 @@ def _parser() -> argparse.ArgumentParser:
     medir_.add_argument(
         "--contra", nargs="*", metavar="id_base", help="cadena base con la que se compara"
     )
+    backlog_ = subcomandos.add_parser(
+        "backlog", help="escribe el backlog.md de una o más cadenas, desde sus actas"
+    )
+    backlog_.add_argument(
+        "ids", nargs="*", metavar="id_cadena", help="cadena con backlog por armar"
+    )
     verificar_ = subcomandos.add_parser(
         "verificar", help="comprueba que las actas de una cadena cerrada no se alteraron"
     )
@@ -865,6 +974,8 @@ def main(argv: list[str] | None = None, raiz: Path = Path(".")) -> int:
             return verificar(raiz, args.id)
         if args.comando == "propuestas":
             return propuestas(raiz, args.accion, args.id, args.propuesta, args.motivo)
+        if args.comando == "backlog":
+            return backlog(raiz, args.ids)
         if args.comando == "medir":
             return medir(raiz, args.ids, args.contra)
         if args.comando == "cadena":

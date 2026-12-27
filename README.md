@@ -5,6 +5,12 @@
 **Un equipo Scrum de seis agentes de IA independientes que prepara un sprint de punta a punta.**
 Conversan por A2A, trabajan sobre un tablero MCP y dejan un acta de cada ceremonia.
 
+</div>
+
+**Gobierno por diseño para agentes de IA.** Los controles que importan no dependen del modelo: el tablero impone los permisos de cada rol, cada agente prueba su identidad con una clave, una persona aprueba antes de que el equipo comprometa el sprint y decide sobre las mejoras que el equipo propone, el historial detecta si alguien lo alteró, y una Feature con instrucciones maliciosas no cambia el sistema aunque un modelo las obedezca. Esos controles están mapeados a Responsible AI, al NIST AI RMF y al EU AI Act, con pruebas automáticas en el CI y las brechas a la vista. Es una autoevaluación, no una certificación: ver la [matriz de gobierno](docs/gobierno-ia.md).
+
+<div align="center">
+
 ![Python](https://img.shields.io/badge/Python-3.13%2B-3776AB?logo=python&logoColor=white)
 ![A2A](https://img.shields.io/badge/protocolo-A2A-6f42c1)
 ![MCP](https://img.shields.io/badge/tablero-MCP%20%2B%20SQLite-0b7285)
@@ -13,9 +19,38 @@ Conversan por A2A, trabajan sobre un tablero MCP y dejan un acta de cada ceremon
 ![Tests](https://img.shields.io/badge/tests-2000%2B-2da44e)
 ![Licencia](https://img.shields.io/badge/licencia-MIT-blue)
 
-[Qué es](#-qué-es) · [Caso de prueba](#-el-caso-de-prueba-qué-entra-y-qué-sale) · [Cómo fluye](#-cómo-fluye) · [Arquitectura](#-arquitectura) · [Inicio rápido](#-inicio-rápido) · [Resultados](#-resultados-de-la-validación) · [Responsible AI](#️-responsible-ai-nist-ai-rmf-y-eu-ai-act) · [Límites](#-límites-declarados) · [Hoja de ruta](#-hoja-de-ruta)
+[Vitrina](#-vitrina) · [Qué es](#-qué-es) · [Caso de prueba](#-el-caso-de-prueba-qué-entra-y-qué-sale) · [Cómo fluye](#-cómo-fluye) · [Arquitectura](#-arquitectura) · [Inicio rápido](#-inicio-rápido) · [Resultados](#-resultados-de-la-validación) · [Responsible AI](#️-responsible-ai-nist-ai-rmf-y-eu-ai-act) · [Límites](#-límites-declarados) · [Hoja de ruta](#-hoja-de-ruta)
 
 </div>
+
+## 🔍 Vitrina
+
+Lo que conviene abrir primero. Los ejemplos salen de una corrida real: la cadena `2026-12-27_11-28-53_cadena`, que va de los fundamentos al Sprint Planning y termina con la retrospectiva.
+
+### Recorrido de cinco minutos para revisores
+
+Un minuto por paso.
+
+| Paso | Qué ver | Enlace |
+|---|---|---|
+| 1 | Qué produjo el equipo: el backlog de la cadena de ejemplo, con sus stories, su DoR y el sprint | [`backlog.md`](actas/2026-12-27_11-28-53_cadena/backlog.md) |
+| 2 | Dónde decidió una persona: la aprobación antes del Sprint Planning y la propuesta de la retrospectiva que una persona descartó, con su motivo | [`resumen.md`](actas/2026-12-27_11-28-53_cadena/resumen.md) y [`decisiones.json`](actas/2026-12-27_11-28-53_cadena/decisiones.json) |
+| 3 | Cómo se mapea a los marcos: la matriz de gobierno, con evidencia por fila | [`docs/gobierno-ia.md`](docs/gobierno-ia.md) |
+| 4 | Qué riesgos quedan abiertos | [`docs/registro-de-riesgos.md`](docs/registro-de-riesgos.md) |
+| 5 | Que funciona hoy: las pruebas corren en una máquina limpia | [Flujo del CI](https://github.com/contesl/agentic-scrum-team/actions/workflows/ci.yml) |
+
+### Y después
+
+| Qué | Para qué |
+|---|---|
+| [Acta del Backlog Refinement](actas/2026-12-27_11-28-53_cadena/2026-12-27_11-30-30_refinement/acta.md) | La conversación del equipo al estimar y verificar el DoR, turno por turno |
+| [Acta de la retrospectiva](actas/2026-12-27_11-28-53_cadena/2026-12-27_11-55-37_retrospectiva/acta.md) | La propuesta del equipo, con su evidencia |
+| [Ficha del sistema](docs/ficha-del-sistema.md) | Finalidad, usos fuera de alcance, modelos, instrucciones de uso y límites |
+| [Informe de validación](docs/informe-validacion.md) | Qué se midió, cómo y qué mejoró |
+
+<!-- lugar previsto: entregables de la spec 012 -->
+
+**Con una corrida propia**, abrí en `actas/<id_de_la_cadena>/` el `resumen.md` y el `backlog.md`, y mirá las propuestas con `uv run python -m equipo propuestas ver <id_de_la_cadena>`. Para armar el backlog de una cadena anterior: `uv run python -m equipo backlog <id_de_la_cadena>`. No usa el modelo ni gasta cuota.
 
 ## 🌐 En pocas palabras · At a glance
 
@@ -224,7 +259,7 @@ uv run python -m tablero.admin verificar
 | ⏱️ **Duración** | Una cadena de 3 stories tardó desde unos 13 minutos (corrida base) hasta unos 40 |
 | 📊 **Pedidos al modelo** | Entre unos 210 y 300 con 3 stories (medido: 212 a 255). La retrospectiva suma de 21 a 45 (estimado, sin medir) |
 | 💸 **Costo** | Pensado para planes gratuitos (en las corridas: 500 pedidos por día) |
-| ✅ **Tests** | `uv run pytest` corre la suite completa (2439 tests, unos 21 minutos). `uv run pytest -m "not lento"` corre la rápida (2246 tests, unos 12 minutos). El marcador `lento` se asigna por nombre de archivo en `tests/conftest.py` |
+| ✅ **Tests** | `uv run pytest` corre la suite completa (2548 tests, unos 17 minutos). `uv run pytest -m "not lento"` corre la rápida (2353 tests, unos 9 minutos). El marcador `lento` se asigna por nombre de archivo en `tests/conftest.py` |
 
 📘 La guía [`docs/guia-paso-a-paso.html`](docs/guia-paso-a-paso.html) explica cada pieza y cada comando para quien nunca vio el proyecto.
 

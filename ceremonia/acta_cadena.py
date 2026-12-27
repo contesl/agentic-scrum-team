@@ -35,6 +35,7 @@ TERMINADA = "terminada"
 DESCARTADA = "descartada"
 ESPERANDO_APROBACION = "esperando_aprobacion"  # spec 009
 TERMINADA_CON_OBSERVACIONES = "terminada_con_observaciones"  # spec 009
+AVISO_PROVEEDOR = "proveedor o modelo distinto entre tramos"
 
 # EslabonCorrido.estado
 PENDIENTE = "pendiente"
@@ -357,6 +358,13 @@ def _observaciones(datos: dict) -> list[str]:
     return ["## Observaciones", "", *(f"- {texto}." for texto in datos["observaciones"])]
 
 
+def _avisos(datos: dict) -> list[str]:
+    """Lo que no impidió cerrar la cadena pero hay que saber (p. ej. no se pudo escribir
+    `backlog.md`). El del proveedor distinto ya sale en «Datos»."""
+    avisos = [a for a in datos.get("avisos") or [] if not a.startswith(AVISO_PROVEEDOR)]
+    return ["## Avisos", "", *(f"- {texto}." for texto in avisos)] if avisos else []
+
+
 def _tramos(datos: dict) -> list[str]:
     filas = []
     for t in datos["tramos"]:
@@ -424,6 +432,7 @@ def armar_resumen(datos: dict, retrospectiva: dict | None = None) -> str:
         _pendiente(datos),
         _aprobacion(datos),
         _observaciones(datos),
+        _avisos(datos),
         _propuestas(datos, retrospectiva),
         _tramos(datos),
     )

@@ -180,6 +180,31 @@ def test_un_archivo_convertido_a_crlf_se_senala_como_modificado(carpeta):
     assert resultado.problemas == [("modificado", "fundamentos.md")]
 
 
+# --- spec 011: backlog.md es un derivado solo si no figura en las huellas ---
+
+
+def test_un_backlog_que_no_figura_en_las_huellas_se_ignora_como_derivado(carpeta):
+    datos = cerrar(carpeta)
+    (carpeta / "backlog.md").write_text("generado despues", encoding="utf-8")
+    resultado = verificar_huellas(carpeta, datos)
+    assert (resultado.estado, resultado.problemas) == (INTEGRA, [])
+    assert "backlog.md" in resultado.ignorados
+    assert resultado.verificados == 5
+
+
+def test_un_backlog_que_figura_en_las_huellas_se_compara(carpeta):
+    (carpeta / "backlog.md").write_text("del cierre", encoding="utf-8")
+    datos = cerrar(carpeta)
+    assert datos["huellas"]["backlog.md"] == sha("del cierre")
+    resultado = verificar_huellas(carpeta, datos)
+    assert (resultado.estado, resultado.verificados) == (INTEGRA, 6)
+    assert "backlog.md" not in resultado.ignorados
+    (carpeta / "backlog.md").write_text("alterado", encoding="utf-8")
+    assert verificar_huellas(carpeta, datos).problemas == [("modificado", "backlog.md")]
+    (carpeta / "backlog.md").unlink()
+    assert verificar_huellas(carpeta, datos).problemas == [("falta", "backlog.md")]
+
+
 # --- spec 010: decisiones.json queda fuera ---
 
 

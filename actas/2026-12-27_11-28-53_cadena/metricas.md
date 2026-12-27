@@ -14,7 +14,7 @@
 | M4 — Registros duplicados | 0 | menor es mejor (relativa) | — |
 | M5 — Contexto recortado | 0 | ≤ 0 (fija) | — |
 | M6 — Segunda ronda del planning poker | 1.00 | mayor es mejor (relativa) | — |
-| M7 — Fundamentos sin cerrar | 1 | menor es mejor (relativa) | — |
+| M7 — Fundamentos sin cerrar | 0 | menor es mejor (relativa) | — |
 | M3b.a — DoR verificado en el tablero | 0.90 | mayor es mejor (relativa) | — |
 | M3b.b — Criterios de equipo hablados | 1.00 | mayor es mejor (relativa) | — |
 | M3b.c — Criterio 9 hablado | 1.00 | mayor es mejor (relativa) | — |
@@ -168,14 +168,12 @@ Valor: 1.00
 
 Preguntas abiertas del documento de fundamentos al final de la cadena, y si el cierre del SM de la ceremonia de Fundamentos dice "ninguna" mientras el documento tiene preguntas.
 
-Valor: 1
+Valor: 0
 
 ```json
 {
-  "preguntas": [
-    "(Ninguna pregunta abierta)"
-  ],
-  "cierre_dice_ninguna": true
+  "preguntas": [],
+  "cierre_dice_ninguna": false
 }
 ```
 

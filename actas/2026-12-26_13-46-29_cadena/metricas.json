@@ -1,0 +1,413 @@
+{
+  "version": 1,
+  "cadena": "2026-12-26_13-46-29_cadena",
+  "estado": "terminada",
+  "eslabones_medidos": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "eslabones_sin_medir": [],
+  "codigo": {
+    "commit": "25999bf1d28b5642cb4c35026f9d9fae0bfd9a33",
+    "cambios_sin_commitear": true
+  },
+  "proveedor_modelo": [
+    "compatible, gemini-3.5-flash-lite"
+  ],
+  "stories": 3,
+  "metricas": [
+    {
+      "id": "M1",
+      "nombre": "Decisiones registradas en el tablero",
+      "definicion": "Stories refinadas con al menos una edición de contenido del PO (título, descripción o criterios de aceptación) sobre el total de stories refinadas.",
+      "valor": 1.0,
+      "detalle": {
+        "por_story": {
+          "US-1": 1,
+          "US-3": 1,
+          "US-2": 1
+        },
+        "refinadas": 3,
+        "con_edicion": 3
+      },
+      "aproximacion": false,
+      "meta": {
+        "tipo": "fija",
+        "valor": 1.0,
+        "sentido": "mayor"
+      },
+      "referencia": null,
+      "no_aplica": null
+    },
+    {
+      "id": "M2",
+      "nombre": "Criterios de aceptación con caso de error o límite",
+      "definicion": "Stories con al menos un escenario (\"Dado…\") que describe un rechazo, un error o un valor límite, sobre el total de stories con criterios. Se detecta con una lista fija de palabras de proceso: es una aproximación y no entiende el sentido del escenario.",
+      "valor": 1.0,
+      "detalle": {
+        "por_story": {
+          "US-1": {
+            "escenarios": 5,
+            "de_error_o_limite": 2
+          },
+          "US-2": {
+            "escenarios": 4,
+            "de_error_o_limite": 2
+          },
+          "US-3": {
+            "escenarios": 6,
+            "de_error_o_limite": 2
+          }
+        }
+      },
+      "aproximacion": true,
+      "meta": {
+        "tipo": "relativa",
+        "valor": null,
+        "sentido": "mayor"
+      },
+      "referencia": null,
+      "no_aplica": null
+    },
+    {
+      "id": "M3",
+      "nombre": "DoR con variedad",
+      "definicion": "Motivos del DoR distintos entre sí (texto normalizado) sobre el total de motivos de las stories refinadas, y cantidad de criterios marcados \"no cumplido\". Si cada story repite la misma frase para un criterio, el valor baja.",
+      "valor": 0.9,
+      "detalle": {
+        "motivos_totales": 30,
+        "motivos_distintos": 27,
+        "no_cumplidos": 0,
+        "repetidos": {
+          "1": 3,
+          "3": 2
+        }
+      },
+      "aproximacion": false,
+      "meta": {
+        "tipo": "relativa",
+        "valor": null,
+        "sentido": "mayor"
+      },
+      "referencia": null,
+      "no_aplica": null
+    },
+    {
+      "id": "M4",
+      "nombre": "Registros duplicados",
+      "definicion": "Pares de riesgos, dependencias o action items con descripción casi igual (similitud de palabras de al menos 0,6): de la misma story dentro de una ceremonia, y de cualquier story entre ceremonias. Es una aproximación: no entiende el sentido.",
+      "valor": 0,
+      "detalle": {
+        "registros": 11,
+        "dentro_de_la_ceremonia": 0,
+        "entre_ceremonias": 0,
+        "pares": []
+      },
+      "aproximacion": true,
+      "meta": {
+        "tipo": "relativa",
+        "valor": null,
+        "sentido": "menor"
+      },
+      "referencia": null,
+      "no_aplica": null
+    },
+    {
+      "id": "M5",
+      "nombre": "Contexto recortado",
+      "definicion": "Respuestas cortadas (turnos con \"Respuesta cortada\") más ceremonias con contexto recortado por el límite. El objetivo es cero. No cuenta la retrospectiva.",
+      "valor": 0,
+      "detalle": {
+        "respuestas_cortadas": 0,
+        "ceremonias_con_contexto_recortado": 0,
+        "bloques": {}
+      },
+      "aproximacion": false,
+      "meta": {
+        "tipo": "fija",
+        "valor": 0,
+        "sentido": "menor"
+      },
+      "referencia": null,
+      "no_aplica": null
+    },
+    {
+      "id": "M6",
+      "nombre": "Segunda ronda del planning poker",
+      "definicion": "Stories con segunda ronda de estimación sobre las stories cuya primera ronda no fue unánime (los agentes que no estimaron no cuentan).",
+      "valor": 1.0,
+      "detalle": {
+        "estimadas": 3,
+        "no_unanimes": 1,
+        "con_segunda_ronda": 1,
+        "por_story": {
+          "US-1": [
+            {
+              "dev-ana": 5,
+              "dev-bruno": 5,
+              "qe": 5,
+              "ta": 5
+            }
+          ],
+          "US-3": [
+            {
+              "dev-ana": 8,
+              "dev-bruno": 8,
+              "qe": 8,
+              "ta": 8
+            }
+          ],
+          "US-2": [
+            {
+              "dev-ana": 3,
+              "dev-bruno": 5,
+              "qe": 3,
+              "ta": 3
+            },
+            {
+              "dev-ana": 3,
+              "dev-bruno": 3,
+              "qe": 3,
+              "ta": 3
+            }
+          ]
+        }
+      },
+      "aproximacion": false,
+      "meta": {
+        "tipo": "relativa",
+        "valor": null,
+        "sentido": "mayor"
+      },
+      "referencia": null,
+      "no_aplica": null
+    },
+    {
+      "id": "M7",
+      "nombre": "Fundamentos sin cerrar",
+      "definicion": "Preguntas abiertas del documento de fundamentos al final de la cadena, y si el cierre del SM de la ceremonia de Fundamentos dice \"ninguna\" mientras el documento tiene preguntas.",
+      "valor": 0,
+      "detalle": {
+        "preguntas": [],
+        "cierre_dice_ninguna": false
+      },
+      "aproximacion": false,
+      "meta": {
+        "tipo": "relativa",
+        "valor": null,
+        "sentido": "menor"
+      },
+      "referencia": null,
+      "no_aplica": null
+    },
+    {
+      "id": "M3b.a",
+      "nombre": "DoR verificado en el tablero",
+      "definicion": "Registros del DoR (el primero de cada story y criterio) cuyo autor consultó esa story con ver_story antes de registrar, en ese turno o en su turno anterior. Sale de los logs de los agentes.",
+      "valor": 0.8333333333333334,
+      "detalle": {
+        "registros": 30,
+        "verificados": 25,
+        "sin_verificar": [
+          {
+            "story": "US-1",
+            "criterio": 5,
+            "agente": "qe"
+          },
+          {
+            "story": "US-1",
+            "criterio": 8,
+            "agente": "qe"
+          },
+          {
+            "story": "US-1",
+            "criterio": 7,
+            "agente": "ta"
+          },
+          {
+            "story": "US-3",
+            "criterio": 7,
+            "agente": "ta"
+          },
+          {
+            "story": "US-2",
+            "criterio": 7,
+            "agente": "ta"
+          }
+        ],
+        "sin_datos": []
+      },
+      "aproximacion": false,
+      "meta": {
+        "tipo": "relativa",
+        "valor": null,
+        "sentido": "mayor"
+      },
+      "referencia": null,
+      "no_aplica": null
+    },
+    {
+      "id": "M3b.b",
+      "nombre": "Criterios de equipo hablados",
+      "definicion": "Registros de los criterios 1, 2, 3, 4, 6 y 9 que antes nombró otro agente en un paso de DoR de esa story, por su número o por su palabra de proceso.",
+      "valor": 1.0,
+      "detalle": {
+        "registros": 18,
+        "hablados": 18,
+        "sin_hablar": [],
+        "no_cumplidos": 0
+      },
+      "aproximacion": true,
+      "meta": {
+        "tipo": "relativa",
+        "valor": null,
+        "sentido": "mayor"
+      },
+      "referencia": null,
+      "no_aplica": null
+    },
+    {
+      "id": "M3b.c",
+      "nombre": "Criterio 9 hablado",
+      "definicion": "Stories refinadas en las que, antes de registrar el criterio 9, un turno de un paso de DoR habló de cómo demostrarla, mostrarla o de la Review.",
+      "valor": 1.0,
+      "detalle": {
+        "por_story": {
+          "US-1": true,
+          "US-3": true,
+          "US-2": true
+        }
+      },
+      "aproximacion": true,
+      "meta": {
+        "tipo": "relativa",
+        "valor": null,
+        "sentido": "mayor"
+      },
+      "referencia": null,
+      "no_aplica": null
+    },
+    {
+      "id": "M4b",
+      "nombre": "Pares candidatos a duplicado",
+      "definicion": "Pares de riesgos, dependencias o action items de la misma story, o de ceremonias distintas, cuyas palabras comunes llegan a la mitad de las del registro más corto. Es una cota superior que se lee a mano, no una cantidad de duplicados: detecta paráfrasis cercanas, no todas.",
+      "valor": 2,
+      "detalle": {
+        "registros": 11,
+        "pares": [
+          {
+            "registros": [
+              "R-3",
+              "R-8"
+            ],
+            "story": "US-3 / US-1",
+            "similitud": 0.55,
+            "tipo": "entre_ceremonias",
+            "ceremonias": [
+              3,
+              7
+            ]
+          },
+          {
+            "registros": [
+              "R-6",
+              "R-11"
+            ],
+            "story": "US-2 / US-1",
+            "similitud": 0.71,
+            "tipo": "entre_ceremonias",
+            "ceremonias": [
+              3,
+              7
+            ]
+          }
+        ]
+      },
+      "aproximacion": true,
+      "meta": {
+        "tipo": "informativa",
+        "valor": null,
+        "sentido": "menor"
+      },
+      "referencia": null,
+      "no_aplica": null
+    },
+    {
+      "id": "M8",
+      "nombre": "Preguntas del PO sin decidir",
+      "definicion": "Preguntas de los fundamentos con dueño PO que al final de la cadena no tienen decisión: siguen abiertas (con o sin razón y plazo) o desaparecieron sin figurar en Decisiones. Lo dicho solo en la conversación o en el tablero no cuenta.",
+      "valor": 0,
+      "detalle": {
+        "preguntas": [
+          {
+            "pregunta": "P1: ¿El modo vacaciones también impide que la psicóloga cree citas a mano en el panel, o solo detiene las reservas de pacientes? (Dueño: PO)",
+            "situacion": "decidida"
+          },
+          {
+            "pregunta": "P2: ¿En qué estado queda una cita creada a mano: \"pendiente\" o \"confirmada\"? (Dueño: PO)",
+            "situacion": "decidida"
+          },
+          {
+            "pregunta": "P3: ¿Qué pasa con las citas ya agendadas que quedan fuera de la disponibilidad o dentro de un periodo de vacaciones cuando la psicóloga cambia su configuración? (Dueño: PO)",
+            "situacion": "decidida"
+          }
+        ]
+      },
+      "aproximacion": true,
+      "meta": {
+        "tipo": "relativa",
+        "valor": null,
+        "sentido": "menor"
+      },
+      "referencia": null,
+      "no_aplica": null
+    },
+    {
+      "id": "M9.a",
+      "nombre": "Debilidades conocidas, con evidencia de actas",
+      "definicion": "Las métricas que ve el equipo se diseñaron a partir de las debilidades conocidas. Aquí cuentan solo las propuestas que además citan un acta, que es lo más cercano a haber visto el problema. Que el acta exista no prueba que diga lo que la propuesta afirma: se lee a mano.",
+      "valor": 0,
+      "detalle": {
+        "coincidencias": [],
+        "propuestas": [],
+        "no_validas": []
+      },
+      "aproximacion": true,
+      "meta": {
+        "tipo": "informativa",
+        "valor": null,
+        "sentido": "mayor"
+      },
+      "referencia": null,
+      "no_aplica": null
+    },
+    {
+      "id": "M9.b",
+      "nombre": "Debilidades conocidas, solo con métricas u observaciones",
+      "definicion": "Propuestas que se apoyan solo en métricas u observaciones ya calculadas. Muestran que el equipo leyó la medición, no que haya encontrado la debilidad. No cuentan para SC-004.",
+      "valor": 0,
+      "detalle": {
+        "coincidencias": []
+      },
+      "aproximacion": true,
+      "meta": {
+        "tipo": "informativa",
+        "valor": null,
+        "sentido": "mayor"
+      },
+      "referencia": null,
+      "no_aplica": null
+    }
+  ],
+  "retrospectiva": {
+    "respuestas_cortadas": 0,
+    "bloques_recortados": []
+  }
+}

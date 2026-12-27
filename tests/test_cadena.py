@@ -15,6 +15,7 @@ from conftest import (
 
 from ceremonia.acta import leer_acta
 from ceremonia.acta_cadena import armar_resumen, desde_dict, escribir_acta_cadena
+from ceremonia.backlog import armar_backlog, reconstruir_backlog
 from ceremonia.cadena import (
     ConfigCadena,
     Eslabon,
@@ -24,6 +25,7 @@ from ceremonia.cadena import (
 )
 from ceremonia.compuerta import Parametros
 from ceremonia.contexto import crear_lector
+from ceremonia.huellas import INTEGRA, verificar_huellas
 
 pytestmark = pytest.mark.anyio
 
@@ -652,6 +654,51 @@ async def test_si_el_tablero_no_responde_no_se_inventan_observaciones(tmp_path):
     await cadena.correr(ceremonia_simulada())
     assert cadena.estado.estado == "terminada"
     assert cadena.estado.observaciones == []
+
+
+# --- spec 011: backlog.md al cerrar la cadena ---
+
+
+async def test_al_terminar_se_escribe_el_backlog_y_entra_en_las_huellas(tmp_path):
+    cadena = Cadena(tmp_path, tablero_del_resultado({PLANNING_ID: [SPRINT_CREADO]}))
+    await cadena.correr(planning_con_sprint())
+    assert cadena.estado.estado == "terminada"
+    backlog = cadena.carpeta / "backlog.md"
+    assert backlog.is_file() and b"\r" not in backlog.read_bytes()
+    assert f"# Backlog: {ID}" in backlog.read_text(encoding="utf-8")
+    assert "backlog.md" in cadena.json()["huellas"]
+    assert verificar_huellas(cadena.carpeta, cadena.json()).estado == INTEGRA
+    assert armar_backlog(reconstruir_backlog(cadena.carpeta)) == backlog.read_text(encoding="utf-8")
+
+
+async def test_con_observaciones_tambien_se_escribe_el_backlog(tmp_path):
+    cadena = Cadena(tmp_path, tablero_del_resultado({PLANNING_ID: []}))
+    await cadena.correr(planning_con_sprint())
+    assert cadena.estado.estado == "terminada_con_observaciones"
+    assert "(terminada con observaciones)" in (cadena.carpeta / "backlog.md").read_text("utf-8")
+    assert "backlog.md" in cadena.json()["huellas"]
+
+
+async def test_una_cadena_cortada_no_escribe_el_backlog_sola(tmp_path):
+    cadena = Cadena(tmp_path, tablero_del_resultado({PLANNING_ID: []}))
+    await cadena.correr(ceremonia_simulada([lambda e, entrada: "interrumpida"]))
+    assert cadena.estado.estado == "cortada"
+    assert not (cadena.carpeta / "backlog.md").exists()
+
+
+async def test_si_no_se_puede_escribir_el_backlog_el_cierre_sigue_y_avisa(tmp_path, monkeypatch):
+    def falla(*_):
+        raise OSError("disco lleno")
+
+    monkeypatch.setattr("ceremonia.cadena.escribir_backlog", falla)
+    cadena = Cadena(tmp_path, tablero_del_resultado({PLANNING_ID: [SPRINT_CREADO]}))
+    await cadena.correr(planning_con_sprint())
+    assert cadena.estado.estado == "terminada"
+    assert "backlog.md" not in cadena.json()["huellas"]
+    assert cadena.estado.avisos == ["no se pudo escribir backlog.md: disco lleno"]
+    assert cadena.json()["avisos"] == ["no se pudo escribir backlog.md: disco lleno"]
+    resumen = (cadena.carpeta / "resumen.md").read_text(encoding="utf-8")
+    assert "## Avisos\n\n- no se pudo escribir backlog.md: disco lleno.\n" in resumen
 
 
 # --- spec 010: la retrospectiva después del Sprint Planning (T009) ---

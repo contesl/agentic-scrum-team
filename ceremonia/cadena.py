@@ -29,6 +29,7 @@ from ceremonia.acta import (
 )
 from ceremonia.acta_cadena import (
     APROBADA,
+    AVISO_PROVEEDOR,
     CORTADA,
     EN_CURSO,
     ESLABON_EN_CURSO,
@@ -55,6 +56,7 @@ from ceremonia.agenda import (
     listar_ceremonias,
     ruta_agenda,
 )
+from ceremonia.backlog import escribir_backlog
 from ceremonia.compuerta import Parametros, capacity, evaluar_compuerta
 from ceremonia.contexto import criterios_faltantes
 from ceremonia.huellas import calcular_huellas
@@ -490,7 +492,7 @@ async def correr_cadena(
                 (eslabon_corrido.aprobacion or {}).get("estado") != APROBADA
             ):
                 await _pedir_aprobacion(estado, eslabon_corrido, config, tablero, tramo)
-                await _fin(estado, carpeta, tablero, al_cambiar)
+                await _fin(estado, carpeta, tablero, al_cambiar, ocultar)
                 return
             eslabon_corrido.estado = ESLABON_EN_CURSO
             eslabon_corrido.como_termino = eslabon_corrido.motivo = None
@@ -521,14 +523,14 @@ async def correr_cadena(
                 eslabon_corrido.estado = INTERRUMPIDO
                 eslabon_corrido.como_termino, eslabon_corrido.motivo = INTERRUMPIDA, motivo
                 _cortar(estado, tramo, motivo)
-                await _fin(estado, carpeta, tablero, al_cambiar)
+                await _fin(estado, carpeta, tablero, al_cambiar, ocultar)
                 raise
             except Exception as error:
                 eslabon_corrido.estado = INTERRUMPIDO
                 eslabon_corrido.como_termino = INTERRUMPIDA
                 eslabon_corrido.motivo = f"{PREFIJO_ERROR}{error}"
                 _cortar(estado, tramo, _motivo_de_fin(eslabon_corrido.motivo))
-                await _fin(estado, carpeta, tablero, al_cambiar)
+                await _fin(estado, carpeta, tablero, al_cambiar, ocultar)
                 return
             eslabon_corrido.como_termino = corrida.como_termino
             eslabon_corrido.motivo = corrida.motivo
@@ -538,19 +540,19 @@ async def correr_cadena(
                 _cortar(estado, tramo, _motivo_de_fin(corrida.motivo))
             await _cerrar_eslabon(eslabon_corrido, corrida, tablero, carpeta, ocultar)
             if interrumpido:
-                await _fin(estado, carpeta, tablero, al_cambiar)
+                await _fin(estado, carpeta, tablero, al_cambiar, ocultar)
                 return
             al_cambiar(estado)
         estado.estado = TERMINADA
         tramo.fin = ahora()
         tramo.motivo_fin = FIN_TERMINADA
-        await _fin(estado, carpeta, tablero, al_cambiar)
+        await _fin(estado, carpeta, tablero, al_cambiar, ocultar)
     except asyncio.CancelledError as cancelacion:
         if actual is not None and actual.estado == ESLABON_EN_CURSO and not actual.corridas:
             actual.estado = PENDIENTE  # la detención llegó antes de que el eslabón empezara
         if estado.estado != CORTADA:
             _cortar(estado, tramo, _motivo_de_cancelacion(cancelacion))
-        await _fin(estado, carpeta, tablero, al_cambiar)
+        await _fin(estado, carpeta, tablero, al_cambiar, ocultar)
         raise
 
 
@@ -559,12 +561,14 @@ async def _fin(
     carpeta: Path,
     tablero: Any,
     al_cambiar: Callable[[CorridaCadena], None],
+    ocultar: Callable[[str], str] = lambda texto: texto,
 ) -> None:
     """Al terminar o cortarse la cadena: completa el resumen con lo que dice el tablero.
 
     Orden del cierre (spec 009): `completar_resumen` → observaciones → `cerrar_integridad` →
     escribir. Al cerrar una cadena que terminó se guardan las huellas de las actas y el ancla del
-    historial; una cortada, que se puede continuar, no los guarda.
+    historial; una cortada, que se puede continuar, no los guarda. Desde la spec 011, antes de las
+    huellas se escribe `backlog.md`, así que entra en ellas; si no se puede, se avisa y sigue.
     """
     with contextlib.suppress(Exception):  # el tablero no responde: el resumen queda como estaba
         await completar_resumen(estado, carpeta, tablero)
@@ -572,6 +576,10 @@ async def _fin(
         with contextlib.suppress(Exception):  # sin tablero no se inventan observaciones
             await comprobar_resultado_de(estado, tablero)
     if estado.estado in (TERMINADA, TERMINADA_CON_OBSERVACIONES):
+        try:
+            escribir_backlog(carpeta, ocultar, estado.estado)
+        except Exception as error:  # el backlog no es motivo para dejar la cadena sin cerrar
+            estado.avisos = [*estado.avisos, f"no se pudo escribir backlog.md: {error}"]
         await cerrar_integridad(estado, carpeta, tablero)
     al_cambiar(estado)
 
@@ -694,7 +702,7 @@ async def completar_resumen(estado: CorridaCadena, carpeta: Path, tablero: Any) 
     estado.pendiente = pendiente
     pares = list(dict.fromkeys(f"{t.proveedor}, {t.modelo}" for t in estado.tramos))
     estado.avisos = (
-        [f"proveedor o modelo distinto entre tramos: {' → '.join(pares)}"] if len(pares) > 1 else []
+        [f"{AVISO_PROVEEDOR}: {' → '.join(pares)}"] if len(pares) > 1 else []
     )
 
 

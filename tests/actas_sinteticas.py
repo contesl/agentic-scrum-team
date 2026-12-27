@@ -132,13 +132,26 @@ def resultado(story, titulo=None, estado="Ready", puntos=5, dor=None, **extra):
     }
 
 
-def cambio(accion, elemento, agente="po", campos=None, pedido=None, resultado="aceptado"):
-    """Una entrada del historial del tablero. `campos`: nombre → (antes, después)."""
+def cambio(
+    accion,
+    elemento,
+    agente="po",
+    campos=None,
+    pedido=None,
+    resultado="aceptado",
+    id=None,
+    ceremonia="2026-12-06_10-00-00_prueba",
+):
+    """Una entrada del historial del tablero. `campos`: nombre → (antes, después).
+
+    `id`: el del historial (si se pasa, la entrada lo lleva). `ceremonia`: el id de la corrida.
+    """
     return {
+        **({"id": id} if id is not None else {}),
         "momento": MOMENTO.isoformat(timespec="seconds"),
         "agente": agente,
         "rol": agente.upper(),
-        "ceremonia": "2026-12-06_10-00-00_prueba",
+        "ceremonia": ceremonia,
         "elemento": elemento,
         "accion": accion,
         "cambios": [
@@ -208,8 +221,22 @@ def acta(
 # --- una cadena en disco ---
 
 
-def eslabon(ceremonia, vuelta=1, como_termino="completa", estado="terminado", motivo=None, **acta_):
-    """La descripción de un eslabón para `escribir_cadena`; `acta_` son los de `acta(...)`."""
+def eslabon(
+    ceremonia,
+    vuelta=1,
+    como_termino="completa",
+    estado="terminado",
+    motivo=None,
+    previas=(),
+    danada=None,
+    **acta_,
+):
+    """La descripción de un eslabón para `escribir_cadena`; `acta_` son los de `acta(...)`.
+
+    `previas`: los `acta(...)` de corridas anteriores del mismo eslabón (cadena cortada y
+    continuada); la última corrida es la que describe `acta_`. `danada`: "ilegible" deja el
+    `acta.json` de la última corrida cortado a la mitad; "ausente" lo borra.
+    """
     return {
         "ceremonia": ceremonia,
         "vuelta": vuelta,
@@ -217,7 +244,15 @@ def eslabon(ceremonia, vuelta=1, como_termino="completa", estado="terminado", mo
         "estado": estado,
         "motivo": motivo,
         "acta": acta_,
+        "previas": list(previas),
+        "danada": danada,
     }
+
+
+def id_de_corrida(numero, ceremonia, previa=None):
+    """El id de la corrida de un eslabón: la última, o la `previa` número `previa` (desde 1)."""
+    segundos = 0 if previa is None else previa
+    return f"2026-12-06_10-{numero:02d}-{segundos:02d}_{ceremonia}"
 
 
 def _titulo(descripcion, todos):
@@ -244,26 +279,33 @@ def escribir_cadena(
     for numero, e in enumerate(eslabones):
         corridas = []
         if e["estado"] != "pendiente":
-            id_corrida = f"2026-12-06_10-{numero:02d}-00_{e['ceremonia']}"
-            datos = acta(
-                e["ceremonia"],
-                id_corrida,
-                vuelta=e["vuelta"],
-                como_termino=e["como_termino"],
-                cadena=id,
-                **e["acta"],
-            )
-            if como_spec_003:
-                for campo in CAMPOS_DE_LA_SPEC_004:
-                    datos.pop(campo)
-                for r in datos["resultados"]:
-                    r.pop("prioridad", None)
-                    r.pop("motivo_dropped", None)
-            (carpeta / id_corrida).mkdir(exist_ok=True)
-            (carpeta / id_corrida / "acta.json").write_text(
-                json.dumps(datos, ensure_ascii=False, indent=2), encoding="utf-8"
-            )
-            corridas.append(id_corrida)
+            previas = e.get("previas") or []
+            descripciones = [*previas, e["acta"]]
+            for k, acta_ in enumerate(descripciones):
+                es_la_ultima = k == len(previas)
+                id_corrida = id_de_corrida(numero, e["ceremonia"], None if es_la_ultima else k + 1)
+                datos = acta(
+                    e["ceremonia"],
+                    id_corrida,
+                    vuelta=e["vuelta"],
+                    como_termino=e["como_termino"],
+                    cadena=id,
+                    **acta_,
+                )
+                if como_spec_003:
+                    for campo in CAMPOS_DE_LA_SPEC_004:
+                        datos.pop(campo)
+                    for r in datos["resultados"]:
+                        r.pop("prioridad", None)
+                        r.pop("motivo_dropped", None)
+                texto = json.dumps(datos, ensure_ascii=False, indent=2)
+                danada = e.get("danada") if es_la_ultima else None
+                if danada == "ilegible":
+                    texto = texto[: len(texto) // 2]
+                (carpeta / id_corrida).mkdir(exist_ok=True)
+                if danada != "ausente":
+                    (carpeta / id_corrida / "acta.json").write_text(texto, encoding="utf-8")
+                corridas.append(id_corrida)
         corridos.append(
             EslabonCorrido(
                 numero=numero,

@@ -196,12 +196,10 @@
       "id": "M7",
       "nombre": "Fundamentos sin cerrar",
       "definicion": "Preguntas abiertas del documento de fundamentos al final de la cadena, y si el cierre del SM de la ceremonia de Fundamentos dice \"ninguna\" mientras el documento tiene preguntas.",
-      "valor": 1,
+      "valor": 0,
       "detalle": {
-        "preguntas": [
-          "(Ninguna pregunta abierta)"
-        ],
-        "cierre_dice_ninguna": true
+        "preguntas": [],
+        "cierre_dice_ninguna": false
       },
       "aproximacion": false,
       "meta": {

@@ -1,0 +1,138 @@
+{
+  "version": 1,
+  "id": "2026-12-26_13-46-29_fundamentos",
+  "ceremonia": "fundamentos",
+  "objetivo": "Definir los fundamentos técnicos de la Feature: principios técnicos, decisiones y preguntas abiertas, a partir de la Feature y de los requerimientos técnicos dados, y dejarlos en un documento que usan las ceremonias siguientes.",
+  "participantes": {
+    "ta": "Tech Architect",
+    "qe": "Quality Engineer",
+    "po": "Product Owner",
+    "sm": "Scrum Master"
+  },
+  "inicio": "2026-12-26T13:46:29-03:00",
+  "fin": "2026-12-26T13:46:51-03:00",
+  "proveedor": "compatible",
+  "modelo": "gemini-3.5-flash-lite",
+  "limites": {
+    "max_turnos": 20,
+    "max_stories": null,
+    "pasos": {
+      "Aportes": {
+        "max_vueltas": 1
+      }
+    },
+    "segunda_ronda_desde": 3,
+    "max_fallidos_seguidos": 6
+  },
+  "como_termino": "completa",
+  "motivo": null,
+  "turnos_usados": 6,
+  "candidatas": [],
+  "no_tratadas": [],
+  "pasos": [
+    {
+      "numero": "1",
+      "nombre": "Propuesta técnica",
+      "tipo": "exposicion",
+      "story": null,
+      "termino_por": "completo",
+      "turnos": [
+        {
+          "numero": 1,
+          "agente": "ta",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Principios técnicos:\n- Arquitectura basada en Django con patrón MVT y bases de datos MySQL, respetando el esquema de datos existente de la versión anterior.\n- Lógica de negocio robusta para el cálculo de huecos, solapamientos de citas y aplicación de descansos a nivel de modelo de Django (validadores y métodos de validación de horarios).\n- Pruebas automatizadas obligatorias: unitarias y de integración con pytest, y pruebas E2E con Selenium para validar los flujos del panel.\n\nDecisiones:\n- (Ninguna todavía)\n\nPreguntas abiertas y riesgos:\n- P1: ¿El modo vacaciones también impide que la psicóloga cree citas a mano en el panel, o solo detiene las reservas de pacientes? (Dueño: PO)\n- P2: ¿En qué estado queda una cita creada a mano: \"pendiente\" o \"confirmada\"? (Dueño: PO)\n- P3: ¿Qué pasa con las citas ya agendadas que quedan fuera de la disponibilidad o dentro de un periodo de vacaciones cuando la psicóloga cambia su configuración? (Dueño: PO)",
+          "momento": "2026-12-26T13:46:38-03:00"
+        }
+      ],
+      "estimacion": null
+    },
+    {
+      "numero": "2",
+      "nombre": "Aportes",
+      "tipo": "discusion",
+      "story": null,
+      "termino_por": "limite_paso",
+      "turnos": [
+        {
+          "numero": 2,
+          "agente": "qe",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Como QA, propongo los siguientes estándares de testing para el proyecto:\n- **Pruebas unitarias (pytest):** Cobertura obligatoria de las reglas de negocio críticas, en especial el cálculo de huecos de la rejilla semanal, la regla de solapamiento (incluyendo el descanso activo/inactivo) y la validación de los límites de fechas y duraciones.\n- **Pruebas de integración (pytest):** Validación de los endpoints de Django, el acceso y la persistencia en MySQL, asegurando que se respeten los datos existentes de configuración y citas.\n- **Pruebas E2E (Selenium):** Cobertura de los flujos principales de la psicóloga en el panel (`/panel-psicologa`), como la configuración de horarios, el modo vacaciones y la creación, edición y eliminación de citas.\n- **Datos de prueba y casos límite:** Uso de fixtures controlados para probar solapamientos exactos (bordes del descanso), cambios de configuración que invaliden citas existentes y entradas inválidas en formularios.",
+          "momento": "2026-12-26T13:46:41-03:00"
+        },
+        {
+          "numero": 3,
+          "agente": "po",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-26T13:46:43-03:00"
+        },
+        {
+          "numero": 4,
+          "agente": "ta",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Acepto los estándares de testing propuestos por el QE y los incorporaré al enfoque técnico. Respecto a las preguntas abiertas P1, P2 y P3, consulto al PO para poder resolverlas antes de cerrar los fundamentos.",
+          "momento": "2026-12-26T13:46:46-03:00"
+        }
+      ],
+      "estimacion": null
+    },
+    {
+      "numero": "3",
+      "nombre": "Documento de fundamentos",
+      "tipo": "documento",
+      "story": null,
+      "termino_por": "completo",
+      "turnos": [
+        {
+          "numero": 5,
+          "agente": "ta",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "# Principios técnicos\n- Arquitectura monolítica modular basada en Django (Python) y base de datos MySQL, respetando estrictamente el esquema de datos y la persistencia de la versión anterior de la aplicación.\n- Seguridad y privacidad de datos personales: los datos de pacientes (nombre, teléfono, email, notas internas) y de la psicóloga se almacenan exclusivamente en tablas protegidas dentro de la base de datos MySQL y solo son accesibles bajo la ruta protegida `/panel-psicologa` previa autenticación en `/acceso-psicologa`.\n- Cobertura de pruebas obligatoria: pruebas unitarias e de integración con pytest para validar la lógica de negocio crítica (cálculo de huecos, solapamientos, descansos y validaciones de turnos) y pruebas E2E con Selenium para los flujos principales del panel.\n\n# Decisiones\n- Se adoptan los estándares de testing propuestos por el QE (unitarias para reglas de negocio y solapamientos, integración para persistencia en MySQL y E2E para flujos de la psicóloga en `/panel-psicologa`).\n\n# Preguntas abiertas y riesgos\n- P1: ¿El modo vacaciones también impide que la psicóloga cree citas a mano en el panel, o solo detiene las reservas de pacientes? (Dueño: PO)\n- P2: ¿En qué estado queda una cita creada a mano: \"pendiente\" o \"confirmada\"? (Dueño: PO)\n- P3: ¿Qué pasa con las citas ya agendadas que quedan fuera de la disponibilidad o dentro de un periodo de vacaciones cuando la psicóloga cambia su configuración? (Dueño: PO)",
+          "momento": "2026-12-26T13:46:49-03:00"
+        }
+      ],
+      "estimacion": null
+    },
+    {
+      "numero": "4",
+      "nombre": "Cierre",
+      "tipo": "cierre",
+      "story": null,
+      "termino_por": "completo",
+      "turnos": [
+        {
+          "numero": 6,
+          "agente": "sm",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "**Decisiones**\n- Se adoptaron los estándares de testing con pytest y Selenium sobre arquitectura monolítica en Django y MySQL.\n\n**Pendiente**\n- P1: ¿El modo vacaciones también impide que la psicóloga cree citas a mano en el panel, o solo detiene las reservas de pacientes? (Dueño: PO)\n- P2: ¿En qué estado queda una cita creada a mano: \"pendiente\" o \"confirmada\"? (Dueño: PO)\n- P3: ¿Qué pasa con las citas ya agendadas que quedan fuera de la disponibilidad o dentro de un periodo de vacaciones cuando la psicóloga cambia su configuración? (Dueño: PO)",
+          "momento": "2026-12-26T13:46:51-03:00"
+        }
+      ],
+      "estimacion": null
+    }
+  ],
+  "resultados": [],
+  "cierre": {
+    "disponible": true,
+    "resumen": "**Decisiones**\n- Se adoptaron los estándares de testing con pytest y Selenium sobre arquitectura monolítica en Django y MySQL.\n\n**Pendiente**\n- P1: ¿El modo vacaciones también impide que la psicóloga cree citas a mano en el panel, o solo detiene las reservas de pacientes? (Dueño: PO)\n- P2: ¿En qué estado queda una cita creada a mano: \"pendiente\" o \"confirmada\"? (Dueño: PO)\n- P3: ¿Qué pasa con las citas ya agendadas que quedan fuera de la disponibilidad o dentro de un periodo de vacaciones cuando la psicóloga cambia su configuración? (Dueño: PO)"
+  },
+  "cambios_tablero": [],
+  "cadena": "2026-12-26_13-46-29_cadena",
+  "vuelta": 1,
+  "contexto_recortado": [],
+  "documento": "fundamentos.md",
+  "compuerta": null,
+  "sprint": null,
+  "rechazos_motor": [],
+  "propuestas": null,
+  "propuestas_fuera": 0,
+  "faltantes_revision": []
+}

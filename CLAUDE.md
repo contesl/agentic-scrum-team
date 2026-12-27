@@ -19,6 +19,7 @@ uv run python -m equipo detener
 uv run python -m equipo medir <id_de_la_cadena>            # métricas desde las actas, sin modelo
 uv run python -m equipo propuestas ver <id_de_la_cadena>   # retrospectiva (también: aprobar P1, descartar P2 "<motivo>")
 uv run python -m equipo verificar <id_de_la_cadena>        # las actas no se alteraron (y tablero.admin verificar: el historial)
+uv run python -m equipo backlog <id_de_la_cadena>          # backlog.md desde las actas, sin modelo (la cadena lo escribe sola al cerrar)
 uv run python scripts/correr_experimento.py                # todo lo anterior de una vez
 ```
 
@@ -27,8 +28,8 @@ Otros: `python -m equipo ceremonia <nombre>`, `python -m equipo mensaje <id> "<t
 Tests:
 
 ```bash
-uv run pytest -m "not lento"   # suite rápida: 2246 tests, unos 12 minutos (sin levantar servidores)
-uv run pytest                  # suite completa: 2439 tests, unos 21 minutos; los `modelo_real` se saltean por defecto
+uv run pytest -m "not lento"   # suite rápida: 2353 tests, unos 9 minutos (sin levantar servidores)
+uv run pytest                  # suite completa: 2548 tests, unos 17 minutos; los `modelo_real` se saltean por defecto
 uv run pytest --modelo-real    # solo a propósito: usa un modelo real
 uv run ruff check              # lint (línea de 100)
 ```
@@ -37,18 +38,18 @@ uv run ruff check              # lint (línea de 100)
 
 - `tablero/` — servidor MCP, reglas de estados y permisos, base SQLite (`admin.py` carga la Feature).
 - `agente/` — programa genérico de agente A2A, proveedores de modelo y lanzador.
-- `ceremonia/` — motor de ceremonias, cadena, actas y compuerta.
+- `ceremonia/` — motor de ceremonias, cadena, actas, compuerta y `backlog.py` (el backlog reconstruido desde las actas).
 - `ceremonias/` — agendas YAML de cada ceremonia y de la cadena.
 - `equipo/` — línea de comandos (`python -m equipo`).
 - `roles/` — instrucciones y conocimiento de cada rol (`sm`, `po`, `ta`, `qe`, `dev`).
 - `config/` — `equipo.yaml` y `sistema.yaml`.
 - `validacion/` — medición de los agentes (métricas M1 a M9).
 - `experimento/` — la Feature de entrada y los requerimientos técnicos.
-- `scripts/` — recorridos y `correr_experimento.py`.
+- `scripts/` — recorridos, `correr_experimento.py` y `contar_pruebas.py` (los números de pruebas de README y CLAUDE.md salen de pytest).
 - `tests/` — pytest con proveedor de modelo falso (`tests/guiones/`).
-- `specs/` — especificaciones de Spec Kit (001 a 006 y 008 a 010); `.specify/memory/constitution.md` es la constitución.
+- `specs/` — especificaciones de Spec Kit (001 a 006 y 008 a 011); `.specify/memory/constitution.md` es la constitución.
 - `docs/` — diseño, informe de validación, debilidades, registro de cambios.
-- `actas/` — las cadenas de la validación publicadas (ver `actas/LEEME.md`).
+- `actas/` — las cadenas publicadas, con su `backlog.md` (ver `actas/LEEME.md`).
 - `datos/` y `logs/` — resultados locales de las corridas; no se versionan.
 
 ## Reglas de la constitución que afectan el trabajo diario

@@ -54,7 +54,10 @@ Los resultados publicados (`docs/informe-validacion.md`) se obtuvieron con un ú
 3. Cargar la Feature, levantar el equipo y correr la cadena (pasos en el `README.md`).
 4. Cuando la cadena queda esperando, leer en el resumen lo que hay que aprobar y decidir con
    `uv run python -m equipo cadena aprobar` o `uv run python -m equipo cadena rechazar "<motivo>"`.
-5. Leer el resumen y las actas de la cadena y medirla con `equipo medir`.
+5. Leer el resumen, el `backlog.md` (el backlog reconstruido desde las actas: stories, DoR,
+   riesgos y sprint) y las actas de la cadena, y medirla con `equipo medir`. Para una cadena
+   anterior, `uv run python -m equipo backlog <id_cadena>` lo arma sin usar el modelo; en una
+   cadena con huellas no pisa el archivo, solo pone al día la línea de la retrospectiva.
    Ver las propuestas de la retrospectiva y decidirlas (ver más abajo).
 6. Comprobar que nada se alteró: `uv run python -m equipo verificar <id_cadena>` (actas) y
    `uv run python -m tablero.admin verificar` (historial). Informan "íntegro" o lo primero que no
@@ -127,7 +130,8 @@ pedidos al modelo (estimado; en las dos corridas reales fueron unos 20).
   resumen, no una observación.
 - Integridad: el historial lleva cada entrada encadenada con hash y las actas de una cadena
   cerrada llevan su huella, con un ancla del historial. Detecta alteraciones, no las impide:
-  `cadena.json` no tiene huella propia, lo escrito después del último cierre de cadena no está
+  `backlog.md` entra en las huellas, pero sin su línea de la retrospectiva (la persona decide
+  después del cierre, igual que con `decisiones.json`); `cadena.json` no tiene huella propia, lo escrito después del último cierre de cadena no está
   anclado y lo anterior a esta versión no tiene hashes.
 - Contenido generado: cada acta y cada resumen empiezan con una marca de contenido generado por
   IA, con el proveedor y el modelo. Las stories no llevan una marca propia: se reconocen por su

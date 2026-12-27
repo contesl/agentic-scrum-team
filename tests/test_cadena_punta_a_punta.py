@@ -13,6 +13,8 @@ import yaml
 from conftest import EQUIPO, editar_yaml, escribir_env, sembrar_feature
 
 import equipo.__main__ as comando
+from ceremonia.backlog import reconstruir_backlog
+from ceremonia.huellas import INTEGRA, verificar_huellas
 
 GUION = Path(__file__).parent / "guiones" / "cadena.yaml"
 CLAVE = "AIza-clave-de-prueba-que-no-se-muestra"
@@ -112,6 +114,7 @@ def test_cadena_cortada_y_continuada(
         corte["como_termino"] == "interrumpida" and corte["limites"]["max_fallidos_seguidos"] == 6
     )
     assert (carpeta / "resumen.md").is_file()
+    assert not (carpeta / "backlog.md").exists()  # una cadena cortada no lo escribe sola
 
     # --- segundo tramo: otro día, con los agentes de nuevo (US2 escenarios 2 y 3) ---
     for agente in primeros.values():
@@ -265,6 +268,53 @@ def test_cadena_cortada_y_continuada(
             acta = leer_json(carpeta / corrida / "acta.json")
             historial = json.loads(json.dumps(almacen.listar_historial(ceremonia=corrida)))
             assert acta["cambios_tablero"] == historial
+
+    # --- backlog.md se escribe al cerrar y entra en las huellas (spec 011, FR-010) ---
+    assert (carpeta / "backlog.md").is_file() and "backlog.md" in estado["huellas"]
+    assert verificar_huellas(carpeta, estado).estado == INTEGRA
+
+    # --- el backlog reconstruido desde las actas coincide con el tablero (spec 011, SC-001) ---
+    backlog = reconstruir_backlog(carpeta)
+    assert (backlog.faltan, backlog.sin_creacion, backlog.no_mostrados) == ([], [], 0)
+    assert sorted(backlog.stories) == ["US-1", "US-2"]
+    for id_story, reconstruida in backlog.stories.items():
+        real = almacen.obtener_story(id_story)
+        for campo in (
+            "feature",
+            "titulo",
+            "descripcion",
+            "criterios_aceptacion",
+            "tipo",
+            "prioridad",
+            "story_points",
+            "riesgo",
+            "estado",
+            "sprint",
+            "motivo_excepcion_dor",
+        ):
+            assert getattr(reconstruida, campo) == real[campo], (id_story, campo)
+        assert bool(reconstruida.informacion_sensible) == bool(real["informacion_sensible"])
+        assert bool(reconstruida.excepcion_dor) == bool(real["excepcion_dor"])
+        dor_real = {
+            d["criterio"]: (bool(d["cumplido"]), d["motivo"]) for d in almacen.obtener_dor(id_story)
+        }
+        dor_reconstruido = {
+            n: (bool(d["cumplido"]), d["motivo"]) for n, d in reconstruida.dor.items()
+        }
+        assert dor_reconstruido == dor_real, id_story
+        registros_reales = {
+            r["id"]: (r["tipo"], r["descripcion"], r["estado"])
+            for r in almacen.listar_registros(id_story)
+        }
+        registros = {
+            n: (r["tipo"], r["descripcion"], r["estado"]) for n, r in reconstruida.registros.items()
+        }
+        assert registros == registros_reales, id_story
+    sprint_real = almacen.obtener_sprint("S-1")
+    sprint_reconstruido = backlog.sprints["S-1"]
+    for campo in ("nombre", "inicio", "fin", "capacity", "sprint_goal"):
+        assert getattr(sprint_reconstruido, campo) == sprint_real[campo], campo
+    assert backlog.comprometido("S-1") == 10
 
     # --- sin secretos en ningún archivo de la cadena ---
     archivos = [a for a in carpeta.rglob("*") if a.is_file()]

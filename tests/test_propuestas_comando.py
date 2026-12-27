@@ -321,8 +321,7 @@ def test_ver_dice_a_que_se_refiere_cada_codigo(raiz, capsys):
     escribir_cadena(raiz, [propuesta("P1", evidencia=["E0", "M2"], detalles=detalles)])
     _, salida, _ = correr(raiz, capsys, "ver", ID)
     assert (
-        "  Evidencia: E0 (eslabón 0 de la cadena, Fundamentos)\n"
-        "      M2 (métrica «Casos»: 3)\n"
+        "  Evidencia: E0 (eslabón 0 de la cadena, Fundamentos)\n      M2 (métrica «Casos»: 3)\n"
     ) in salida
 
 
@@ -354,3 +353,75 @@ def test_el_resumen_sin_propuestas(raiz, cambios, esperado):
         assert "Propuestas de la retrospectiva" not in resumen
     else:
         assert esperado in resumen
+
+
+# --- spec 011: la línea de la retrospectiva de backlog.md sigue las decisiones ---
+
+
+def linea_del_backlog(carpeta):
+    texto = (carpeta / "backlog.md").read_text(encoding="utf-8")
+    return next(x for x in texto.splitlines() if x.startswith("- **Retrospectiva**:"))
+
+
+def con_backlog(raiz, en_las_huellas):
+    """La cadena cerrada con un `backlog.md`, y con él entre las huellas si `en_las_huellas`."""
+    carpeta = escribir_cadena(raiz)
+    assert comando.main(["backlog", ID], raiz=raiz) == 0
+    datos = json.loads((carpeta / "cadena.json").read_text(encoding="utf-8"))
+    if en_las_huellas:
+        datos["huellas"]["backlog.md"] = calcular_huellas(carpeta)["backlog.md"]
+    (carpeta / "cadena.json").write_text(json.dumps(datos), encoding="utf-8")
+    return carpeta
+
+
+def test_aprobar_y_descartar_ponen_al_dia_la_linea_del_backlog_sellado(raiz, capsys, monkeypatch):
+    carpeta = con_backlog(raiz, en_las_huellas=True)
+    assert "backlog.md" in json.loads((carpeta / "cadena.json").read_text("utf-8"))["huellas"]
+    assert "propuestas: 3 pendientes" in linea_del_backlog(carpeta)
+    capsys.readouterr()
+    assert correr(raiz, capsys, "aprobar", ID, "P1")[0] == 0
+    assert "1 aprobada, 2 pendientes · [decisiones.json](decisiones.json)" in linea_del_backlog(
+        carpeta
+    )
+    assert correr(raiz, capsys, "descartar", ID, "P2", "no aplica")[0] == 0
+    assert (
+        "3 propuestas: 1 aprobada, 1 descartada, 1 pendiente · [decisiones.json]"
+        in linea_del_backlog(carpeta)
+    )
+    monkeypatch.chdir(raiz)
+    assert comando.main(["verificar", ID], raiz=raiz) == 0  # la cadena sigue íntegra
+    assert f"Cadena {ID} íntegra" in capsys.readouterr().out
+    assert comando.main(["backlog", ID], raiz=raiz) == 0
+    assert "ya está al día" in capsys.readouterr().out
+
+
+def test_si_el_backlog_no_estaba_sellado_tambien_se_pone_al_dia(raiz, capsys):
+    carpeta = con_backlog(raiz, en_las_huellas=False)
+    correr(raiz, capsys, "descartar", ID, "P1", "no aplica")
+    assert "1 descartada, 2 pendientes" in linea_del_backlog(carpeta)
+
+
+def test_sin_backlog_decidir_no_lo_crea(raiz, capsys):
+    carpeta = escribir_cadena(raiz)
+    assert correr(raiz, capsys, "aprobar", ID, "P1")[0] == 0
+    assert not (carpeta / "backlog.md").exists()
+
+
+def test_un_backlog_alterado_no_se_toca_y_la_decision_queda_registrada(raiz, capsys):
+    carpeta = con_backlog(raiz, en_las_huellas=True)
+    ruta = carpeta / "backlog.md"
+    alterado = ruta.read_text(encoding="utf-8").replace("# Backlog", "# Otro")
+    ruta.write_text(alterado, encoding="utf-8")
+    codigo, _, error = correr(raiz, capsys, "aprobar", ID, "P1")
+    assert codigo == 0
+    assert "no coincide con las actas: no se tocó" in error
+    assert ruta.read_text(encoding="utf-8") == alterado
+    assert [d["propuesta"] for d in decisiones(raiz)] == ["P1"]
+
+
+def test_repetir_una_decision_no_vuelve_a_escribir_el_backlog(raiz, capsys):
+    carpeta = con_backlog(raiz, en_las_huellas=True)
+    correr(raiz, capsys, "aprobar", ID, "P1")
+    antes = (carpeta / "backlog.md").stat().st_mtime_ns
+    correr(raiz, capsys, "aprobar", ID, "P1")
+    assert (carpeta / "backlog.md").stat().st_mtime_ns == antes

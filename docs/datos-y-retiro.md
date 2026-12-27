@@ -29,8 +29,10 @@ que no sean inventados, corresponde usar `ollama`.
 | Log de cada agente | `logs/` | Hasta que la persona los borra |
 | Claves de API | `.env` | Hasta que la persona las borra |
 
-Ninguno se versiona en git, salvo las actas de la validación publicadas en `actas/`. Los logs y
-las actas no contienen secretos. No hay borrado automático: la retención la decide la persona.
+Ninguno se versiona en git, salvo las actas de la validación publicadas en `actas/`: las siete
+cadenas de la vitrina del README, cada una con su `backlog.md` (el backlog que se reconstruye desde
+las actas, sin usar el modelo), y `actas/LEEME.md`. El resto de `actas/` está en el `.gitignore`.
+Los logs y las actas no contienen secretos. No hay borrado automático: la retención la decide la persona.
 
 ## Cómo se retira el sistema
 

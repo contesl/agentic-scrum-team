@@ -117,6 +117,32 @@ def ejecutar(argumentos: list[str], id: str | None = None) -> tuple[int, str | N
     return proceso.wait(), id
 
 
+def _equipo(*argumentos: str) -> subprocess.CompletedProcess:
+    return subprocess.run(
+        [sys.executable, "-m", "equipo", *argumentos],
+        cwd=RAIZ,
+        env=ENTORNO_PROCESOS,
+        capture_output=True,
+        encoding="utf-8",
+        errors="replace",
+    )
+
+
+def comprobar_backlog(id: str, estado: dict, carpeta: Path) -> dict[str, bool]:
+    """Spec 011: la cadena dejó su backlog.md, figura en las huellas y el comando lo da al día."""
+    if estado.get("estado") not in ("terminada", "terminada_con_observaciones"):
+        return {}
+    backlog = carpeta / "backlog.md"
+    return {
+        "La cadena dejó su backlog (backlog.md)": backlog.is_file()
+        and f"# Backlog: {id}" in backlog.read_text(encoding="utf-8"),
+        "backlog.md figura en las huellas de la cadena": "backlog.md"
+        in (estado.get("huellas") or {}),
+        "equipo backlog lo da al día": "ya está al día" in _equipo("backlog", id).stdout,
+        "equipo verificar da íntegra": _equipo("verificar", id).returncode == 0,
+    }
+
+
 def comprobar_cadena(id: str | None, entorno: Entorno) -> dict[str, bool]:
     carpeta = RAIZ / "actas" / (id or "-")
     ruta = carpeta / "cadena.json"
@@ -148,6 +174,7 @@ def comprobar_cadena(id: str | None, entorno: Entorno) -> dict[str, bool]:
         "El resultado no tiene observaciones": not estado.get("observaciones"),
         **comprobar_aprobacion(estado),
         **comprobar_retrospectiva(estado, carpeta),
+        **comprobar_backlog(id, estado, carpeta),
         "Hay un acta (acta.md) por cada eslabón": all(
             e["corridas"] and (carpeta / e["corridas"][-1] / "acta.md").is_file()
             for e in estado["eslabones"]
