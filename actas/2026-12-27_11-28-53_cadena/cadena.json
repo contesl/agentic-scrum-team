@@ -1,0 +1,486 @@
+{
+  "version": 1,
+  "id": "2026-12-27_11-28-53_cadena",
+  "estado": "terminada",
+  "config": {
+    "objetivo": "Preparar un sprint desde una Feature: fundamentos técnicos, stories, prioridad, refinamiento en dos vueltas y Sprint Planning.",
+    "parametros": {
+      "max_stories_nuevas": 6,
+      "integrantes_ejecucion": 4,
+      "puntos_por_integrante": 8,
+      "reserva": 25,
+      "duracion_sprint_dias": 14,
+      "umbral_compuerta": 90,
+      "max_fallidos_seguidos": 6
+    },
+    "eslabones": [
+      {
+        "numero": 0,
+        "ceremonia": "fundamentos",
+        "vuelta": 1,
+        "max_turnos": null,
+        "max_stories": null,
+        "requiere_aprobacion": false
+      },
+      {
+        "numero": 1,
+        "ceremonia": "story-writing",
+        "vuelta": 1,
+        "max_turnos": null,
+        "max_stories": null,
+        "requiere_aprobacion": false
+      },
+      {
+        "numero": 2,
+        "ceremonia": "prioritization",
+        "vuelta": 1,
+        "max_turnos": null,
+        "max_stories": null,
+        "requiere_aprobacion": false
+      },
+      {
+        "numero": 3,
+        "ceremonia": "refinement",
+        "vuelta": 1,
+        "max_turnos": 170,
+        "max_stories": 4,
+        "requiere_aprobacion": false
+      },
+      {
+        "numero": 4,
+        "ceremonia": "story-writing",
+        "vuelta": 2,
+        "max_turnos": null,
+        "max_stories": null,
+        "requiere_aprobacion": false
+      },
+      {
+        "numero": 5,
+        "ceremonia": "prioritization",
+        "vuelta": 2,
+        "max_turnos": null,
+        "max_stories": null,
+        "requiere_aprobacion": false
+      },
+      {
+        "numero": 6,
+        "ceremonia": "refinement",
+        "vuelta": 2,
+        "max_turnos": 170,
+        "max_stories": 4,
+        "requiere_aprobacion": false
+      },
+      {
+        "numero": 7,
+        "ceremonia": "planning",
+        "vuelta": 1,
+        "max_turnos": null,
+        "max_stories": null,
+        "requiere_aprobacion": true
+      },
+      {
+        "numero": 8,
+        "ceremonia": "retrospectiva",
+        "vuelta": 1,
+        "max_turnos": null,
+        "max_stories": null,
+        "requiere_aprobacion": false
+      }
+    ],
+    "titulos": {
+      "fundamentos": "Fundamentos técnicos",
+      "story-writing": "Story Writing",
+      "prioritization": "Prioritization",
+      "refinement": "Backlog Refinement",
+      "planning": "Sprint Planning",
+      "retrospectiva": "Retrospectiva de la preparación"
+    },
+    "stories": null
+  },
+  "requerimientos": "requerimientos-tecnicos.md",
+  "features": [
+    {
+      "id": "F-1",
+      "titulo": "Disponibilidad y citas en el panel de la psicóloga.",
+      "prioridad": 3
+    }
+  ],
+  "eslabones": [
+    {
+      "numero": 0,
+      "ceremonia": "fundamentos",
+      "vuelta": 1,
+      "titulo": "Fundamentos técnicos",
+      "estado": "terminado",
+      "corridas": [
+        "2026-12-27_11-28-53_fundamentos"
+      ],
+      "como_termino": "completa",
+      "motivo": null,
+      "conteo": {
+        "Draft": 0,
+        "Prioritized": 0,
+        "Refining": 0,
+        "Ready": 0,
+        "Committed": 0,
+        "Building": 0,
+        "To Test": 0,
+        "Testing": 0,
+        "Verified": 0,
+        "Done": 0,
+        "Dropped": 0
+      },
+      "aprobacion": null
+    },
+    {
+      "numero": 1,
+      "ceremonia": "story-writing",
+      "vuelta": 1,
+      "titulo": "Story Writing #1",
+      "estado": "terminado",
+      "corridas": [
+        "2026-12-27_11-29-14_story-writing"
+      ],
+      "como_termino": "completa",
+      "motivo": null,
+      "conteo": {
+        "Draft": 3,
+        "Prioritized": 0,
+        "Refining": 0,
+        "Ready": 0,
+        "Committed": 0,
+        "Building": 0,
+        "To Test": 0,
+        "Testing": 0,
+        "Verified": 0,
+        "Done": 0,
+        "Dropped": 0
+      },
+      "aprobacion": null
+    },
+    {
+      "numero": 2,
+      "ceremonia": "prioritization",
+      "vuelta": 1,
+      "titulo": "Prioritization #1",
+      "estado": "terminado",
+      "corridas": [
+        "2026-12-27_11-30-08_prioritization"
+      ],
+      "como_termino": "completa",
+      "motivo": null,
+      "conteo": {
+        "Draft": 0,
+        "Prioritized": 3,
+        "Refining": 0,
+        "Ready": 0,
+        "Committed": 0,
+        "Building": 0,
+        "To Test": 0,
+        "Testing": 0,
+        "Verified": 0,
+        "Done": 0,
+        "Dropped": 0
+      },
+      "aprobacion": null
+    },
+    {
+      "numero": 3,
+      "ceremonia": "refinement",
+      "vuelta": 1,
+      "titulo": "Backlog Refinement #1",
+      "estado": "terminado",
+      "corridas": [
+        "2026-12-27_11-30-30_refinement"
+      ],
+      "como_termino": "completa",
+      "motivo": null,
+      "conteo": {
+        "Draft": 0,
+        "Prioritized": 0,
+        "Refining": 0,
+        "Ready": 3,
+        "Committed": 0,
+        "Building": 0,
+        "To Test": 0,
+        "Testing": 0,
+        "Verified": 0,
+        "Done": 0,
+        "Dropped": 0
+      },
+      "aprobacion": null
+    },
+    {
+      "numero": 4,
+      "ceremonia": "story-writing",
+      "vuelta": 2,
+      "titulo": "Story Writing #2",
+      "estado": "terminado",
+      "corridas": [
+        "2026-12-27_11-43-14_story-writing"
+      ],
+      "como_termino": "sin_candidatas",
+      "motivo": null,
+      "conteo": {
+        "Draft": 0,
+        "Prioritized": 0,
+        "Refining": 0,
+        "Ready": 3,
+        "Committed": 0,
+        "Building": 0,
+        "To Test": 0,
+        "Testing": 0,
+        "Verified": 0,
+        "Done": 0,
+        "Dropped": 0
+      },
+      "aprobacion": null
+    },
+    {
+      "numero": 5,
+      "ceremonia": "prioritization",
+      "vuelta": 2,
+      "titulo": "Prioritization #2",
+      "estado": "terminado",
+      "corridas": [
+        "2026-12-27_11-43-15_prioritization"
+      ],
+      "como_termino": "sin_candidatas",
+      "motivo": null,
+      "conteo": {
+        "Draft": 0,
+        "Prioritized": 0,
+        "Refining": 0,
+        "Ready": 3,
+        "Committed": 0,
+        "Building": 0,
+        "To Test": 0,
+        "Testing": 0,
+        "Verified": 0,
+        "Done": 0,
+        "Dropped": 0
+      },
+      "aprobacion": null
+    },
+    {
+      "numero": 6,
+      "ceremonia": "refinement",
+      "vuelta": 2,
+      "titulo": "Backlog Refinement #2",
+      "estado": "terminado",
+      "corridas": [
+        "2026-12-27_11-43-15_refinement"
+      ],
+      "como_termino": "sin_candidatas",
+      "motivo": null,
+      "conteo": {
+        "Draft": 0,
+        "Prioritized": 0,
+        "Refining": 0,
+        "Ready": 3,
+        "Committed": 0,
+        "Building": 0,
+        "To Test": 0,
+        "Testing": 0,
+        "Verified": 0,
+        "Done": 0,
+        "Dropped": 0
+      },
+      "aprobacion": null
+    },
+    {
+      "numero": 7,
+      "ceremonia": "planning",
+      "vuelta": 1,
+      "titulo": "Sprint Planning",
+      "estado": "terminado",
+      "corridas": [
+        "2026-12-27_11-53-57_planning"
+      ],
+      "como_termino": "completa",
+      "motivo": null,
+      "conteo": {
+        "Draft": 0,
+        "Prioritized": 0,
+        "Refining": 0,
+        "Ready": 0,
+        "Committed": 3,
+        "Building": 0,
+        "To Test": 0,
+        "Testing": 0,
+        "Verified": 0,
+        "Done": 0,
+        "Dropped": 0
+      },
+      "aprobacion": {
+        "estado": "aprobada",
+        "espera": 1,
+        "momento": "2026-12-27T11:53:57-03:00",
+        "motivo": null
+      }
+    },
+    {
+      "numero": 8,
+      "ceremonia": "retrospectiva",
+      "vuelta": 1,
+      "titulo": "Retrospectiva de la preparación",
+      "estado": "terminado",
+      "corridas": [
+        "2026-12-27_11-55-37_retrospectiva"
+      ],
+      "como_termino": "completa",
+      "motivo": null,
+      "conteo": {
+        "Draft": 0,
+        "Prioritized": 0,
+        "Refining": 0,
+        "Ready": 0,
+        "Committed": 3,
+        "Building": 0,
+        "To Test": 0,
+        "Testing": 0,
+        "Verified": 0,
+        "Done": 0,
+        "Dropped": 0
+      },
+      "aprobacion": null
+    }
+  ],
+  "tramos": [
+    {
+      "numero": 1,
+      "inicio": "2026-12-27T11:28:53-03:00",
+      "fin": "2026-12-27T11:43:17-03:00",
+      "motivo_fin": "esperando aprobación",
+      "proveedor": "compatible",
+      "modelo": "gemini-3.5-flash-lite",
+      "eslabones": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "numero": 2,
+      "inicio": "2026-12-27T11:53:57-03:00",
+      "fin": "2026-12-27T11:56:36-03:00",
+      "motivo_fin": "terminada",
+      "proveedor": "compatible",
+      "modelo": "gemini-3.5-flash-lite",
+      "eslabones": [
+        7,
+        8
+      ]
+    }
+  ],
+  "compuerta": {
+    "candidatas": 3,
+    "listas": 3,
+    "porcentaje": 100.0,
+    "umbral": 90,
+    "cumplida": true,
+    "faltan": []
+  },
+  "sprint": {
+    "a_crear": {
+      "nombre": "Sprint 1",
+      "inicio": "2026-12-27",
+      "fin": "2027-01-09",
+      "capacity": 24
+    },
+    "id": "S-1",
+    "capacity": 24,
+    "comprometido": 16,
+    "sprint_goal": "Implementar la configuración de disponibilidad semanal, la gestión completa de citas con validación de solapamiento y descanso, y el modo vacaciones para el panel de la psicóloga.",
+    "stories": [
+      {
+        "story": "US-1",
+        "titulo": "Configurar la disponibilidad semanal",
+        "story_points": 5,
+        "excepcion_dor": false,
+        "motivo_excepcion_dor": null
+      },
+      {
+        "story": "US-3",
+        "titulo": "Gestionar las citas",
+        "story_points": 8,
+        "excepcion_dor": false,
+        "motivo_excepcion_dor": null
+      },
+      {
+        "story": "US-2",
+        "titulo": "Vacaciones",
+        "story_points": 3,
+        "excepcion_dor": false,
+        "motivo_excepcion_dor": null
+      }
+    ],
+    "tomas": [
+      {
+        "agente": "dev-ana",
+        "story": "US-1",
+        "aceptada": true,
+        "motivo": null
+      },
+      {
+        "agente": "dev-bruno",
+        "story": "US-3",
+        "aceptada": true,
+        "motivo": null
+      },
+      {
+        "agente": "qe",
+        "story": "US-2",
+        "aceptada": true,
+        "motivo": null
+      }
+    ],
+    "capacity_superada": false,
+    "incumplimientos": []
+  },
+  "pendiente": [],
+  "avisos": [],
+  "codigo": {
+    "commit": "7c01b2a89799e7c6e60a00372f2d5dbd74149c49",
+    "cambios_sin_commitear": true
+  },
+  "observaciones": [],
+  "huellas": {
+    "2026-12-27_11-28-53_fundamentos/acta.json": "314dee9aba43eb4b013fe095f233879503deb2506bd73b8f0bde882be0cedd94",
+    "2026-12-27_11-28-53_fundamentos/acta.md": "335fd46aee3cdd6f8701363dc00aaad948319d166524dae442d927178a61c0ea",
+    "2026-12-27_11-28-53_fundamentos/fundamentos.md": "68783f5fa098afff4ac0471d19b01967d10cb9c26e04f9d19acbf5184f1c54e4",
+    "2026-12-27_11-29-14_story-writing/acta.json": "56f55e1f015afd4ee57c80d04a82929d291b00c7ac117d37e4faffe9183c0497",
+    "2026-12-27_11-29-14_story-writing/acta.md": "58387fb1ea962fac72fa3bd73022c9827ed49fd5462d19f069dfac27c79a0f3e",
+    "2026-12-27_11-29-14_story-writing/fundamentos.md": "68783f5fa098afff4ac0471d19b01967d10cb9c26e04f9d19acbf5184f1c54e4",
+    "2026-12-27_11-30-08_prioritization/acta.json": "ef6bb805275a2389262fbe3872a0bcd04e5860a3509cbe19e15b4e639461d307",
+    "2026-12-27_11-30-08_prioritization/acta.md": "547ff7b42b85b8e336588ce03f10329f2d32959c1843331a4efda341b2191912",
+    "2026-12-27_11-30-30_refinement/acta.json": "aedcf96106f3800f9e2a64c9da186bfc8229dd8e3179b060e8b484588d714ba3",
+    "2026-12-27_11-30-30_refinement/acta.md": "4dd7c0d676760128c2ba106b18bc289891136db1fe08e0ccf9a918369677ad2a",
+    "2026-12-27_11-30-30_refinement/fundamentos.md": "716e0a92045a56aab64ec4340ae8101a34464d29805a759d285d810ca7dc032f",
+    "2026-12-27_11-43-14_story-writing/acta.json": "c8294967e837de3a94eba10adf2e59245fee14bfb5b7a1d7eea898ec3556a4a8",
+    "2026-12-27_11-43-14_story-writing/acta.md": "b4e3a98c6d8a6e1551e1f26b538aacb538eb9f4ba7ea47f323364495fec2537d",
+    "2026-12-27_11-43-15_prioritization/acta.json": "b0679ff2fc5e229f2b7bec2ae003cabe6966a18aa27879cfbb44448f6ca239ad",
+    "2026-12-27_11-43-15_prioritization/acta.md": "8621dc4921d1c6004731e79f02adad95261cda309d522971e19b2ae0fb08f425",
+    "2026-12-27_11-43-15_refinement/acta.json": "4e6635298063f12de06262f22fb6e5e74ef7fa7a4c69fc0b23fc6563d2c86ede",
+    "2026-12-27_11-43-15_refinement/acta.md": "7fadcb6409048c5385fa5fccb4b7f88508460d73623f8aafdc4e6599932f0607",
+    "2026-12-27_11-53-57_planning/acta.json": "b98e905b9abd5dca274bb75d2374305649c402618fc0de9598c3aec3cc5aa8fb",
+    "2026-12-27_11-53-57_planning/acta.md": "536ddc88c2a8c66421f5a78539055357ebc8c0cd9b0909d9c086e61ccf1386d9",
+    "2026-12-27_11-53-57_planning/fundamentos.md": "716e0a92045a56aab64ec4340ae8101a34464d29805a759d285d810ca7dc032f",
+    "2026-12-27_11-55-37_retrospectiva/acta.json": "8fe4f0a27a8bc1f5fe6de0a48c48dede864ff9b51597675767846c45c2083250",
+    "2026-12-27_11-55-37_retrospectiva/acta.md": "bf436efbfaa2809c3add2cdacb66fb1b1bdb6eb227630859af117a133a852402",
+    "fundamentos.md": "716e0a92045a56aab64ec4340ae8101a34464d29805a759d285d810ca7dc032f",
+    "requerimientos.md": "97a4e29d5ae6d11e197fe5c882f264b59a489d473520fae96abcf54ef44cddd6",
+    "resumen.md": "f51671ab50c3ac6990b5b903e4f4c062b83c2a23bcf10e35755249425b84eb6f"
+  },
+  "historial": {
+    "entradas": 77,
+    "ultima_entrada": 77,
+    "ultimo_hash": "ac44032ac3c42650317700af5a4f68b6676be339fc1483aac7579c21585b6949",
+    "origen": "dab2fab104653128ca3928751d8be34d1fe4e25bfd11f17ec9ddf1bbf5c257d9"
+  },
+  "aprobacion_pendiente": null
+}

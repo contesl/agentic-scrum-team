@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "decisiones": [
+    {
+      "corrida": "2026-12-27_11-55-37_retrospectiva",
+      "propuesta": "P1",
+      "decision": "descartada",
+      "motivo": "Se apoya en M7 = 1, que es una falsa alarma de la métrica: P1 a P3 se decidieron en el Refinement #1 (M8 = 0). M7 se corrige aparte.",
+      "quien": "usuario",
+      "momento": "2026-12-27T12:11:58-03:00"
+    }
+  ]
+}

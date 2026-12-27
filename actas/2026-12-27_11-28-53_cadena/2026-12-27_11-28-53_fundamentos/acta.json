@@ -1,0 +1,138 @@
+{
+  "version": 1,
+  "id": "2026-12-27_11-28-53_fundamentos",
+  "ceremonia": "fundamentos",
+  "objetivo": "Definir los fundamentos técnicos de la Feature: principios técnicos, decisiones y preguntas abiertas, a partir de la Feature y de los requerimientos técnicos dados, y dejarlos en un documento que usan las ceremonias siguientes.",
+  "participantes": {
+    "ta": "Tech Architect",
+    "qe": "Quality Engineer",
+    "po": "Product Owner",
+    "sm": "Scrum Master"
+  },
+  "inicio": "2026-12-27T11:28:53-03:00",
+  "fin": "2026-12-27T11:29:14-03:00",
+  "proveedor": "compatible",
+  "modelo": "gemini-3.5-flash-lite",
+  "limites": {
+    "max_turnos": 20,
+    "max_stories": null,
+    "pasos": {
+      "Aportes": {
+        "max_vueltas": 1
+      }
+    },
+    "segunda_ronda_desde": 3,
+    "max_fallidos_seguidos": 6
+  },
+  "como_termino": "completa",
+  "motivo": null,
+  "turnos_usados": 6,
+  "candidatas": [],
+  "no_tratadas": [],
+  "pasos": [
+    {
+      "numero": "1",
+      "nombre": "Propuesta técnica",
+      "tipo": "exposicion",
+      "story": null,
+      "termino_por": "completo",
+      "turnos": [
+        {
+          "numero": 1,
+          "agente": "ta",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Principios técnicos:\n- Arquitectura basada en Django sobre Python y MySQL, manteniendo compatibilidad con la estructura de datos existente de la versión anterior.\n- Separación de responsabilidades mediante vistas basadas en clases de Django y servicios de negocio dedicados al cálculo de huecos y validación de solapamientos con descanso.\n- Estrategia de pruebas robusta: pytest para pruebas unitarias y de integración de la lógica de disponibilidad y citas, y Selenium para pruebas E2E de los flujos del panel.\n\nDecisiones:\n- (Ninguna por el momento)\n\nPreguntas abiertas y riesgos:\n- P1: ¿El modo vacaciones también impide que la psicóloga cree citas a mano en el panel, o solo detiene las reservas de pacientes? (Dueño: PO)\n- P2: ¿En qué estado queda una cita creada a mano: \"pendiente\" o \"confirmada\"? (Dueño: PO)\n- P3: ¿Qué pasa con las citas ya agendadas que quedan fuera de la disponibilidad o dentro de un periodo de vacaciones cuando la psicóloga cambia su configuración? (Dueño: PO)",
+          "momento": "2026-12-27T11:28:58-03:00"
+        }
+      ],
+      "estimacion": null
+    },
+    {
+      "numero": "2",
+      "nombre": "Aportes",
+      "tipo": "discusion",
+      "story": null,
+      "termino_por": "limite_paso",
+      "turnos": [
+        {
+          "numero": 2,
+          "agente": "qe",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Como Quality Engineer, propongo los siguientes estándares de testing para el proyecto:\n- **Tipos de prueba**: \n  - Pruebas unitarias (pytest) para validar la lógica de cálculo de huecos, solapamiento de turnos (incluyendo descanso activo) y validaciones de duración/vacaciones.\n  - Pruebas de integración (pytest) para asegurar la persistencia en MySQL y la correcta lectura/escritura de los datos existentes.\n  - Pruebas E2E (Selenium) para verificar el flujo completo de la psicóloga en `/panel-psicologa`: configuración semanal, modo vacaciones, creación y gestión de citas.\n- **Datos de prueba**: Mantener un conjunto de datos base (fixtures en pytest) que repliquen la estructura de la versión anterior para verificar el respeto de la configuración previa y citas existentes.\n- **Automatización y Evidencia**: Toda la suite debe ejecutarse de forma automatizada, generando un reporte de ejecución con fecha, hora y resultado como evidencia obligatoria de entrega.",
+          "momento": "2026-12-27T11:29:00-03:00"
+        },
+        {
+          "numero": 3,
+          "agente": "po",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-27T11:29:02-03:00"
+        },
+        {
+          "numero": 4,
+          "agente": "ta",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Tomó los estándares de testing propuestos por el QE para integrarlos en el diseño técnico y en la estrategia de pruebas de pytest y Selenium. Respecto a las preguntas abiertas P1, P2 y P3, sigo a la espera de la clarificación del PO.",
+          "momento": "2026-12-27T11:29:05-03:00"
+        }
+      ],
+      "estimacion": null
+    },
+    {
+      "numero": "3",
+      "nombre": "Documento de fundamentos",
+      "tipo": "documento",
+      "story": null,
+      "termino_por": "completo",
+      "turnos": [
+        {
+          "numero": 5,
+          "agente": "ta",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "# Principios técnicos\n- Arquitectura basada en Django sobre Python y MySQL, manteniendo compatibilidad con la estructura de datos existente de la versión anterior.\n- Separación de responsabilidades mediante vistas en Django y lógica de negocio encapsulada para el cálculo de huecos, validación de turnos y aplicación estricta de las reglas de solapamiento (incluyendo el descanso activo).\n- Estrategia de pruebas obligatoria: pruebas unitarias y de integración con pytest para la lógica y persistencia, y pruebas E2E con Selenium para los flujos en `/panel-psicologa`. Toda ejecución dejará un registro de evidencia.\n- Protección de datos personales: los datos de pacientes (nombre, teléfono, email) almacenados en las citas se protegen mediante el acceso restringido y autenticado al panel bajo `/panel-psicologa` tras iniciar sesión en `/acceso-psicologa`, garantizando que solo la psicóloga autorizada pueda consultarlos o gestionarlos. El PO marcará como sensibles las stories que traten estos datos.\n\n# Decisiones\n- (Ninguna decisión cerrada en esta sesión)\n\n# Preguntas abiertas y riesgos\n- P1: ¿El modo vacaciones también impide que la psicóloga cree citas a mano en el panel, o solo detiene las reservas de pacientes? (Dueño: PO)\n- P2: ¿En qué estado queda una cita creada a mano: \"pendiente\" o \"confirmada\"? (Dueño: PO)\n- P3: ¿Qué pasa con las citas ya agendadas que quedan fuera de la disponibilidad o dentro de un periodo de vacaciones cuando la psicóloga cambia su configuración? (Dueño: PO)",
+          "momento": "2026-12-27T11:29:11-03:00"
+        }
+      ],
+      "estimacion": null
+    },
+    {
+      "numero": "4",
+      "nombre": "Cierre",
+      "tipo": "cierre",
+      "story": null,
+      "termino_por": "completo",
+      "turnos": [
+        {
+          "numero": 6,
+          "agente": "sm",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Decisiones:\n- Ninguna decisión cerrada en esta sesión.\n\nPendiente:\n- P1: ¿El modo vacaciones también impide que la psicóloga cree citas a mano en el panel, o solo detiene las reservas de pacientes? (Dueño: PO)\n- P2: ¿En qué estado queda una cita creada a mano: \"pendiente\" o \"confirmada\"? (Dueño: PO)\n- P3: ¿Qué pasa con las citas ya agendadas que quedan fuera de la disponibilidad o dentro de un periodo de vacaciones cuando la psicóloga cambia su configuración? (Dueño: PO)",
+          "momento": "2026-12-27T11:29:14-03:00"
+        }
+      ],
+      "estimacion": null
+    }
+  ],
+  "resultados": [],
+  "cierre": {
+    "disponible": true,
+    "resumen": "Decisiones:\n- Ninguna decisión cerrada en esta sesión.\n\nPendiente:\n- P1: ¿El modo vacaciones también impide que la psicóloga cree citas a mano en el panel, o solo detiene las reservas de pacientes? (Dueño: PO)\n- P2: ¿En qué estado queda una cita creada a mano: \"pendiente\" o \"confirmada\"? (Dueño: PO)\n- P3: ¿Qué pasa con las citas ya agendadas que quedan fuera de la disponibilidad o dentro de un periodo de vacaciones cuando la psicóloga cambia su configuración? (Dueño: PO)"
+  },
+  "cambios_tablero": [],
+  "cadena": "2026-12-27_11-28-53_cadena",
+  "vuelta": 1,
+  "contexto_recortado": [],
+  "documento": "fundamentos.md",
+  "compuerta": null,
+  "sprint": null,
+  "rechazos_motor": [],
+  "propuestas": null,
+  "propuestas_fuera": 0,
+  "faltantes_revision": []
+}

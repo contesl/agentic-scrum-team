@@ -1,0 +1,281 @@
+{
+  "version": 1,
+  "id": "2026-12-27_11-55-37_retrospectiva",
+  "ceremonia": "retrospectiva",
+  "objetivo": "Revisar cómo trabajó el equipo al preparar el sprint: qué salió bien, qué no y qué cambiaría en su forma de trabajar.",
+  "participantes": {
+    "sm": "Scrum Master",
+    "po": "Product Owner",
+    "dev-ana": "Dev Ana",
+    "dev-bruno": "Dev Bruno",
+    "qe": "Quality Engineer",
+    "ta": "Tech Architect"
+  },
+  "inicio": "2026-12-27T11:55:37-03:00",
+  "fin": "2026-12-27T11:56:36-03:00",
+  "proveedor": "compatible",
+  "modelo": "gemini-3.5-flash-lite",
+  "limites": {
+    "max_turnos": 22,
+    "max_stories": null,
+    "pasos": {
+      "Qué cambiaríamos": {
+        "max_vueltas": 1
+      }
+    },
+    "segunda_ronda_desde": 3,
+    "max_fallidos_seguidos": 6
+  },
+  "como_termino": "completa",
+  "motivo": null,
+  "turnos_usados": 20,
+  "candidatas": [],
+  "no_tratadas": [],
+  "pasos": [
+    {
+      "numero": "1",
+      "nombre": "Qué salió bien",
+      "tipo": "ronda_independiente",
+      "story": null,
+      "termino_por": "completo",
+      "turnos": [
+        {
+          "numero": 1,
+          "agente": "sm",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "La colaboración del equipo funcionó muy bien para alcanzar el 100 % de las candidatas en Ready y cumplir con la compuerta en la Sprint Planning (E7), manteniendo una excelente transparencia y cero rechazos en las ceremonias.",
+          "momento": "2026-12-27T11:55:46-03:00"
+        },
+        {
+          "numero": 2,
+          "agente": "po",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Destaco la excelente colaboración en el Backlog Refinement y el Sprint Planning (E3 y E7), logrando que el 100 % de las stories llegaran a Ready y estructurando un S-1 sólido acorde a la capacidad del equipo.",
+          "momento": "2026-12-27T11:55:56-03:00"
+        },
+        {
+          "numero": 3,
+          "agente": "dev-ana",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Gran trabajo en equipo durante el refinement y el sprint planning (E3 y E7); cumplimos con creces la compuerta de candidatas y logramos dejar el Sprint S-1 perfectamente configurado y listo para avanzar con solidez.",
+          "momento": "2026-12-27T11:55:48-03:00"
+        },
+        {
+          "numero": 4,
+          "agente": "dev-bruno",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Lo que funcionó muy bien fue la estimación conjunta y el rigor en la revisión de los criterios del DoR durante el Backlog Refinement (M3, M6), permitiendo que todas las stories llegaran a Ready sin fricciones y con el alcance técnico claro.",
+          "momento": "2026-12-27T11:55:44-03:00"
+        },
+        {
+          "numero": 5,
+          "agente": "qe",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Funcionó muy bien la rigurosidad en los criterios de aceptación y la validación conjunta del DoR (M2, M3), asegurando que las historias llegaran al Sprint Planning con casos de error y borde claros.",
+          "momento": "2026-12-27T11:56:14-03:00"
+        },
+        {
+          "numero": 6,
+          "agente": "ta",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Destaco que logramos refinar y comprometer el 100% de las stories candidatas en el Sprint S-1 con un diseño técnico sólido y alineado, cumpliendo con la compuerta y las métricas de calidad.",
+          "momento": "2026-12-27T11:55:43-03:00"
+        }
+      ],
+      "estimacion": null
+    },
+    {
+      "numero": "2",
+      "nombre": "Qué no salió bien",
+      "tipo": "ronda_independiente",
+      "story": null,
+      "termino_por": "completo",
+      "turnos": [
+        {
+          "numero": 7,
+          "agente": "sm",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "M7 quedó en 1 debido a que quedaron fundamentos sin cerrar, evidenciando que debemos agilizar las definiciones técnicas en esa ceremonia.",
+          "momento": "2026-12-27T11:56:18-03:00"
+        },
+        {
+          "numero": 8,
+          "agente": "po",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Quedó pendiente un fundamento sin cerrar (M7), lo que evidencia que debemos asegurar el cierre formal de los temas técnicos en esa ceremonia.",
+          "momento": "2026-12-27T11:56:16-03:00"
+        },
+        {
+          "numero": 9,
+          "agente": "dev-ana",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "No salió bien que quedó un fundamento técnico sin cerrar (M7 = 1), lo que demuestra que debemos afinar las discusiones técnicas iniciales para no dejar cabos sueltos.",
+          "momento": "2026-12-27T11:56:15-03:00"
+        },
+        {
+          "numero": 10,
+          "agente": "dev-bruno",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "En M7 tenemos 1 fundamento sin cerrar, lo que indica que quedaron algunos aspectos técnicos abiertos en la fase inicial que tuvimos que resolver sobre la marcha.",
+          "momento": "2026-12-27T11:56:15-03:00"
+        },
+        {
+          "numero": 11,
+          "agente": "qe",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "M7 muestra que quedó un tema pendiente en los fundamentos técnicos sin cerrar.",
+          "momento": "2026-12-27T11:56:15-03:00"
+        },
+        {
+          "numero": 12,
+          "agente": "ta",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "M7 (Fundamentos sin cerrar) se mantiene en 1 debido a preguntas abiertas pendientes en los fundamentos técnicos, lo que demuestra que debemos acelerar la resolución de dudas con el PO antes del refinamiento.",
+          "momento": "2026-12-27T11:56:16-03:00"
+        }
+      ],
+      "estimacion": null
+    },
+    {
+      "numero": "3",
+      "nombre": "Qué cambiaríamos",
+      "tipo": "discusion",
+      "story": null,
+      "termino_por": "limite_paso",
+      "turnos": [
+        {
+          "numero": 13,
+          "agente": "sm",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Para mejorar M7, cambiaría las agendas o instrucciones de Fundamentos técnicos para incluir un control explícito que asegure resolver todas las preguntas abiertas antes de pasar a Story Writing.",
+          "momento": "2026-12-27T11:56:20-03:00"
+        },
+        {
+          "numero": 14,
+          "agente": "po",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Para evitar que queden fundamentos sin cerrar (M7), propongo ajustar las instrucciones o la agenda de `ceremonias/fundamentos.yaml` exigiendo que todas las preguntas con dueño queden respondidas antes de avanzar a la siguiente ceremonia.",
+          "momento": "2026-12-27T11:56:24-03:00"
+        },
+        {
+          "numero": 15,
+          "agente": "dev-ana",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Para evitar que queden fundamentos sin cerrar (M7), sumaría una revisión explícita al final de la ceremonia de Fundamentos técnicos para validar que no queden preguntas con dueño pendientes.",
+          "momento": "2026-12-27T11:56:27-03:00"
+        },
+        {
+          "numero": 16,
+          "agente": "dev-bruno",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Para evitar que se repita M7, ajustaría las instrucciones de Fundamentos técnicos para exigir formalmente el cierre de todas las preguntas abiertas antes de dar por finalizada la ceremonia.",
+          "momento": "2026-12-27T11:56:29-03:00"
+        },
+        {
+          "numero": 17,
+          "agente": "qe",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Para solucionar M7, ajustaría las instrucciones de `ceremonias/fundamentos.yaml` incorporando un paso obligatorio de validación y resolución de todas las preguntas abiertas antes de cerrar la ceremonia.",
+          "momento": "2026-12-27T11:56:31-03:00"
+        },
+        {
+          "numero": 18,
+          "agente": "ta",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Para solucionar M7, propongo ajustar `ceremonias/fundamentos.yaml` añadiendo un paso de revisión y cierre obligatorio para todas las preguntas abiertas antes de finalizar la ceremonia.",
+          "momento": "2026-12-27T11:56:33-03:00"
+        }
+      ],
+      "estimacion": null
+    },
+    {
+      "numero": "4",
+      "nombre": "Acciones",
+      "tipo": "propuestas",
+      "story": null,
+      "termino_por": "completo",
+      "turnos": [
+        {
+          "numero": 19,
+          "agente": "sm",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Propuesta:\nProblema: Quedaron preguntas abiertas sin resolver en los fundamentos técnicos, afectando la métrica M7.\nEvidencia: M7, E0\nCambio: Agregar un control obligatorio en el cierre para verificar que todas las preguntas con dueño estén respondidas antes de avanzar.\nArchivo: ceremonias/fundamentos.yaml\nSección: Cierre\nDueño: sm",
+          "momento": "2026-12-27T11:56:34-03:00"
+        }
+      ],
+      "estimacion": null
+    },
+    {
+      "numero": "5",
+      "nombre": "Cierre",
+      "tipo": "cierre",
+      "story": null,
+      "termino_por": "completo",
+      "turnos": [
+        {
+          "numero": 20,
+          "agente": "sm",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Decisiones:\n- Mantendremos la excelente colaboración y rigor en el Refinement y Sprint Planning que permitieron cumplir la compuerta con el 100 % de las stories en Ready y un S-1 sólido (E3, E7).\n- Se propuso ajustar `ceremonias/fundamentos.yaml` para asegurar el cierre de preguntas abiertas.\n\nPendiente:\n- Resolver las preguntas abiertas heredadas del PO para evitar impactar la métrica M7 en futuros ciclos.",
+          "momento": "2026-12-27T11:56:36-03:00"
+        }
+      ],
+      "estimacion": null
+    }
+  ],
+  "resultados": [],
+  "cierre": {
+    "disponible": true,
+    "resumen": "Decisiones:\n- Mantendremos la excelente colaboración y rigor en el Refinement y Sprint Planning que permitieron cumplir la compuerta con el 100 % de las stories en Ready y un S-1 sólido (E3, E7).\n- Se propuso ajustar `ceremonias/fundamentos.yaml` para asegurar el cierre de preguntas abiertas.\n\nPendiente:\n- Resolver las preguntas abiertas heredadas del PO para evitar impactar la métrica M7 en futuros ciclos."
+  },
+  "cambios_tablero": [],
+  "cadena": "2026-12-27_11-28-53_cadena",
+  "vuelta": 1,
+  "contexto_recortado": [],
+  "documento": null,
+  "compuerta": null,
+  "sprint": null,
+  "rechazos_motor": [],
+  "propuestas": [
+    {
+      "id": "P1",
+      "problema": "Quedaron preguntas abiertas sin resolver en los fundamentos técnicos, afectando la métrica M7.",
+      "evidencia": [
+        "M7",
+        "E0"
+      ],
+      "cambio": "Agregar un control obligatorio en el cierre para verificar que todas las preguntas con dueño estén respondidas antes de avanzar.",
+      "archivo": "ceremonias/fundamentos.yaml",
+      "seccion": "Cierre",
+      "duenio": "sm",
+      "sin_evidencia": false,
+      "no_valida": null,
+      "detalles": {
+        "M7": "métrica «Fundamentos sin cerrar»: 1",
+        "E0": "eslabón 0 de la cadena, Fundamentos técnicos: acta 2026-12-27_11-28-53_fundamentos/acta.md"
+      }
+    }
+  ],
+  "propuestas_fuera": 0,
+  "faltantes_revision": []
+}
