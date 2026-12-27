@@ -653,6 +653,10 @@ M7_DEFINICION = (
     'de la ceremonia de Fundamentos dice "ninguna" mientras el documento tiene preguntas.'
 )
 SECCION_DE_PREGUNTAS = "preguntas abiertas y riesgos"
+# La viñeta que dice que no hay preguntas ("(Ninguna pregunta abierta)") no es una pregunta.
+_VINETA_SIN_PREGUNTAS = re.compile(r"^\W*(ninguna|no hay)\b")
+# "Ninguna decisión cerrada" habla de las decisiones, no de las preguntas: no es el "ninguna" de D7.
+_NINGUNA_DE_PREGUNTAS = re.compile(r"\bninguna\b(?!\s+decision)")
 
 
 def preguntas_abiertas(texto: str) -> list[str]:
@@ -662,7 +666,9 @@ def preguntas_abiertas(texto: str) -> list[str]:
         if linea.startswith("#"):
             dentro = normalizar(linea.lstrip("#")) == SECCION_DE_PREGUNTAS
         elif dentro and linea.strip().startswith(("- ", "* ")):
-            preguntas.append(linea.strip()[2:].strip())
+            vineta = linea.strip()[2:].strip()
+            if "?" in vineta or not _VINETA_SIN_PREGUNTAS.match(normalizar(vineta)):
+                preguntas.append(vineta)
     return preguntas
 
 
@@ -675,7 +681,7 @@ def m7(cadena: CadenaLeida) -> Metrica:
     cierre = ""
     for acta in _actas_de(cadena, "fundamentos"):
         cierre = (acta.get("cierre") or {}).get("resumen") or ""
-    dice_ninguna = bool(preguntas) and "ninguna" in re.findall(r"\w+", normalizar(cierre))
+    dice_ninguna = bool(preguntas) and bool(_NINGUNA_DE_PREGUNTAS.search(normalizar(cierre)))
     detalle = {"preguntas": preguntas, "cierre_dice_ninguna": dice_ninguna}
     return _metrica("M7", M7_NOMBRE, M7_DEFINICION, len(preguntas), detalle)
 

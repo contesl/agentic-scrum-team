@@ -192,20 +192,6 @@ def test_un_agente_que_no_arranca_detiene_todo(proyecto):
     assert todo_libre(proyecto)
 
 
-def test_vence_el_tiempo_de_arranque(proyecto):
-    """FR-036"""
-    escribir_env(
-        proyecto,
-        MODELO_PROVEEDOR="falso",
-        MODELO_GUION="guion.yaml",
-        TIEMPO_MAXIMO_ARRANQUE=1,
-    )
-    proceso = Proceso(proyecto, "levantar", "po")
-    assert proceso.terminar() == 1
-    assert "El tablero no estuvo listo" in proceso.salida and "1 segundos" in proceso.salida
-    assert todo_libre(proyecto)
-
-
 # --- sin levantar procesos ---
 
 
@@ -278,6 +264,29 @@ class ProcesoFalso:
 
     def kill(self):
         raise AssertionError("No hacía falta forzarlo.")
+
+
+def test_vence_el_tiempo_de_arranque(proyecto, monkeypatch, capsys):
+    """FR-036. El tablero nunca está listo, así que vence siempre él y no el agente."""
+    escribir_env(
+        proyecto,
+        MODELO_PROVEEDOR="falso",
+        MODELO_GUION="guion.yaml",
+        TIEMPO_MAXIMO_ARRANQUE=1,
+    )
+    cerrados = []
+
+    def lanzar(raiz, nombre, *_):
+        return ProcesoFalso(al_cerrar=lambda: cerrados.append(nombre))
+
+    monkeypatch.setattr(lanzador, "lanzar", lanzar)
+    monkeypatch.setattr(lanzador, "tablero_listo", lambda *_: False)
+    assert main(["levantar", "po"], raiz=proyecto) == 1
+    error = capsys.readouterr().err
+    assert "El tablero no estuvo listo en 1 segundos" in error
+    assert "No se pudo levantar el equipo: se detiene todo." in error
+    assert cerrados == ["tablero"]  # el agente ni se lanzó, y el tablero se cerró
+    assert todo_libre(proyecto)
 
 
 @pytest.fixture

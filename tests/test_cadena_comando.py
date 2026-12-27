@@ -6,7 +6,7 @@ import threading
 import time
 
 import pytest
-from conftest import editar_yaml, escribir_env, sembrar_feature
+from conftest import editar_yaml, escribir_env, sembrar_feature, sembrar_story
 
 import equipo.__main__ as comando
 from agente.cliente_a2a import ErrorConsulta, enviar
@@ -438,6 +438,26 @@ async def test_sin_feature_en_el_tablero(levantar_agente, raiz, servidor):
         "El tablero no tiene ninguna Feature. Cargala con: "
         "uv run python -m tablero.admin cargar-feature <archivo>" in str(error.value)
     )
+    assert not (raiz / "actas").exists()
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize("estados", [["Committed"], ["Draft", "Committed", "Dropped", "Dropped"]])
+async def test_tablero_con_stories_se_niega_con_el_conteo(
+    levantar_agente, raiz, servidor, estados
+):
+    feature = sembrar_feature(servidor[1])
+    for estado in estados:
+        sembrar_story(servidor[1], feature, estado)
+    agentes = levantar_todos(levantar_agente)
+    with pytest.raises(ErrorConsulta) as error:
+        await iniciar(agentes["sm"])
+    mensaje = str(error.value)
+    esperado = ", ".join(f"{e} {estados.count(e)}" for e in dict.fromkeys(estados))
+    assert f"El tablero ya tiene stories ({esperado})" in mensaje
+    assert "uv run python -m tablero.admin reiniciar --si" in mensaje
+    assert "uv run python -m tablero.admin cargar-feature <archivo>" in mensaje
+    assert "uv run python -m equipo cadena continuar" in mensaje
     assert not (raiz / "actas").exists()
 
 

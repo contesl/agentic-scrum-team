@@ -247,6 +247,11 @@ Por el texto de SC-004, lo que sostiene a P1 es M7, que es una métrica: eso es 
 
 **Lectura de D22.** Con la agenda corregida el equipo propone cuando hay una señal que el resumen le muestra (antes: ninguna propuesta), pero propone lo mínimo: una sola, sobre una sola métrica, que además es una falsa alarma. Quedan afuera M4b, el DoR y la dependencia. D22 pasa a "corregida, mejora parcial" (`docs/debilidades-agentes.md`). Con dos corridas y un solo modelo no se puede decir si lo que falta es de la agenda o del modelo.
 
+**Notas posteriores (27/12/2026).**
+
+- **M4 no ve paráfrasis.** M4 compara palabras literales (Jaccard, umbral 0,6) y no detecta paráfrasis. Los 7 pares duplicados reales de esta cadena los muestra M4b, así que M4 = 0 no significa "sin duplicados". En esos pares M4 da entre 0,11 y 0,47. M4 queda como está: se mantiene para comparar con la spec 005.
+- **M7 = 1 era una falsa alarma de la métrica**, ya corregida en `c7ebb10`. Con la métrica corregida, `equipo medir` da M7 = 0 sobre esta cadena. La propuesta P1 se había hecho con el valor viejo. Las tablas de arriba conservan el valor de esa medición (M7 = 1).
+
 ## Un caso en que la aprobación humana detuvo una corrida (27/12/2026)
 
 La cadena `2026-12-27_11-08-42_cadena` no cuenta como corrida y no se midió. Se lanzó sin reiniciar el tablero: quedaban las 3 stories de la corrida anterior en Committed. Fundamentos terminó completo. Story Writing #1 terminó completo sin escribir ninguna story (el PO solo respondió las preguntas abiertas) y los otros cinco eslabones terminaron "sin candidatas". La cadena llegó a la espera de aprobación antes del Sprint Planning (spec 009) y la persona la rechazó a las 11:18, con el motivo "Tablero no reiniciado: quedaban las stories de la corrida anterior y no hubo candidatas". Después se descartó (estado `descartada`). El Sprint Planning y la retrospectiva no corrieron.

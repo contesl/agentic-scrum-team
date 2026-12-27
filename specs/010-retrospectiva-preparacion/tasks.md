@@ -155,7 +155,7 @@ description: "Tareas de la spec 010: retrospectiva de la preparación"
 - [X] T051 Commit y pedirle al usuario que pruebe según los criterios de aceptación (constitución, flujo de trabajo)
 - [X] T052 Corrida real, **con el visto bueno del usuario** (gasta cuota; solo plan gratuito): `uv run python scripts/correr_experimento.py`, con `validacion/debilidades.yaml` ya commiteado; después `equipo medir` y `equipo propuestas ver`
 - [X] T053 `docs/informe-validacion.md`: la corrida de T052, M9.a y M9.b con su diferencia, la lectura a mano de cada coincidencia y su acta, SC-004 cumplido o no, los pedidos usados contra 500 (SC-007) y los turnos de la retrospectiva
-- [ ] T054 Claude exporta la spec al repo público y confirma que el CI de main queda en verde (SC-006)
+- [X] T054 Claude exporta la spec al repo público y confirma que el CI de main queda en verde (SC-006)
 
 ---
 

@@ -306,6 +306,41 @@ def test_m7_reconoce_ninguna_sin_importar_mayusculas(tmp_path, texto):
     assert m.detalle["cierre_dice_ninguna"] is True
 
 
+@pytest.mark.parametrize(
+    "vineta",
+    ["(Ninguna pregunta abierta)", "Ninguna.", "(Ninguna por el momento)", "No hay preguntas"],
+)
+def test_m7_la_vineta_que_dice_que_no_hay_preguntas_no_es_una_pregunta(tmp_path, vineta):
+    fundamentos = s.eslabon(
+        "fundamentos", cierre="Decisiones: ninguna decisión cerrada.\nPendiente: P1."
+    )
+    texto = s.FUNDAMENTOS_SIN_PREGUNTAS + f"- {vineta}\n"
+    m = m7(cadena_con(tmp_path, fundamentos, fundamentos=texto))
+    assert m.valor == 0 and m.detalle["preguntas"] == []
+    assert m.detalle["cierre_dice_ninguna"] is False
+
+
+def test_m7_una_pregunta_que_empieza_con_ninguna_sigue_contando(tmp_path):
+    fundamentos = s.eslabon("fundamentos", cierre="Decisiones: x.\nPendiente: una pregunta.")
+    texto = s.FUNDAMENTOS_SIN_PREGUNTAS + "- ¿Ninguna de las dos bases sirve?\n"
+    m = m7(cadena_con(tmp_path, fundamentos, fundamentos=texto))
+    assert m.valor == 1
+
+
+def test_m7_ninguna_decision_cerrada_no_es_un_cierre_que_dice_ninguna(tmp_path):
+    cierre = "Decisiones:\n- Ninguna decisión cerrada en esta sesión.\nPendiente: dos preguntas."
+    fundamentos = s.eslabon("fundamentos", cierre=cierre)
+    m = m7(cadena_con(tmp_path, fundamentos, fundamentos=s.FUNDAMENTOS_CON_PREGUNTAS))
+    assert m.valor == 2 and m.detalle["cierre_dice_ninguna"] is False
+
+
+def test_m7_ninguna_decision_y_ninguna_pregunta_en_el_mismo_cierre_si_contradice(tmp_path):
+    cierre = "Decisiones: ninguna decisión cerrada.\nPendiente: ninguna."
+    fundamentos = s.eslabon("fundamentos", cierre=cierre)
+    m = m7(cadena_con(tmp_path, fundamentos, fundamentos=s.FUNDAMENTOS_CON_PREGUNTAS))
+    assert m.detalle["cierre_dice_ninguna"] is True
+
+
 # --- M8: preguntas con dueño PO sin decidir ---
 
 

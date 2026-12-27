@@ -78,6 +78,20 @@ SIN_FEATURES = (
     "uv run python -m tablero.admin cargar-feature <archivo>"
 )
 SIN_REQUERIMIENTOS = "El archivo de requerimientos técnicos está vacío."
+
+
+def tablero_usado(por_estado: dict) -> str:
+    """El rechazo de una cadena nueva sobre un tablero que ya tiene stories, con su conteo."""
+    conteo = ", ".join(f"{e} {n}" for e, n in por_estado.items() if n)
+    return (
+        f"El tablero ya tiene stories ({conteo}) y una cadena nueva parte sin ninguna. "
+        "Para empezar de cero, con el equipo detenido: "
+        "uv run python -m tablero.admin reiniciar --si y después "
+        "uv run python -m tablero.admin cargar-feature <archivo>. "
+        "Para seguir una cadena cortada: uv run python -m equipo cadena continuar"
+    )
+
+
 SIN_PENDIENTE = "No hay ninguna cadena sin terminar."
 SIN_CADENA_EN_CURSO = "No hay ninguna cadena en curso."
 SIN_CEREMONIA_EN_CURSO = "No hay ninguna ceremonia en curso."
@@ -494,6 +508,9 @@ def crear_facilitador(
             config_cadena = aplicar_stories(config_cadena, pedido.stories)
         await exigir_levantados(participantes_de(config_cadena))
         features = await features_del_tablero()
+        por_estado = await _tablero(config, nuevo_id(CADENA)).ver_resumen()
+        if sum(por_estado.values()):
+            raise InvalidParamsError(tablero_usado(por_estado))
         requerimientos = pedido.requerimientos or ""
         if not requerimientos.strip():
             raise InvalidParamsError(SIN_REQUERIMIENTOS)
