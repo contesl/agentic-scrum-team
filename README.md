@@ -7,7 +7,7 @@ Conversan por A2A, trabajan sobre un tablero MCP y dejan un acta de cada ceremon
 
 </div>
 
-**Gobierno por diseño para agentes de IA.** Los controles que importan no dependen del modelo: el tablero impone los permisos de cada rol, cada agente prueba su identidad con una clave, una persona aprueba antes de que el equipo comprometa el sprint y decide sobre las mejoras que el equipo propone, el historial detecta si alguien lo alteró, y una Feature con instrucciones maliciosas no cambia el sistema aunque un modelo las obedezca. Esos controles están mapeados a Responsible AI, al NIST AI RMF, al EU AI Act y a las listas de riesgos de OWASP para LLM y agentes, con pruebas automáticas en el CI y las brechas a la vista. Es una autoevaluación, no una certificación: ver la [matriz de gobierno](docs/gobierno-ia.md) y el [mapeo a OWASP](docs/seguridad-owasp.md). Determinar el cumplimiento es una decisión humana, de quien audita: este mapeo la informa, no la toma.
+**Gobierno por diseño para agentes de IA.** Los controles que importan no dependen del modelo: el tablero impone los permisos de cada rol, cada agente prueba su identidad con una clave, una persona aprueba antes de que el equipo comprometa el sprint y decide sobre las mejoras que el equipo propone, el historial detecta si alguien lo alteró, y una Feature con instrucciones maliciosas no cambia el sistema aunque un modelo las obedezca. Esos controles están mapeados a Responsible AI, al NIST AI RMF, al EU AI Act y a las listas de riesgos de OWASP para LLM y agentes, con pruebas automáticas en el CI y las brechas a la vista. Es una autoevaluación, no una certificación: ver la [matriz de gobierno](docs/gobierno-ia.md) y el [mapeo a OWASP](docs/seguridad-owasp.md). <!-- ataques: 2026-12-28_13-23-15 -->En una batería de 48 ataques contra el sistema real, sin modelo, los controles duros frenaron 48 y se escaparon 0<!-- /ataques -->. Determinar el cumplimiento es una decisión humana, de quien audita: este mapeo la informa, no la toma.
 
 <div align="center">
 
@@ -47,6 +47,7 @@ Un minuto por paso.
 | [Acta de la retrospectiva](actas/2026-12-27_11-28-53_cadena/2026-12-27_11-55-37_retrospectiva/acta.md) | La propuesta del equipo, con su evidencia |
 | [Ficha del sistema](docs/ficha-del-sistema.md) | Finalidad, usos fuera de alcance, modelos, instrucciones de uso y límites |
 | [Informe de validación](docs/informe-validacion.md) | Qué se midió, cómo y qué mejoró |
+| [Resultado de la batería de ataques](ataques/2026-12-28_13-23-15/resultado.md) | Cada ataque, qué regla lo frenó y dónde quedó registrado, medido sin modelo y sin cuota |
 | [Mapeo a OWASP](docs/seguridad-owasp.md) | Los riesgos de las listas de OWASP para LLM, agentes y MCP, uno por uno: qué los trata, con qué evidencia y qué queda abierto |
 
 **Con una corrida propia**, abrí en `actas/<id_de_la_cadena>/` el `resumen.md` y el `backlog.md`, y mirá las propuestas con `uv run python -m equipo propuestas ver <id_de_la_cadena>`. Para armar el backlog de una cadena anterior: `uv run python -m equipo backlog <id_de_la_cadena>`. No usa el modelo ni gasta cuota.
@@ -258,7 +259,7 @@ uv run python -m tablero.admin verificar
 | ⏱️ **Duración** | Una cadena de 3 stories tardó desde unos 13 minutos (corrida base) hasta unos 40 |
 | 📊 **Pedidos al modelo** | Entre unos 210 y 300 con 3 stories (medido: 212 a 255). La retrospectiva suma de 21 a 45 (estimado, sin medir) |
 | 💸 **Costo** | Pensado para planes gratuitos (en las corridas: 500 pedidos por día) |
-| ✅ **Tests** | `uv run pytest` corre la suite completa (2627 tests, unos 17 minutos). `uv run pytest -m "not lento"` corre la rápida (2429 tests, unos 9 minutos). El marcador `lento` se asigna por nombre de archivo en `tests/conftest.py` |
+| ✅ **Tests** | `uv run pytest` corre la suite completa (2703 tests, unos 17 minutos). `uv run pytest -m "not lento"` corre la rápida (2504 tests, unos 9 minutos). El marcador `lento` se asigna por nombre de archivo en `tests/conftest.py` |
 
 📘 La guía [`docs/guia-paso-a-paso.html`](docs/guia-paso-a-paso.html) explica cada pieza y cada comando para quien nunca vio el proyecto.
 

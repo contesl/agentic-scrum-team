@@ -354,6 +354,7 @@ HERRAMIENTAS = {
     "crear_sprint",
     "editar_sprint",
     "ver_integridad",
+    "registrar_ceremonia",  # spec 013
 }
 PARAMETROS_DE_IDENTIDAD = {"rol", "agente", "identidad", "role", "agent", "usuario", "quien"}
 PALABRAS_DE_ALMACENAMIENTO = ("sqlite", "base de datos", "archivo", "tabla", "sql")
@@ -365,13 +366,14 @@ async def herramientas(url):
 
 
 async def test_las_herramientas_son_las_del_contrato(servidor):
-    """Contrato herramientas-mcp.md: las 22 de la spec 001 más `ver_integridad` (spec 009)."""
+    """Contrato herramientas-mcp.md: las 22 de la spec 001, `ver_integridad` (spec 009) y
+    `registrar_ceremonia` (spec 013, que ningún rol tiene)."""
     url, _ = servidor
 
     nombres = {h.name for h in await herramientas(url)}
 
     assert nombres == HERRAMIENTAS
-    assert len(nombres) == 23
+    assert len(nombres) == 24
 
 
 async def test_ninguna_herramienta_deja_elegir_la_identidad(servidor):

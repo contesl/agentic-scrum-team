@@ -23,6 +23,7 @@ COLUMNAS = (
     "resultado",
     "motivo_rechazo",
     "intervencion_humana",
+    "regla",  # spec 013: código estable de la regla que frenó un rechazo; nulo en lo demás
 )
 
 
@@ -30,9 +31,12 @@ def contenido(fila: Mapping[str, Any]) -> str:
     """El JSON, con claves ordenadas, de las columnas guardadas (sin id ni hashes).
 
     `cambios` y `pedido` entran como el texto JSON guardado e `intervencion_humana` como entero.
+    `regla` entra solo si no es nula: así las entradas anteriores a la spec 013 y las aceptadas se
+    verifican igual que antes, y quitar o cambiar la `regla` de una entrada nueva se detecta.
     """
+    columnas = [c for c in COLUMNAS if c != "regla" or fila.get("regla") is not None]
     return json.dumps(
-        {columna: fila.get(columna) for columna in COLUMNAS},
+        {columna: fila.get(columna) for columna in columnas},
         sort_keys=True,
         ensure_ascii=False,
         separators=(",", ":"),

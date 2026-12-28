@@ -62,14 +62,22 @@ def contexto(
             accion,
             pedido,
             f"{identidad} ({detalle})",
+            regla="no_autenticado",
         )
-        raise servicio.Rechazo(identidad)
+        raise servicio.Rechazo(identidad, "no_autenticado")
     motivo = validar_ceremonia(ceremonia)
     if motivo is not None:
         servicio.registrar_rechazo(
-            almacen, identidad.agente, identidad.rol, ceremonia, accion, pedido, motivo
+            almacen,
+            identidad.agente,
+            identidad.rol,
+            ceremonia,
+            accion,
+            pedido,
+            motivo,
+            regla="ceremonia_invalida",
         )
-        raise servicio.Rechazo(motivo)
+        raise servicio.Rechazo(motivo, "ceremonia_invalida")
     return identidad, ceremonia
 
 
@@ -464,6 +472,21 @@ def crear_servidor(
     def cerrar_registro(registro: str, ctx: Context) -> dict[str, Any]:
         return atender(
             ctx, "cerrar_registro", servicio.cerrar_registro, tal_cual, registro=registro
+        )
+
+    # --- Ceremonia en curso (spec 013) ---
+
+    @servidor.tool(
+        description=(
+            "Registra qué ceremonia está en curso, o ninguna si es null. La usa solo el programa "
+            "que facilita las ceremonias, con la credencial del SM: no es una herramienta de los "
+            "agentes y ningún rol la tiene. Mientras hay una ceremonia en curso, el tablero solo "
+            "acepta escrituras que declaran esa ceremonia, y ninguna durante una retrospectiva."
+        )
+    )
+    def registrar_ceremonia(ceremonia: str | None, ctx: Context) -> dict[str, Any]:
+        return atender(
+            ctx, "registrar_ceremonia", servicio.registrar_ceremonia, tal_cual, ceremonia=ceremonia
         )
 
     # --- Sprints (US8) ---

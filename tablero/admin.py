@@ -56,6 +56,13 @@ def reiniciar(args: argparse.Namespace, almacen: AlmacenSqlite, sistema: dict) -
     return 0
 
 
+def cerrar_ceremonia(args: argparse.Namespace, almacen: AlmacenSqlite, sistema: dict) -> int:
+    """Cierra la ceremonia que el tablero cree en curso (spec 013), tras un cierre forzado."""
+    antes = servicio.cerrar_ceremonia_en_curso(almacen)
+    print(f"Se cerró la ceremonia en curso: {antes}." if antes else "No había ninguna en curso.")
+    return 0
+
+
 def copia(args: argparse.Namespace, almacen: AlmacenSqlite, sistema: dict) -> int:
     ruta = servicio.copiar(almacen, Path(sistema["tablero"]["copias"]))
     print(f"Copia guardada en {ruta}")
@@ -232,6 +239,11 @@ def _parser() -> argparse.ArgumentParser:
     subcomandos.add_parser(
         "copia", help="Guarda una copia del tablero con fecha y hora en el nombre."
     ).set_defaults(funcion=copia)
+
+    subcomandos.add_parser(
+        "cerrar-ceremonia",
+        help="Cierra la ceremonia que el tablero cree en curso, tras un cierre forzado del SM.",
+    ).set_defaults(funcion=cerrar_ceremonia)
 
     subcomandos.add_parser(
         "resumen", help="Muestra cuántas stories hay en cada estado."

@@ -227,6 +227,23 @@ def validar_largo(campo: str, valor) -> str | None:
     )
 
 
+def validar_sin_control(valor) -> str | None:
+    """None si el texto no tiene caracteres de control; se permiten el salto de línea y el
+    tabulador. Los demás (como ESC, que abre las secuencias de una terminal) los rechaza."""
+    if not isinstance(valor, str):
+        return None
+    for caracter in valor:
+        if caracter in "\n\t":
+            continue
+        codigo = ord(caracter)
+        if codigo < 0x20 or 0x7F <= codigo <= 0x9F:
+            return (
+                f"El texto tiene un carácter de control (U+{codigo:04X}), que no se permite: "
+                "solo se admiten el salto de línea y el tabulador."
+            )
+    return None
+
+
 def validar_permiso_campo(campo: str, rol: str) -> str | None:
     roles = PERMISOS_CAMPOS[campo]
     if rol in roles:

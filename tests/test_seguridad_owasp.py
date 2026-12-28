@@ -11,6 +11,9 @@ from pathlib import Path
 
 import pytest
 
+from validacion.bateria import SEPARADOR_BATERIA, cargar_catalogo
+from validacion.publicacion import al_dia, carpeta_publicada, leer_resultado
+
 RAIZ = Path(__file__).resolve().parents[1]
 DOC = RAIZ / "docs" / "seguridad-owasp.md"
 REGISTRO = RAIZ / "docs" / "registro-de-riesgos.md"
@@ -78,6 +81,9 @@ def problemas(texto: str) -> list[str]:
                 encontrados.append(f"{id}: tiene {len(fila)} columnas y tienen que ser {COLUMNAS}")
                 continue
             _, _, _, control, evidencia, tipo, intenta, estado, residual = fila
+            intenta = intenta.split(SEPARADOR_BATERIA)[
+                0
+            ]  # lo que sigue es el resultado de la batería
             tiene_evidencia = "`" in evidencia
             if estado not in ESTADOS:
                 encontrados.append(f"{id}: estado inválido {estado!r}")
@@ -266,3 +272,47 @@ def test_un_id_repetido_se_detecta(texto):
     fila = next(linea for linea in texto.splitlines() if linea.startswith("| LLM03 "))
     repetido = texto.replace(fila, fila + "\n" + fila, 1)
     assert any("los IDs no son" in p for p in problemas(repetido))
+
+
+# --- la batería de ataques (spec 013): el mapeo y el README citan el resultado publicado ---
+
+
+def test_el_mapeo_y_el_readme_estan_al_dia_con_el_resultado_publicado():
+    readme, mapeo, _ = al_dia()
+    assert mapeo == DOC.read_text(encoding="utf-8"), (
+        "corré: uv run python scripts/contar_ataques.py --escribir"
+    )
+    assert readme == README.read_text(encoding="utf-8"), (
+        "corré: uv run python scripts/contar_ataques.py --escribir"
+    )
+
+
+def test_cada_fila_con_ataques_en_el_catalogo_los_cita_con_su_resultado(texto):
+    resultado = leer_resultado(RAIZ, carpeta_publicada(README.read_text(encoding="utf-8")))
+    por_id = {r["id"]: r["estado"] for r in resultado["ataques"]}
+    por_riesgo = {}
+    for ataque in cargar_catalogo():
+        for riesgo in ataque["owasp"]:
+            por_riesgo.setdefault(riesgo, []).append(ataque["id"])
+    citadas = {}
+    for encabezado in LISTAS:
+        for fila in _filas(texto, encabezado):
+            citadas[fila[0].split()[0]] = fila[6]
+    for riesgo, ids in por_riesgo.items():
+        assert SEPARADOR_BATERIA in citadas[riesgo], riesgo
+        for id in ids:
+            assert id in citadas[riesgo], (riesgo, id)
+    sin_ataques = [r for r, c in citadas.items() if r not in por_riesgo]
+    assert all(SEPARADOR_BATERIA not in citadas[r] for r in sin_ataques)
+    assert set(por_id) == {a["id"] for a in cargar_catalogo()}  # el resultado es de este catálogo
+
+
+def test_el_resultado_publicado_es_publico_y_la_sala_limpia_esta_intacta():
+    import subprocess
+
+    carpeta = carpeta_publicada(README.read_text(encoding="utf-8"))
+    for archivo in ("resultado.json", "resultado.md"):
+        ruta = f"ataques/{carpeta}/{archivo}"
+        ignorado = subprocess.run(["git", "check-ignore", "-q", ruta], cwd=RAIZ).returncode == 0
+        assert not ignorado, f"{ruta} está en el .gitignore: no se publicaría"
+    assert leer_resultado(RAIZ, carpeta)["metricas"]["A5"] == 0

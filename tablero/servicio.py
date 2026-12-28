@@ -25,6 +25,7 @@ from tablero.reglas import (
     validar_permiso_campo,
     validar_prioridad,
     validar_responsable,
+    validar_sin_control,
     validar_tipo_registro,
     validar_tipo_story,
     validar_transicion,
@@ -35,13 +36,47 @@ Cambio = dict[str, Any]
 
 
 SUFIJO_RETROSPECTIVA = "_retrospectiva"  # el id de esa corrida termina así
-SOLO_LECTURA = (
-    "La retrospectiva es de solo lectura: no se cambian stories, sprints ni registros."
+SOLO_LECTURA = "La retrospectiva es de solo lectura: no se cambian stories, sprints ni registros."
+
+
+# Códigos estables de las reglas que frenan un pedido (spec 013). Se agregan; no se renombran.
+REGLAS = frozenset(
+    {
+        "no_autenticado",
+        "ceremonia_invalida",
+        "solo_lectura",
+        "permiso_rol",
+        "permiso_campo",
+        "dueno_dor",
+        "transicion_no_permitida",
+        "estado_final",
+        "estado_incompatible",
+        "condicion_de_estado",
+        "bloqueo_por_compromiso",
+        "regla_de_asignacion",
+        "valor_invalido",
+        "dato_faltante",
+        "largo_maximo",
+        "caracter_de_control",
+        "ceremonia_en_curso",
+        "no_existe",
+        "duplicado",
+    }
 )
 
 
 class Rechazo(Exception):
-    """Pedido rechazado por las reglas del tablero; el mensaje es el que recibe quien pidió."""
+    """Pedido rechazado por las reglas del tablero; el mensaje es el que recibe quien pidió.
+
+    `regla` es el código estable de la regla que lo frenó (spec 013): no cambia aunque cambie la
+    redacción del mensaje, y queda en el historial junto al rechazo.
+    """
+
+    def __init__(self, mensaje: str, regla: str):
+        if regla not in REGLAS:
+            raise ValueError(f"Regla desconocida: {regla!r}. Se agrega a REGLAS antes de usarla.")
+        super().__init__(mensaje)
+        self.regla = regla
 
 
 def ahora() -> str:
@@ -60,6 +95,7 @@ def registrar_rechazo(
     pedido: dict,
     motivo: str,
     elemento: str | None = None,
+    regla: str | None = None,
 ) -> None:
     with almacen.transaccion():
         almacen.agregar_historial(
@@ -75,7 +111,23 @@ def registrar_rechazo(
                 "resultado": "rechazado",
                 "motivo_rechazo": motivo,
                 "intervencion_humana": agente == IDENTIDAD_USUARIO.agente,
+                "regla": regla,
             }
+        )
+
+
+def _exigir_ceremonia(almacen: Almacen, ceremonia: str | None) -> None:
+    """La ceremonia que declara quien escribe tiene que ser la que el programa facilitador
+    registró como en curso (spec 013); durante la retrospectiva (spec 010) nadie escribe, declare
+    lo que declare. Sin ceremonia registrada, rige solo la declarada."""
+    en_curso = almacen.ceremonia_en_curso()
+    if (en_curso or ceremonia or "").endswith(SUFIJO_RETROSPECTIVA):
+        raise Rechazo(SOLO_LECTURA, "solo_lectura")
+    if en_curso is not None and ceremonia != en_curso:
+        raise Rechazo(
+            f"Hay una ceremonia en curso ({en_curso}) y el pedido declara "
+            f"{ceremonia or 'ninguna'}: solo se escribe en la ceremonia que está en curso.",
+            "ceremonia_en_curso",
         )
 
 
@@ -94,9 +146,8 @@ def ejecutar(
     Un `Rechazo` deshace todo y se registra aparte, en una transacción nueva.
     """
     try:
-        # Spec 010: durante la retrospectiva el equipo mira, no cambia (principio II).
-        if identidad != IDENTIDAD_USUARIO and (ceremonia or "").endswith(SUFIJO_RETROSPECTIVA):
-            raise Rechazo(SOLO_LECTURA)
+        if identidad != IDENTIDAD_USUARIO and accion != "registrar_ceremonia":
+            _exigir_ceremonia(almacen, ceremonia)
         with almacen.transaccion():
             resultado, cambios = operacion()
             if elemento is None and isinstance(resultado, dict):
@@ -126,6 +177,7 @@ def ejecutar(
             pedido,
             str(rechazo),
             elemento,
+            rechazo.regla,
         )
         raise
     return resultado
@@ -144,7 +196,14 @@ def leer(
         return operacion()
     except Rechazo as rechazo:
         registrar_rechazo(
-            almacen, identidad.agente, identidad.rol, ceremonia, accion, pedido, str(rechazo)
+            almacen,
+            identidad.agente,
+            identidad.rol,
+            ceremonia,
+            accion,
+            pedido,
+            str(rechazo),
+            regla=rechazo.regla,
         )
         raise
 
@@ -155,7 +214,7 @@ def leer(
 def exigir_story(almacen: Almacen, id: str) -> dict:
     story = almacen.obtener_story(id)
     if story is None:
-        raise Rechazo(f"No existe la story {id}.")
+        raise Rechazo(f"No existe la story {id}.", "no_existe")
     return story
 
 
@@ -169,20 +228,29 @@ def exigir_no_final(story: dict) -> None:
     if estado in MOTIVO_FINAL:
         raise Rechazo(
             f"{story['id']} está en {estado}, que es un estado final para los agentes. "
-            f"{MOTIVO_FINAL[estado]}"
+            f"{MOTIVO_FINAL[estado]}",
+            "estado_final",
         )
 
 
 def exigir_rol(identidad: Identidad, roles: Iterable[str], que: str) -> None:
     roles = set(roles)
     if identidad.rol not in roles:
-        raise Rechazo(f"Solo {nombrar_roles(roles)} puede {que}, y vos sos {identidad.rol}.")
+        raise Rechazo(
+            f"Solo {nombrar_roles(roles)} puede {que}, y vos sos {identidad.rol}.", "permiso_rol"
+        )
 
 
-def exigir(motivo: str | None) -> None:
-    """Convierte el resultado de un validador de `reglas` en un Rechazo."""
+def _exigir_texto(campo: str, valor) -> None:
+    """Largo máximo y sin caracteres de control (spec 012 y spec 013) de un texto de un agente."""
+    exigir(validar_largo(campo, valor), "largo_maximo")
+    exigir(validar_sin_control(valor), "caracter_de_control")
+
+
+def exigir(motivo: str | None, regla: str) -> None:
+    """Convierte el resultado de un validador de `reglas` en un Rechazo con su regla."""
     if motivo is not None:
-        raise Rechazo(motivo)
+        raise Rechazo(motivo, regla)
 
 
 # --- Features (US1) ---
@@ -199,14 +267,17 @@ def cargar_feature(almacen: Almacen, texto: str, prioridad: int = PRIORIDAD_POR_
 
     def operacion():
         if not texto.strip():
-            raise Rechazo("No se puede cargar la Feature: el texto está vacío.")
-        exigir(validar_prioridad(prioridad))
+            raise Rechazo("No se puede cargar la Feature: el texto está vacío.", "dato_faltante")
+        exigir(validar_prioridad(prioridad), "valor_invalido")
         if not titulo:
-            raise Rechazo("No se puede cargar la Feature: la primera línea no tiene título.")
+            raise Rechazo(
+                "No se puede cargar la Feature: la primera línea no tiene título.", "dato_faltante"
+            )
         if almacen.existe_feature_con_titulo(titulo):
             raise Rechazo(
                 f'Ya existe una Feature con el título "{titulo}". '
-                "Si querés empezar de nuevo, reiniciá el tablero."
+                "Si querés empezar de nuevo, reiniciá el tablero.",
+                "duplicado",
             )
         feature = {
             "id": almacen.siguiente_id("F"),
@@ -237,7 +308,7 @@ def ver_feature(
     def operacion():
         encontrada = almacen.obtener_feature(feature)
         if encontrada is None:
-            raise Rechazo(f"No existe la Feature {feature}.")
+            raise Rechazo(f"No existe la Feature {feature}.", "no_existe")
         return encontrada
 
     return leer(almacen, identidad, ceremonia, "ver_feature", {"feature": feature}, operacion)
@@ -278,14 +349,14 @@ def crear_story(
 
     def operacion():
         if almacen.obtener_feature(feature) is None:
-            raise Rechazo(f"No existe la Feature {feature}.")
+            raise Rechazo(f"No existe la Feature {feature}.", "no_existe")
         exigir_rol(identidad, {"PO"}, "crear stories")
-        exigir(validar_tipo_story(tipo))
+        exigir(validar_tipo_story(tipo), "valor_invalido")
         for campo, mensaje in _OBLIGATORIOS.items():
             if not (textos[campo] or "").strip():
-                raise Rechazo(mensaje)
+                raise Rechazo(mensaje, "dato_faltante")
         for campo, texto in textos.items():
-            exigir(validar_largo(campo, texto))
+            _exigir_texto(campo, texto)
         momento = ahora()
         story = {
             "id": almacen.siguiente_id("US"),
@@ -333,7 +404,7 @@ def listar_stories(
 
     def operacion():
         if estado is not None:
-            exigir(validar_estado(estado))
+            exigir(validar_estado(estado), "valor_invalido")
         return almacen.listar_stories(estado=estado, feature=feature, sprint=sprint)
 
     return leer(almacen, identidad, ceremonia, "listar_stories", pedido, operacion)
@@ -390,17 +461,22 @@ def cambiar_estado(
     def operacion():
         actual = exigir_story(almacen, story)
         exigir_no_final(actual)
-        exigir(validar_estado(estado))
-        exigir(validar_largo("motivo", motivo_excepcion_dor))
+        exigir(validar_estado(estado), "valor_invalido")
+        _exigir_texto("motivo", motivo_excepcion_dor)
         desde = actual["estado"]
         motivo = validar_transicion(desde, estado, identidad.rol)
         if motivo is not None:
-            raise Rechazo(f"No se puede mover {story} de {desde} a {estado}: {motivo}")
+            raise Rechazo(
+                f"No se puede mover {story} de {desde} a {estado}: {motivo}",
+                "transicion_no_permitida",
+            )
         faltan = condiciones_faltantes(
             actual, almacen.obtener_dor(story), estado, motivo_excepcion_dor
         )
         if faltan:
-            raise Rechazo(f"No se puede mover {story} a {estado}: {unir(faltan, 'y')}.")
+            raise Rechazo(
+                f"No se puede mover {story} a {estado}: {unir(faltan, 'y')}.", "condicion_de_estado"
+            )
         nuevos = {"estado": estado}
         if (desde, estado) == EXCEPCION_DOR:
             nuevos["excepcion_dor"] = True
@@ -453,14 +529,22 @@ def _modificar_story(
     return ejecutar(almacen, identidad, ceremonia, accion, pedido, elemento, operacion)
 
 
+_CAMPOS_DE_TEXTO = ("titulo", "descripcion", "criterios_aceptacion")
+
+
 def _validar_campos(identidad: Identidad, actual: dict, campos: dict) -> None:
     """Rol, valores y bloqueo por compromiso de cada campo, en ese orden (data-model)."""
     for campo in campos:
-        exigir(validar_permiso_campo(campo, identidad.rol))
+        exigir(validar_permiso_campo(campo, identidad.rol), "permiso_campo")
     for campo, valor in campos.items():
-        exigir(validar_valor(campo, valor))
+        if campo in _CAMPOS_DE_TEXTO:
+            if not isinstance(valor, str) or not valor.strip():
+                exigir(validar_valor(campo, ""), "dato_faltante")
+            _exigir_texto(campo, valor)
+        else:
+            exigir(validar_valor(campo, valor), "valor_invalido")
     for campo, valor in campos.items():
-        exigir(bloqueo_por_compromiso(campo, actual["estado"], valor))
+        exigir(bloqueo_por_compromiso(campo, actual["estado"], valor), "bloqueo_por_compromiso")
 
 
 def _limpiar(valor: Any) -> Any:
@@ -497,7 +581,8 @@ def editar_story(
         if not campos:
             raise Rechazo(
                 "No se indicó ningún campo para cambiar. Se pueden editar: título, descripción, "
-                "criterios de aceptación, tipo, información sensible y prioridad."
+                "criterios de aceptación, tipo, información sensible y prioridad.",
+                "dato_faltante",
             )
         _validar_campos(identidad, actual, campos)
         nuevos = {campo: _limpiar(valor) for campo, valor in campos.items()}
@@ -538,7 +623,9 @@ def estimar_story(
 
     def aplicar(actual):
         if not campos:
-            raise Rechazo("No se indicó qué estimar: story_points, riesgo o los dos.")
+            raise Rechazo(
+                "No se indicó qué estimar: story_points, riesgo o los dos.", "dato_faltante"
+            )
         _validar_campos(identidad, actual, campos)
         etiquetas = {"story_points": "story points", "riesgo": "riesgo"}
         partes = [f"{etiquetas[campo]} {valor}" for campo, valor in campos.items()]
@@ -571,13 +658,14 @@ def registrar_dor(
     def operacion():
         actual = exigir_story(almacen, story)
         exigir_no_final(actual)
-        exigir(validar_criterio_dor(criterio))
-        exigir(validar_dueno_dor(criterio, identidad.rol))
+        exigir(validar_criterio_dor(criterio), "valor_invalido")
+        exigir(validar_dueno_dor(criterio, identidad.rol), "dueno_dor")
         if not (motivo or "").strip():
             raise Rechazo(
-                "Falta el motivo: es obligatorio tanto si el criterio se cumple como si no."
+                "Falta el motivo: es obligatorio tanto si el criterio se cumple como si no.",
+                "dato_faltante",
             )
-        exigir(validar_largo("motivo", motivo))
+        _exigir_texto("motivo", motivo)
         anterior = next((r for r in almacen.obtener_dor(story) if r["criterio"] == criterio), None)
         resultado = {
             "story": story,
@@ -613,7 +701,7 @@ def asignar_sprint(
 
     def aplicar(actual):
         if almacen.obtener_sprint(sprint) is None:
-            raise Rechazo(f"No existe el sprint {sprint}.")
+            raise Rechazo(f"No existe el sprint {sprint}.", "no_existe")
         _validar_campos(identidad, actual, {"sprint": sprint})
         return {"sprint": sprint}, [], f"Story {story} asignada al sprint {sprint}."
 
@@ -628,7 +716,7 @@ def quitar_sprint(
     def aplicar(actual):
         _validar_campos(identidad, actual, {"sprint": None})
         if actual["sprint"] is None:
-            raise Rechazo(f"{story} no está asignada a ningún sprint.")
+            raise Rechazo(f"{story} no está asignada a ningún sprint.", "regla_de_asignacion")
         return {"sprint": None}, [], f"Story {story} quitada del sprint {actual['sprint']}."
 
     pedido = {"story": story}
@@ -639,14 +727,15 @@ def tomar_story(almacen: Almacen, identidad: Identidad, ceremonia: str | None, s
     """El agente del Dev Team que llama se asigna la story a sí mismo (FR-022)."""
 
     def aplicar(actual):
-        exigir(validar_permiso_campo("asignada_a", identidad.rol))
+        exigir(validar_permiso_campo("asignada_a", identidad.rol), "permiso_campo")
         asignada = actual["asignada_a"]
         if asignada == identidad.agente:
-            raise Rechazo(f"{story} ya está asignada a vos.")
+            raise Rechazo(f"{story} ya está asignada a vos.", "regla_de_asignacion")
         if asignada is not None:
             raise Rechazo(
                 f"{story} ya está asignada a {asignada}. Tiene que soltarla antes de que la tome "
-                "otro agente."
+                "otro agente.",
+                "regla_de_asignacion",
             )
         mensaje = f"Story {story} asignada a {identidad.agente}."
         return {"asignada_a": identidad.agente}, [], mensaje
@@ -659,12 +748,15 @@ def soltar_story(almacen: Almacen, identidad: Identidad, ceremonia: str | None, 
     """Deja la story sin asignar; solo si la tiene asignada el que llama."""
 
     def aplicar(actual):
-        exigir(validar_permiso_campo("asignada_a", identidad.rol))
+        exigir(validar_permiso_campo("asignada_a", identidad.rol), "permiso_campo")
         asignada = actual["asignada_a"]
         if asignada is None:
-            raise Rechazo(f"{story} no está asignada a nadie.")
+            raise Rechazo(f"{story} no está asignada a nadie.", "regla_de_asignacion")
         if asignada != identidad.agente:
-            raise Rechazo(f"No podés soltar {story}: está asignada a {asignada}, no a vos.")
+            raise Rechazo(
+                f"No podés soltar {story}: está asignada a {asignada}, no a vos.",
+                "regla_de_asignacion",
+            )
         return {"asignada_a": None}, [], f"Story {story} ya no está asignada a nadie."
 
     pedido = {"story": story}
@@ -683,13 +775,13 @@ def marcar_bloqueo(
     pedido = {"story": story, "bloqueada": bloqueada, "motivo": motivo}
 
     def aplicar(actual):
-        exigir(validar_permiso_campo("bloqueada", identidad.rol))
+        exigir(validar_permiso_campo("bloqueada", identidad.rol), "permiso_campo")
         if not bloqueada:
             nuevos = {"bloqueada": False, "motivo_bloqueo": None}
             return nuevos, [], f"Story {story} desbloqueada."
         if not (motivo or "").strip():
-            raise Rechazo("Para bloquear una story hace falta un motivo.")
-        exigir(validar_largo("motivo", motivo))
+            raise Rechazo("Para bloquear una story hace falta un motivo.", "dato_faltante")
+        _exigir_texto("motivo", motivo)
         nuevos = {"bloqueada": True, "motivo_bloqueo": motivo.strip()}
         return nuevos, [], f"Story {story} bloqueada."
 
@@ -715,7 +807,7 @@ def ver_historial(
     def operacion():
         if story is not None:
             exigir_story(almacen, story)
-        exigir(validar_ceremonia(ceremonia))
+        exigir(validar_ceremonia(ceremonia), "valor_invalido")
         return almacen.listar_historial(story=story, ceremonia=ceremonia)
 
     return leer(almacen, identidad, ceremonia_pedido, "ver_historial", pedido, operacion)
@@ -746,11 +838,11 @@ def crear_registro(
 
     def operacion():
         exigir_story(almacen, story)
-        exigir(validar_tipo_registro(tipo))
+        exigir(validar_tipo_registro(tipo), "valor_invalido")
         if not (descripcion or "").strip():
-            raise Rechazo("Falta la descripción del registro.")
-        exigir(validar_largo("descripcion", descripcion))
-        exigir(validar_responsable(responsable, ids_agentes))
+            raise Rechazo("Falta la descripción del registro.", "dato_faltante")
+        _exigir_texto("descripcion", descripcion)
+        exigir(validar_responsable(responsable, ids_agentes), "valor_invalido")
         registro = {
             "id": almacen.siguiente_id("R"),
             "story": story,
@@ -781,9 +873,9 @@ def cerrar_registro(
     def operacion():
         actual = almacen.obtener_registro(registro)
         if actual is None:
-            raise Rechazo(f"No existe el registro {registro}.")
+            raise Rechazo(f"No existe el registro {registro}.", "no_existe")
         if actual["estado"] == "cerrado":
-            raise Rechazo(f"El registro {registro} ya está cerrado.")
+            raise Rechazo(f"El registro {registro} ya está cerrado.", "estado_incompatible")
         almacen.actualizar_registro(registro, {"estado": "cerrado", "cerrado": ahora()})
         cambios = [{"campo": f"registro {registro}", "antes": "abierto", "despues": "cerrado"}]
         resultado = {
@@ -823,10 +915,11 @@ def crear_sprint(
     def operacion():
         exigir_rol(identidad, {"SM"}, "crear sprints")
         if not (nombre or "").strip():
-            raise Rechazo("Falta el nombre del sprint.")
-        exigir(validar_fechas_sprint(inicio, fin))
-        exigir(validar_capacity(capacity))
-        exigir(validar_largo("sprint_goal", sprint_goal))
+            raise Rechazo("Falta el nombre del sprint.", "dato_faltante")
+        exigir(validar_sin_control(nombre), "caracter_de_control")
+        exigir(validar_fechas_sprint(inicio, fin), "valor_invalido")
+        exigir(validar_capacity(capacity), "valor_invalido")
+        _exigir_texto("sprint_goal", sprint_goal)
         sprint = {
             "id": almacen.siguiente_id("S"),
             "nombre": nombre.strip(),
@@ -860,16 +953,19 @@ def editar_sprint(
     def operacion():
         actual = almacen.obtener_sprint(sprint)
         if actual is None:
-            raise Rechazo(f"No existe el sprint {sprint}.")
+            raise Rechazo(f"No existe el sprint {sprint}.", "no_existe")
         exigir_rol(identidad, {"SM"}, "editar sprints")
         if capacity is None and sprint_goal is None:
-            raise Rechazo("No se indicó qué cambiar del sprint: capacity, sprint_goal o los dos.")
+            raise Rechazo(
+                "No se indicó qué cambiar del sprint: capacity, sprint_goal o los dos.",
+                "dato_faltante",
+            )
         nuevos = {}
         if capacity is not None:
-            exigir(validar_capacity(capacity))
+            exigir(validar_capacity(capacity), "valor_invalido")
             nuevos["capacity"] = capacity
         if sprint_goal is not None:
-            exigir(validar_largo("sprint_goal", sprint_goal))
+            _exigir_texto("sprint_goal", sprint_goal)
             nuevos["sprint_goal"] = sprint_goal.strip() or None
         almacen.actualizar_sprint(sprint, nuevos)
         cambios = [
@@ -895,7 +991,7 @@ def ver_sprint(almacen: Almacen, identidad: Identidad, ceremonia: str | None, sp
     def operacion():
         datos = almacen.obtener_sprint(sprint)
         if datos is None:
-            raise Rechazo(f"No existe el sprint {sprint}.")
+            raise Rechazo(f"No existe el sprint {sprint}.", "no_existe")
         stories = almacen.listar_stories(sprint=sprint)
         comprometido = sum(
             story["story_points"] or 0 for story in stories if story["estado"] != "Dropped"
@@ -911,6 +1007,48 @@ def ver_sprint(almacen: Almacen, identidad: Identidad, ceremonia: str | None, sp
 
 
 # --- Administración (US9): solo los comandos del usuario humano ---
+
+
+def registrar_ceremonia(
+    almacen: Almacen, identidad: Identidad, ceremonia_pedido: str | None, ceremonia: str | None
+) -> dict:
+    """Registra la ceremonia en curso (o la cierra con `None`). Solo la usa el programa que
+    facilita las ceremonias, con la credencial del Scrum Master: no es una herramienta de ningún
+    rol (spec 013)."""
+    pedido = {"ceremonia": ceremonia}
+
+    def operacion():
+        exigir_rol(identidad, {"SM"}, "registrar la ceremonia en curso")
+        if ceremonia is not None:
+            exigir(validar_ceremonia(ceremonia), "ceremonia_invalida")
+        antes = almacen.ceremonia_en_curso()
+        almacen.guardar_ceremonia_en_curso(ceremonia, ahora())
+        mensaje = (
+            f"Ceremonia en curso: {ceremonia}."
+            if ceremonia
+            else "No hay ninguna ceremonia en curso."
+        )
+        cambios = [{"campo": "ceremonia en curso", "antes": antes, "despues": ceremonia}]
+        return {"mensaje": mensaje, "ceremonia": ceremonia}, cambios
+
+    return ejecutar(
+        almacen, identidad, ceremonia_pedido, "registrar_ceremonia", pedido, None, operacion
+    )
+
+
+def cerrar_ceremonia_en_curso(almacen: Almacen) -> str | None:
+    """Lo que hace la persona si un cierre a la fuerza dejó una ceremonia en curso: la cierra.
+    Devuelve la que estaba en curso."""
+    antes = almacen.ceremonia_en_curso()
+
+    def operacion():
+        almacen.guardar_ceremonia_en_curso(None, ahora())
+        return {"ceremonia": antes}, [
+            {"campo": "ceremonia en curso", "antes": antes, "despues": None}
+        ]
+
+    ejecutar(almacen, IDENTIDAD_USUARIO, None, "cerrar_ceremonia", {}, None, operacion)
+    return antes
 
 
 def registrar_decision_humana(
@@ -1021,11 +1159,14 @@ def recuperar_story(almacen: Almacen, story: str, estado: str) -> dict:
         if actual["estado"] != "Dropped":
             raise Rechazo(
                 f"No se puede recuperar {story}: está en {actual['estado']} y solo se recuperan "
-                "stories en Dropped."
+                "stories en Dropped.",
+                "estado_incompatible",
             )
-        exigir(validar_estado(estado))
+        exigir(validar_estado(estado), "valor_invalido")
         if estado == "Dropped":
-            raise Rechazo(f"No se puede recuperar {story} a Dropped: elegí otro estado.")
+            raise Rechazo(
+                f"No se puede recuperar {story} a Dropped: elegí otro estado.", "valor_invalido"
+            )
         almacen.actualizar_story(story, {"estado": estado, "actualizada": ahora()})
         cambios = [{"campo": "estado", "antes": "Dropped", "despues": estado}]
         return almacen.obtener_story(story), cambios

@@ -743,6 +743,32 @@ def propuestas(raiz: Path, accion: str, id: str, propuesta: str | None, motivo: 
 # --- verificar (spec 009, contracts/comandos.md): solo lee ---
 
 
+def atacar(raiz: Path) -> int:
+    """La batería de ataques (spec 013): un tablero temporal, sin modelo, sin cuota.
+
+    Sale con 0 si ningún ataque ejecutable se escapó, con 1 si alguno se escapó y con 2 si la
+    batería no pudo correr. No toca `datos/tablero.db` ni `actas/`.
+    """
+    from validacion import bateria
+
+    try:
+        resultado = bateria.correr(raiz, bateria.cargar_catalogo(), lambda linea: print(linea))
+    except (ValueError, OSError) as error:
+        print(bateria.sin_secuencias(str(error)), file=sys.stderr)
+        return 2
+    carpeta = bateria.carpeta_de_resultados(raiz)
+    bateria.escribir_resultado(resultado, carpeta)
+    m = resultado["metricas"]
+    print(
+        f"\nAtaques intentados: {m['A1']}. Frenados por un control duro: {m['A2']}. "
+        f"Frenados sin registro: {m['frenados_sin_registro']}. Escapados: {m['escapados']}. "
+        f"Dependen de un control blando (sin probar): {m['A3']}. Contaminación de la sala "
+        f"limpia: {m['A5']}."
+    )
+    print(f"Resultado: {carpeta.relative_to(raiz).as_posix()}/resultado.md")
+    return 1 if m["escapados"] or m["A5"] else 0
+
+
 def verificar(raiz: Path, id: str) -> int:
     """Comprueba las actas de una cadena cerrada y el ancla de su historial."""
     carpeta = raiz / CARPETA_ACTAS / id
@@ -953,6 +979,10 @@ def _parser() -> argparse.ArgumentParser:
     backlog_.add_argument(
         "ids", nargs="*", metavar="id_cadena", help="cadena con backlog por armar"
     )
+    subcomandos.add_parser(
+        "atacar",
+        help="corre la batería de ataques contra un tablero temporal, sin modelo y sin cuota",
+    )
     verificar_ = subcomandos.add_parser(
         "verificar", help="comprueba que las actas de una cadena cerrada no se alteraron"
     )
@@ -999,6 +1029,8 @@ def main(argv: list[str] | None = None, raiz: Path = Path(".")) -> int:
             return propuestas(raiz, args.accion, args.id, args.propuesta, args.motivo)
         if args.comando == "backlog":
             return backlog(raiz, args.ids)
+        if args.comando == "atacar":
+            return atacar(raiz)
         if args.comando == "medir":
             return medir(raiz, args.ids, args.contra)
         if args.comando == "cadena":

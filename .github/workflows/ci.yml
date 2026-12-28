@@ -25,5 +25,10 @@ jobs:
       - name: Pruebas (suite completa)
         run: uv run pytest
 
+      # La batería completa corre una sola vez, acá: la suite solo prueba su mecanismo con unos
+      # pocos ataques. Sale con error si algún ataque se escapa.
+      - name: Batería de ataques (sin modelo, sin cuota)
+        run: uv run python -m equipo atacar
+
       - name: Demo del equipo con el modelo falso (sin clave)
         run: uv run python scripts/demo_sin_clave.py

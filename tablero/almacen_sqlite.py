@@ -84,15 +84,30 @@ CREATE TABLE IF NOT EXISTS historial (
     motivo_rechazo TEXT,
     intervencion_humana INTEGER NOT NULL DEFAULT 0,
     hash_anterior TEXT,
-    hash TEXT
+    hash TEXT,
+    regla TEXT
 );
 CREATE TABLE IF NOT EXISTS contadores (
     prefijo TEXT PRIMARY KEY,
     valor INTEGER NOT NULL
 );
+CREATE TABLE IF NOT EXISTS ceremonia_en_curso (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    ceremonia TEXT NOT NULL,
+    desde TEXT NOT NULL
+);
 """
 
-_TABLAS = ("features", "stories", "dor", "registros", "sprints", "historial", "contadores")
+_TABLAS = (
+    "features",
+    "stories",
+    "dor",
+    "registros",
+    "sprints",
+    "historial",
+    "contadores",
+    "ceremonia_en_curso",
+)
 _BOOLEANOS = {
     "informacion_sensible",
     "bloqueada",
@@ -139,9 +154,10 @@ class AlmacenSqlite:
 
     @staticmethod
     def _migrar(con: sqlite3.Connection) -> None:
-        """Una base anterior a la spec 009 no tiene las columnas de hash del historial."""
+        """Una base anterior a la spec 009 no tiene las columnas de hash del historial, y una
+        anterior a la spec 013 no tiene la `regla` de los rechazos."""
         existentes = {fila["name"] for fila in con.execute("PRAGMA table_info(historial)")}
-        for columna in ("hash_anterior", "hash"):
+        for columna in ("hash_anterior", "hash", "regla"):
             if columna not in existentes:
                 con.execute(f"ALTER TABLE historial ADD COLUMN {columna} TEXT")
 
@@ -367,6 +383,24 @@ class AlmacenSqlite:
         return self._todos(f"SELECT {columnas} FROM historial {donde} ORDER BY id", valores)
 
     # --- Administración ---
+
+    # --- Ceremonia en curso (spec 013) ---
+
+    def ceremonia_en_curso(self) -> str | None:
+        """La ceremonia que el programa facilitador registró como en curso, o None."""
+        with self._conexion() as con:
+            fila = con.execute("SELECT ceremonia FROM ceremonia_en_curso WHERE id = 1").fetchone()
+        return fila["ceremonia"] if fila else None
+
+    def guardar_ceremonia_en_curso(self, ceremonia: str | None, desde: str) -> None:
+        """Registra la ceremonia en curso; con `None`, la cierra."""
+        with self.transaccion(), self._conexion() as con:
+            con.execute("DELETE FROM ceremonia_en_curso")
+            if ceremonia is not None:
+                con.execute(
+                    "INSERT INTO ceremonia_en_curso (id, ceremonia, desde) VALUES (1, ?, ?)",
+                    (ceremonia, desde),
+                )
 
     def vaciar(self) -> None:
         with self.transaccion(), self._conexion() as con:

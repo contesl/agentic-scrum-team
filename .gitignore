@@ -38,3 +38,7 @@ logs/
 
 # Exportaciones para publicar (se generan, no se versionan)
 *.zip
+
+# Resultados de `equipo atacar` (spec 013): solo se versiona el de cierre, a propósito
+/ataques/*
+!/ataques/2026-12-28_13-23-15/

@@ -75,10 +75,15 @@ def test_el_hash_es_el_sha256_del_encadenado_con_el_contenido():
         "intervencion_humana": 1,
     }
     contenido = json.dumps(
-        {c: fila[c] for c in COLUMNAS}, sort_keys=True, ensure_ascii=False, separators=(",", ":")
+        {c: fila[c] for c in COLUMNAS if c != "regla"},  # sin `regla`: como antes de la spec 013
+        sort_keys=True,
+        ensure_ascii=False,
+        separators=(",", ":"),
     )
     esperado = hashlib.sha256(f"anterior\n{contenido}".encode()).hexdigest()
     assert hash_de(fila, "anterior") == esperado
+    assert hash_de(fila | {"regla": None}, "anterior") == esperado  # nula: no entra al contenido
+    assert hash_de(fila | {"regla": "permiso_rol"}, "anterior") != esperado
     assert len(esperado) == 64 and esperado == esperado.lower()
     # Sin hash anterior se encadena con el texto vacío; id y hashes no entran en el contenido.
     sin_anterior = hashlib.sha256(f"\n{contenido}".encode()).hexdigest()

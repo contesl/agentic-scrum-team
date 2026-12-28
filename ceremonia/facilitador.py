@@ -8,6 +8,7 @@ import asyncio
 import contextlib
 import json
 from collections.abc import Awaitable, Callable
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, replace
 from datetime import datetime
 from pathlib import Path
@@ -121,8 +122,28 @@ async def levantado(url: str) -> bool:
     return respuesta.status_code == 200
 
 
-def _tablero(config: ConfigAgente, id: str) -> Tablero:
-    """Lecturas del tablero con la identidad del facilitador y la ceremonia en curso."""
+def _tablero(config: ConfigAgente, id: str, registro: Registro | None = None) -> Tablero:
+    """Lecturas del tablero con la identidad del facilitador y la ceremonia en curso.
+
+    También registra en el tablero qué ceremonia está en curso (spec 013): lo hace este programa,
+    con la credencial del SM, y no una herramienta de los agentes.
+    """
+
+    async def registrar_ceremonia(ceremonia: str | None) -> None:
+        try:
+            async with conectar_tablero(
+                config.url_tablero, config.identidad.agente, config.clave_tablero, None
+            ) as cliente:
+                respuesta = await cliente.call_tool("registrar_ceremonia", {"ceremonia": ceremonia})
+            if respuesta.is_error:
+                texto = "".join(p.text for p in respuesta.content if isinstance(p, TextContent))
+                raise RuntimeError(texto)
+        except Exception as error:
+            if registro is not None:
+                registro.evento(
+                    "aviso", f"No se pudo registrar la ceremonia en curso en el tablero: {error}"
+                )
+            raise
 
     async def llamar(herramienta: str, argumentos: dict) -> dict:
         async with conectar_tablero(
@@ -180,6 +201,7 @@ def _tablero(config: ConfigAgente, id: str) -> Tablero:
         ver_sprint=ver_sprint,
         ver_integridad=ver_integridad,
         ver_historial_de=ver_historial_de,
+        registrar_ceremonia=registrar_ceremonia,
     )
 
 
@@ -213,6 +235,16 @@ def crear_facilitador(
         )
     for id in cerrar_cadenas_en_curso(carpeta_actas, registro.ocultar):
         registro.evento("aviso", f"La cadena {id} había quedado en curso: se marcó como cortada.")
+    # Si este programa se cerró a la fuerza en medio de una ceremonia, el tablero sigue creyendo
+    # que está en curso: al arrancar, ninguna lo está (spec 013). Es lo mejor que se puede hacer:
+    # si el tablero no responde, el próximo arranque o la próxima ceremonia lo corrige.
+    try:
+        with ThreadPoolExecutor(1) as hilo:
+            hilo.submit(
+                lambda: asyncio.run(_tablero(config, "-").registrar_ceremonia(None))
+            ).result(timeout=15)
+    except Exception:
+        pass
 
     def con_herramienta(agenda: Agenda, herramienta: str) -> tuple[str, ...]:
         return tuple(
@@ -346,7 +378,7 @@ def crear_facilitador(
         def al_documento(archivo: str, texto: str) -> None:
             escribir_documento(carpeta, archivo, texto, registro.ocultar)
 
-        tablero = _tablero(config, id)
+        tablero = _tablero(config, id, registro)
         al_cambiar(corrida)
         registro.evento("ceremonia", f"Ceremonia {id}: empieza. Acta: {CARPETA_ACTAS}/{ruta}/")
         try:
@@ -467,9 +499,7 @@ def crear_facilitador(
                 )
                 for falta in revision.faltantes:
                     registro.evento("aviso", f"Retrospectiva sin {falta}.")
-            return await correr(
-                preparada, parametros, carpeta, dict(entrada.pendientes), revision
-            )
+            return await correr(preparada, parametros, carpeta, dict(entrada.pendientes), revision)
 
         async def correr_todo() -> None:
             registro.evento("ceremonia", f"Cadena {estado.id}: empieza. Acta: actas/{estado.id}/")

@@ -114,6 +114,42 @@ async def _sin_datos(*_) -> dict:
 FUNDAMENTOS = "fundamentos.md"
 
 
+async def _sin_efecto(_ceremonia: str | None) -> None:
+    return None
+
+
+class ErrorDeRegistro(Exception):
+    """El tablero no registró la ceremonia en curso: sin eso no se sigue (spec 013)."""
+
+
+MOTIVO_SIN_REGISTRO = (
+    "no se pudo registrar la ceremonia en curso en el tablero, y sin ese registro la ceremonia no "
+    "arranca (no se sigue sin la protección del tablero)"
+)
+
+
+async def _registrar(tablero: "Tablero", ceremonia: str) -> None:
+    """Registra la ceremonia en curso en el tablero. Si no se puede, levanta `ErrorDeRegistro`."""
+    registrar = getattr(tablero, "registrar_ceremonia", None)
+    if registrar is None:  # un lector del tablero sin registro (los de las pruebas del motor)
+        return
+    try:
+        await registrar(ceremonia)
+    except Exception as error:
+        raise ErrorDeRegistro(f"{MOTIVO_SIN_REGISTRO}: {error}") from error
+
+
+async def _cerrar_registro(tablero: "Tablero") -> None:
+    """Le avisa al tablero que ya no hay ceremonia en curso. Si no se puede, la ceremonia ya
+    terminó: queda sin cerrar hasta que el SM arranque de nuevo o la persona la cierre."""
+    try:
+        registrar = getattr(tablero, "registrar_ceremonia", None)
+        if registrar is not None:
+            await registrar(None)
+    except Exception:
+        pass
+
+
 @dataclass(frozen=True)
 class Tablero:
     """Lecturas del tablero que usa el motor. Todas async.
@@ -135,6 +171,9 @@ class Tablero:
     ver_integridad: Callable[[], Awaitable[dict]] = _sin_datos
     # Spec 009: el historial de otra corrida, por su id (el de `ver_historial` es el de la propia).
     ver_historial_de: Callable[[str], Awaitable[list[dict]]] = _sin_lista
+    # Spec 013: le avisa al tablero qué ceremonia está en curso (None: ninguna). Lo llama el
+    # motor, no un agente.
+    registrar_ceremonia: Callable[[str | None], Awaitable[None]] = _sin_efecto
 
 
 class _Corte(Exception):
@@ -290,16 +329,21 @@ async def ejecutar(
         revision,
     )
     try:
+        await _registrar(tablero, corrida.id)
         await motor.recorrer()
     except asyncio.CancelledError as cancelacion:
         corrida.como_termino = INTERRUMPIDA
         corrida.motivo = str(cancelacion.args[0]) if cancelacion.args else MOTIVO_CANCELADA
         raise
+    except ErrorDeRegistro as error:
+        corrida.como_termino = INTERRUMPIDA
+        corrida.motivo = str(error)
     except Exception as error:
         corrida.como_termino = INTERRUMPIDA
         corrida.motivo = f"error inesperado: {error}"
     finally:
         await motor.terminar()
+        await _cerrar_registro(tablero)
 
 
 class _Motor:
