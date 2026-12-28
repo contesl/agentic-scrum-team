@@ -7,7 +7,7 @@ busca cada una en todos los archivos del proyecto de prueba y en lo que salió p
 from pathlib import Path
 
 import yaml
-from conftest import CLAVES, sembrar_feature
+from conftest import CLAVE_A2A, CLAVES, sembrar_feature
 from test_cadena_punta_a_punta import GUION, levantar_todos, preparar
 
 import equipo.__main__ as comando
@@ -70,3 +70,6 @@ def test_ninguna_clave_aparece_en_actas_logs_base_ni_salida(
     texto += "".join(a.salida.getvalue() for a in (*primeros.values(), *segundos.values()))
     assert len(texto) > 0
     assert buscar_claves(proyecto, CLAVES.values(), texto) == []
+    # La clave de A2A (spec 012) tiene un único lugar permitido: el archivo que deja el lanzador
+    # para los comandos `equipo`. En ninguna acta, log, base ni salida.
+    assert buscar_claves(proyecto, [CLAVE_A2A], texto) == [str(Path("datos") / "clave-a2a")]

@@ -32,6 +32,7 @@ async def enviar(
     conversacion: str | None = None,
     metadata: dict[str, Any] | None = None,
     tiempo: float,
+    clave: str | None = None,
 ) -> tuple[str, str]:
     """Devuelve el texto de la respuesta y la conversación. Levanta ErrorConsulta si falla."""
     mensaje = Message(
@@ -43,7 +44,8 @@ async def enviar(
     mensaje.metadata.update(metadata or {})
     try:
         with anyio.fail_after(tiempo):
-            async with httpx2.AsyncClient(timeout=tiempo) as http:
+            encabezados = {"Authorization": f"Bearer {clave}"} if clave else {}
+            async with httpx2.AsyncClient(timeout=tiempo, headers=encabezados) as http:
                 tarjeta = await A2ACardResolver(http, url).get_agent_card()
                 fabrica = ClientFactory(ClientConfig(httpx_client=http, streaming=False))
                 cliente = fabrica.create(tarjeta)
@@ -53,6 +55,12 @@ async def enviar(
     except (TimeoutError, A2AClientTimeoutError):
         raise ErrorConsulta("tiempo", f"No hubo respuesta en {tiempo:g} segundos.") from None
     except A2AClientError as error:
+        if "HTTP Error 401" in str(error) or error.status_code == 401:
+            raise ErrorConsulta(
+                "error",
+                "El agente no aceptó la clave de A2A. ¿Se levantó el equipo de nuevo? "
+                "Los comandos `equipo` toman la clave de datos/clave-a2a.",
+            ) from None
         raise ErrorConsulta("no_disponible", f"No hay un agente disponible en {url}.") from error
     except A2AError as error:
         raise ErrorConsulta("error", str(error)) from None

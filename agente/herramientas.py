@@ -163,6 +163,7 @@ def _herramienta_consulta(config: ConfigAgente, otro: Consultable, entorno: Ento
                 conversacion=f"{pedido.conversacion}>{propio}",
                 metadata=metadata,
                 tiempo=entorno.tiempo_maximo_consulta,
+                clave=config.clave_a2a,
             )
         except ErrorConsulta as error:
             textos = {

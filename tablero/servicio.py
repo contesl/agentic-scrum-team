@@ -21,6 +21,7 @@ from tablero.reglas import (
     validar_dueno_dor,
     validar_estado,
     validar_fechas_sprint,
+    validar_largo,
     validar_permiso_campo,
     validar_prioridad,
     validar_responsable,
@@ -283,6 +284,8 @@ def crear_story(
         for campo, mensaje in _OBLIGATORIOS.items():
             if not (textos[campo] or "").strip():
                 raise Rechazo(mensaje)
+        for campo, texto in textos.items():
+            exigir(validar_largo(campo, texto))
         momento = ahora()
         story = {
             "id": almacen.siguiente_id("US"),
@@ -388,6 +391,7 @@ def cambiar_estado(
         actual = exigir_story(almacen, story)
         exigir_no_final(actual)
         exigir(validar_estado(estado))
+        exigir(validar_largo("motivo", motivo_excepcion_dor))
         desde = actual["estado"]
         motivo = validar_transicion(desde, estado, identidad.rol)
         if motivo is not None:
@@ -573,6 +577,7 @@ def registrar_dor(
             raise Rechazo(
                 "Falta el motivo: es obligatorio tanto si el criterio se cumple como si no."
             )
+        exigir(validar_largo("motivo", motivo))
         anterior = next((r for r in almacen.obtener_dor(story) if r["criterio"] == criterio), None)
         resultado = {
             "story": story,
@@ -684,6 +689,7 @@ def marcar_bloqueo(
             return nuevos, [], f"Story {story} desbloqueada."
         if not (motivo or "").strip():
             raise Rechazo("Para bloquear una story hace falta un motivo.")
+        exigir(validar_largo("motivo", motivo))
         nuevos = {"bloqueada": True, "motivo_bloqueo": motivo.strip()}
         return nuevos, [], f"Story {story} bloqueada."
 
@@ -743,6 +749,7 @@ def crear_registro(
         exigir(validar_tipo_registro(tipo))
         if not (descripcion or "").strip():
             raise Rechazo("Falta la descripción del registro.")
+        exigir(validar_largo("descripcion", descripcion))
         exigir(validar_responsable(responsable, ids_agentes))
         registro = {
             "id": almacen.siguiente_id("R"),
@@ -819,6 +826,7 @@ def crear_sprint(
             raise Rechazo("Falta el nombre del sprint.")
         exigir(validar_fechas_sprint(inicio, fin))
         exigir(validar_capacity(capacity))
+        exigir(validar_largo("sprint_goal", sprint_goal))
         sprint = {
             "id": almacen.siguiente_id("S"),
             "nombre": nombre.strip(),
@@ -861,6 +869,7 @@ def editar_sprint(
             exigir(validar_capacity(capacity))
             nuevos["capacity"] = capacity
         if sprint_goal is not None:
+            exigir(validar_largo("sprint_goal", sprint_goal))
             nuevos["sprint_goal"] = sprint_goal.strip() or None
         almacen.actualizar_sprint(sprint, nuevos)
         cambios = [

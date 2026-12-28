@@ -199,6 +199,34 @@ _TEXTOS_VACIOS = {
 }
 
 
+# Largo máximo de los textos que escribe un agente (spec 012, H4). Generoso: las stories de las
+# actas publicadas miden unos cientos de caracteres (los criterios, hasta 1875).
+LARGOS_MAXIMOS = {
+    "titulo": 200,
+    "descripcion": 4000,
+    "criterios_aceptacion": 10000,
+    "motivo": 2000,
+    "sprint_goal": 1000,
+}
+_NOMBRES_TEXTOS = {
+    "titulo": "El título",
+    "descripcion": "La descripción",
+    "criterios_aceptacion": "Los criterios de aceptación",
+    "motivo": "El motivo",
+    "sprint_goal": "El sprint goal",
+}
+
+
+def validar_largo(campo: str, valor) -> str | None:
+    """None si el texto entra en el largo máximo de su campo; lo vacío lo trata otra regla."""
+    if not isinstance(valor, str) or len(valor) <= LARGOS_MAXIMOS[campo]:
+        return None
+    return (
+        f"{_NOMBRES_TEXTOS[campo]} es demasiado largo: tiene {len(valor)} caracteres y el máximo "
+        f"es {LARGOS_MAXIMOS[campo]}."
+    )
+
+
 def validar_permiso_campo(campo: str, rol: str) -> str | None:
     roles = PERMISOS_CAMPOS[campo]
     if rol in roles:
@@ -219,7 +247,7 @@ def validar_valor(campo: str, valor) -> str | None:
     if campo in _TEXTOS_VACIOS:
         if not isinstance(valor, str) or not valor.strip():
             return _TEXTOS_VACIOS[campo]
-        return None
+        return validar_largo(campo, valor)
     validadores = {
         "tipo": validar_tipo_story,
         "prioridad": validar_prioridad,

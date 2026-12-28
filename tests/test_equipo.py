@@ -27,6 +27,7 @@ from conftest import (
 from agente.configuracion import cargar_agente, puerto_libre
 from equipo import lanzador
 from equipo.__main__ import main
+from tablero.claves import leer_clave_a2a
 
 RAIZ_REPO = Path(__file__).resolve().parent.parent
 CEREMONIA = "2026-01-02_10-00-00_refinement"
@@ -530,10 +531,44 @@ def test_cada_agente_recibe_solo_su_clave_y_el_tablero_las_de_todos(proyecto, mo
     assert set(claves) == set(EQUIPO)
     assert len(set(claves.values())) == len(EQUIPO)  # una distinta por agente
     assert set(entornos["tablero"]) == {"TABLERO_CLAVES"}
+    a2a = leer_clave_a2a(proyecto)
     for id in EQUIPO:
-        assert entornos[id] == {"AGENTE_CLAVE": claves[id]}  # solo la suya
+        # la suya ante el tablero y la de A2A de la levantada, igual para todos (spec 012)
+        assert entornos[id] == {"AGENTE_CLAVE": claves[id], "A2A_CLAVE": a2a}
     salida = capsys.readouterr()
-    assert not any(clave in salida.out + salida.err for clave in claves.values())
+    assert not any(clave in salida.out + salida.err for clave in [*claves.values(), a2a])
+
+
+# --- clave de A2A de la levantada (spec 012) ---
+
+
+def test_la_clave_de_a2a_va_a_los_agentes_y_a_un_archivo_para_los_comandos(proyecto, monkeypatch):
+    entornos = levantar_sin_procesos(proyecto, monkeypatch)
+    a2a = leer_clave_a2a(proyecto)
+    assert a2a and len(a2a) >= 32
+    assert {entornos[id]["A2A_CLAVE"] for id in EQUIPO} == {a2a}
+    assert "A2A_CLAVE" not in entornos["tablero"]  # el tablero no la necesita
+
+
+def test_cada_levantada_genera_una_clave_de_a2a_nueva(proyecto, monkeypatch):
+    levantar_sin_procesos(proyecto, monkeypatch)
+    primera = leer_clave_a2a(proyecto)
+    levantar_sin_procesos(proyecto, monkeypatch)
+    assert leer_clave_a2a(proyecto) not in (None, primera)
+
+
+def test_el_lanzador_no_hereda_una_clave_de_a2a_ajena(proyecto, monkeypatch):
+    monkeypatch.setenv("A2A_CLAVE", "heredada-del-lanzador")
+    lanzados = []
+    monkeypatch.setattr(
+        lanzador.subprocess, "Popen", lambda **o: lanzados.append(o) or ProcesoFalso()
+    )
+    lanzador.lanzar(proyecto, "tablero", ["tablero.servidor_mcp"], {})
+    propia = {"A2A_CLAVE": "la-de-la-levantada"}
+    lanzador.lanzar(proyecto, "po", ["agente", "--agente", "po"], propia)
+    tablero, agente = lanzados
+    assert "A2A_CLAVE" not in tablero["env"]
+    assert agente["env"]["A2A_CLAVE"] == "la-de-la-levantada"
 
 
 def test_levantar_un_subconjunto_solo_da_clave_a_los_que_se_levantan(proyecto, monkeypatch):

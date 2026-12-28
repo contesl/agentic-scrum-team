@@ -33,7 +33,7 @@ from agente.servidor_a2a import crear_app
 from ceremonia.agenda import CADENA, cargar_agenda
 from ceremonia.cadena import cargar_cadena
 from ceremonia.facilitador import crear_facilitador, rechazar_ceremonias
-from tablero.claves import NOMBRE_VARIABLE_AGENTE
+from tablero.claves import NOMBRE_VARIABLE_A2A, NOMBRE_VARIABLE_AGENTE
 
 
 def cargar(raiz: Path, id: str) -> tuple[ConfigAgente, Entorno, Proveedor]:
@@ -82,6 +82,20 @@ def tomar_clave() -> str:
             [
                 f"Falta la variable de entorno {NOMBRE_VARIABLE_AGENTE}: la clave de este agente "
                 "se la entrega el lanzador. Levantalo con `uv run python -m equipo levantar`."
+            ]
+        )
+    return clave
+
+
+def tomar_clave_a2a() -> str:
+    """La clave de A2A de la levantada, que el lanzador le entregó a este proceso."""
+    clave = os.environ.pop(NOMBRE_VARIABLE_A2A, "").strip()
+    if not clave:
+        raise ErrorConfiguracion(
+            [
+                f"Falta la variable de entorno {NOMBRE_VARIABLE_A2A}: la clave de A2A de esta "
+                "levantada se la entrega el lanzador. Levantalo con "
+                "`uv run python -m equipo levantar`."
             ]
         )
     return clave
@@ -166,6 +180,9 @@ def main(
         clave = tomar_clave()
         config = replace(config, clave_tablero=clave)
         entorno = replace(entorno, clave_tablero=clave)
+        clave_a2a = tomar_clave_a2a()
+        config = replace(config, clave_a2a=clave_a2a)
+        entorno = replace(entorno, clave_a2a=clave_a2a)
         disponibles = consultar_tablero(config)
     except ErrorConfiguracion as error:
         print(f"No se pudo levantar el agente '{id}':", file=sys.stderr)

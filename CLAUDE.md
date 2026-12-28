@@ -28,8 +28,8 @@ Otros: `python -m equipo ceremonia <nombre>`, `python -m equipo mensaje <id> "<t
 Tests:
 
 ```bash
-uv run pytest -m "not lento"   # suite rápida: 2353 tests, unos 9 minutos (sin levantar servidores)
-uv run pytest                  # suite completa: 2548 tests, unos 17 minutos; los `modelo_real` se saltean por defecto
+uv run pytest -m "not lento"   # suite rápida: 2429 tests, unos 9 minutos (sin levantar servidores)
+uv run pytest                  # suite completa: 2627 tests, unos 17 minutos; los `modelo_real` se saltean por defecto
 uv run pytest --modelo-real    # solo a propósito: usa un modelo real
 uv run ruff check              # lint (línea de 100)
 ```
@@ -47,8 +47,8 @@ uv run ruff check              # lint (línea de 100)
 - `experimento/` — la Feature de entrada y los requerimientos técnicos.
 - `scripts/` — recorridos, `correr_experimento.py` y `contar_pruebas.py` (los números de pruebas de README y CLAUDE.md salen de pytest).
 - `tests/` — pytest con proveedor de modelo falso (`tests/guiones/`).
-- `specs/` — especificaciones de Spec Kit (001 a 006 y 008 a 011); `.specify/memory/constitution.md` es la constitución.
-- `docs/` — diseño, informe de validación, debilidades, registro de cambios.
+- `specs/` — especificaciones de Spec Kit (001 a 006 y 008 a 012); `.specify/memory/constitution.md` es la constitución.
+- `docs/` — diseño, informe de validación, debilidades, registro de cambios, mapeo a OWASP (`seguridad-owasp.md`).
 - `actas/` — las cadenas publicadas, con su `backlog.md` (ver `actas/LEEME.md`).
 - `datos/` y `logs/` — resultados locales de las corridas; no se versionan.
 
@@ -58,6 +58,8 @@ uv run ruff check              # lint (línea de 100)
 - **Cuando algo falla, corregir en este orden:** primero las instrucciones (`roles/*/instrucciones.md`, `conocimiento/`, `agente.yaml`) y las agendas (`ceremonias/*.yaml`). Solo después el código, y únicamente con la causa demostrada en el sistema. Ese cambio lleva test con el proveedor falso y una fila en `docs/cambios-validacion.md` (archivo, debilidad que ataca, métrica que lo comprueba, commit).
 - **Nombres en el código en español sin acentos ni ñ** (`periodo`, `anio`, `mover_story`). Nombres impuestos por un SDK o términos técnicos sin traducción, en inglés.
 - **Identidad por clave (spec 008):** el tablero deduce quién llama de `Authorization: Bearer <clave>`; `X-Agente` solo declara. `equipo levantar` genera una clave por agente en cada levantada y la entrega por el entorno del proceso: nunca en disco, actas ni logs. El tablero no arranca sin `TABLERO_CLAVES`, así que se levanta con `equipo levantar`, no a mano.
+- **Clave de A2A (spec 012):** cada agente rechaza con 401 todo pedido A2A sin `Authorization: Bearer <clave de A2A>`. La clave se genera en cada levantada y los agentes la reciben por el entorno (`A2A_CLAVE`); los comandos `equipo` la toman de `datos/clave-a2a`, que el lanzador deja mientras el equipo está levantado y borra al detenerlo (es la única clave que se escribe en disco, y no se versiona). El remitente sigue siendo autodeclarado: ver R-12 del registro de riesgos.
+- **Mapeo a OWASP (spec 012):** `docs/seguridad-owasp.md` mapea los riesgos a las listas de LLM, agentes y MCP; `tests/test_seguridad_owasp.py` lo vigila. Si se suma una herramienta a un rol o se cambian los topes de turnos, fallan `tests/test_inventario_herramientas.py` o `tests/test_topes_de_corrida.py` hasta revisar el mapeo.
 - **Aprobación humana (spec 009):** la cadena viene con `requiere_aprobacion: true` en el Sprint Planning (`ceremonias/cadena.yaml`): se detiene antes de correrlo hasta `equipo cadena aprobar` (o `rechazar "<motivo>"`), y `equipo cadena` sale con 3 mientras espera. Para correr sin pausa se quita la marca. Los scripts y las pruebas aprueban con el comando. Una cadena cuyo resultado no cuadra queda `terminada_con_observaciones`.
 - **Secretos solo en `.env`**, nunca en código, actas ni logs. `.env.example` lista las variables sin valores.
 - Una tarea no está terminada si `uv run pytest` no está en verde. Todo en UTF-8.

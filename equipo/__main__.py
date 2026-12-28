@@ -57,6 +57,7 @@ from ceremonia.retrospectiva import (
     propuestas_de_cadena,
 )
 from equipo import lanzador
+from tablero.claves import leer_clave_a2a
 from tablero.configuracion import IDENTIDAD_USUARIO, validar_ceremonia
 from validacion.informe import (
     armar_markdown_comparacion,
@@ -92,7 +93,14 @@ def mandar_mensaje(
     nombre = equipo[id].nombre
     try:
         respuesta, conversacion = asyncio.run(
-            enviar(urls[id], texto, conversacion=conversacion, metadata=metadata, tiempo=tiempo)
+            enviar(
+                urls[id],
+                texto,
+                conversacion=conversacion,
+                metadata=metadata,
+                tiempo=tiempo,
+                clave=leer_clave_a2a(raiz),
+            )
         )
     except ErrorConsulta as error:
         mensajes = {
@@ -126,7 +134,13 @@ def _pedir(raiz: Path, id: str, texto: str, metadata: dict) -> str:
     nombre = equipo[id].nombre
     try:
         respuesta, _ = asyncio.run(
-            enviar(urls[id], texto, metadata=metadata, tiempo=TIEMPO_FACILITAR)
+            enviar(
+                urls[id],
+                texto,
+                metadata=metadata,
+                tiempo=TIEMPO_FACILITAR,
+                clave=leer_clave_a2a(raiz),
+            )
         )
     except ErrorConsulta as error:
         mensajes = {
@@ -441,6 +455,12 @@ def seguir_cadena(raiz: Path, id: str, url: str, nombre: str, tiempo: float) -> 
         return 1
 
 
+SIN_CLAVE_A2A = (
+    "No encuentro la clave de A2A de la levantada (datos/clave-a2a): el equipo no está levantado. "
+    "Levantalo con: uv run python -m equipo levantar"
+)
+
+
 def decidir_cadena(raiz: Path, accion: str, motivo: str | None) -> int:
     """Aprobar o rechazar la cadena que espera (spec 009, contracts/comandos.md).
 
@@ -451,6 +471,9 @@ def decidir_cadena(raiz: Path, accion: str, motivo: str | None) -> int:
     esperando = buscar_esperando(raiz / CARPETA_ACTAS)
     if esperando is None or not esperando[1].aprobacion_pendiente:
         print(SIN_ESPERA, file=sys.stderr)
+        return 1
+    if leer_clave_a2a(raiz) is None:  # antes de registrar nada: el SM rechazaría el pedido
+        print(SIN_CLAVE_A2A, file=sys.stderr)
         return 1
     estado = esperando[1]
     pedido = estado.aprobacion_pendiente

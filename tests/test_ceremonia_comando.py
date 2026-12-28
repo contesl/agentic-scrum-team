@@ -8,6 +8,7 @@ import time
 import pytest
 from conftest import (
     editar_yaml,
+    enviar,
     escribir_agenda,
     escribir_env,
     sembrar_feature,
@@ -15,7 +16,7 @@ from conftest import (
 )
 
 import equipo.__main__ as comando
-from agente.cliente_a2a import ErrorConsulta, enviar
+from agente.cliente_a2a import ErrorConsulta
 from tablero.configuracion import validar_ceremonia
 
 FACILITAR = {"facilitar": "prueba"}

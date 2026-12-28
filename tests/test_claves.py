@@ -5,7 +5,16 @@ import json
 import pytest
 
 from tablero import claves as modulo
-from tablero.claves import generar_claves, identificar, leer_claves
+from tablero.claves import (
+    borrar_clave_a2a,
+    clave_a2a_valida,
+    generar_clave_a2a,
+    generar_claves,
+    guardar_clave_a2a,
+    identificar,
+    leer_clave_a2a,
+    leer_claves,
+)
 
 IDS = ["sm", "po", "dev-ana"]
 
@@ -73,3 +82,26 @@ def test_identificar_compara_todas_las_claves_en_tiempo_constante(monkeypatch):
     monkeypatch.setattr(modulo.hmac, "compare_digest", espia)
     assert identificar(MAPA, "clave-sm") == "sm"  # la primera del mapa: igual mira las tres
     assert len(llamadas) == len(MAPA)
+
+
+# --- clave de A2A de la levantada (spec 012) ---
+
+
+def test_la_clave_de_a2a_se_guarda_se_lee_y_se_borra(tmp_path):
+    assert leer_clave_a2a(tmp_path) is None
+    clave = generar_clave_a2a()
+    guardar_clave_a2a(tmp_path, clave)
+    assert leer_clave_a2a(tmp_path) == clave
+    nueva = generar_clave_a2a()
+    guardar_clave_a2a(tmp_path, nueva)  # una levantada nueva reemplaza la anterior
+    assert leer_clave_a2a(tmp_path) == nueva != clave
+    borrar_clave_a2a(tmp_path)
+    assert leer_clave_a2a(tmp_path) is None
+    borrar_clave_a2a(tmp_path)  # borrar de nuevo no es un error
+
+
+def test_comprobar_la_clave_de_a2a():
+    assert clave_a2a_valida("abc", "abc")
+    assert not clave_a2a_valida("abc", "abd")
+    assert not clave_a2a_valida("abc", "")
+    assert not clave_a2a_valida("", "")  # sin clave configurada nada vale

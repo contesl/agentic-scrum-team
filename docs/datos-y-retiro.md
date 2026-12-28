@@ -28,6 +28,7 @@ que no sean inventados, corresponde usar `ollama`.
 | Actas de ceremonias y cadenas | `actas/` | Hasta que la persona las borra |
 | Log de cada agente | `logs/` | Hasta que la persona los borra |
 | Claves de API | `.env` | Hasta que la persona las borra |
+| Clave de A2A de la levantada | `datos/clave-a2a` | Mientras el equipo está levantado: el lanzador la borra al detenerlo (si se cierra a la fuerza, se borra a mano o la reemplaza la próxima levantada) |
 
 Ninguno se versiona en git, salvo las actas de la validación publicadas en `actas/`: las siete
 cadenas de la vitrina del README, cada una con su `backlog.md` (el backlog que se reconstruye desde

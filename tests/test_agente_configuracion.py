@@ -375,8 +375,9 @@ def test_los_agentes_no_acceden_al_almacen_del_tablero():
 
 @pytest.fixture(autouse=True)
 def clave_del_lanzador(monkeypatch):
-    """El lanzador le entrega a cada agente su clave en el entorno del proceso (spec 008)."""
+    """El lanzador le entrega a cada agente su clave y la de A2A en el entorno (specs 008 y 012)."""
     monkeypatch.setenv("AGENTE_CLAVE", CLAVES["po"])
+    monkeypatch.setenv("A2A_CLAVE", "clave-a2a-de-prueba")
 
 
 def no_servir(*_):
@@ -460,6 +461,11 @@ def test_arranque_toma_la_clave_y_la_saca_del_entorno(proyecto, servidor):
     assert CLAVES["po"] in entorno.secretos  # el registro la oculta
     assert CLAVES["po"] not in repr(config) + repr(entorno)
     assert "AGENTE_CLAVE" not in os.environ
+    # la clave de A2A (spec 012) se toma igual: la usa el servidor, el registro la oculta
+    assert config.clave_a2a == "clave-a2a-de-prueba"
+    assert "clave-a2a-de-prueba" in entorno.secretos
+    assert "clave-a2a-de-prueba" not in repr(config) + repr(entorno)
+    assert "A2A_CLAVE" not in os.environ
 
 
 def test_cargar_agente_no_lee_el_entorno(proyecto):
@@ -547,3 +553,12 @@ def test_el_conocimiento_en_el_limite_arranca(proyecto, servidor, capsys):
         MAX_CARACTERES_CONOCIMIENTO=100,
     )
     assert main(["--agente", "po"], raiz=proyecto, servir=lambda *a: None) == 0
+
+
+def test_sin_a2a_clave_el_agente_no_arranca(proyecto, monkeypatch, capsys):
+    """Spec 012: sin la clave de A2A de la levantada el agente no atiende, así que no arranca."""
+    monkeypatch.delenv("A2A_CLAVE")
+    assert main(["--agente", "po"], raiz=proyecto, servir=no_servir) == 1
+    error = capsys.readouterr().err
+    assert "A2A_CLAVE" in error and "equipo levantar" in error
+

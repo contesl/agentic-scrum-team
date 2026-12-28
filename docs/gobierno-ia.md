@@ -29,6 +29,7 @@ práctica todavía) y **No aplica**. La evidencia con comandos usa la forma `equ
 |---|---|
 | `docs/ficha-del-sistema.md` | Finalidad, usos fuera de alcance, componentes, modelos, instrucciones de uso, supervisión, límites |
 | `docs/registro-de-riesgos.md` | Riesgos con probabilidad, impacto, mitigación y estado |
+| `docs/seguridad-owasp.md` | Mapeo, riesgo por riesgo, a las listas de OWASP para LLM, agentes y MCP (spec 012) |
 | `docs/datos-y-retiro.md` | Qué datos entran, a dónde van, cuánto se guardan y cómo se retira el sistema |
 | `SECURITY.md` | Cómo reportar un problema y qué hacer ante un incidente |
 | `docs/debilidades-agentes.md` | Debilidades de los agentes corrida por corrida |

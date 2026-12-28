@@ -21,9 +21,13 @@ from agente.configuracion import SISTEMA_YAML, ConfigAgente, leer_direcciones, p
 from agente.entorno import Entorno, ErrorConfiguracion
 from agente.herramientas import listar_herramientas_tablero
 from tablero.claves import (
+    NOMBRE_VARIABLE_A2A,
     NOMBRE_VARIABLE_AGENTE,
     NOMBRE_VARIABLE_TABLERO,
+    borrar_clave_a2a,
+    generar_clave_a2a,
     generar_claves,
+    guardar_clave_a2a,
 )
 
 HOST_CONTROL = "127.0.0.1"
@@ -128,7 +132,7 @@ def lanzar(
     heredado = {
         k: v
         for k, v in os.environ.items()
-        if k not in (NOMBRE_VARIABLE_AGENTE, NOMBRE_VARIABLE_TABLERO)
+        if k not in (NOMBRE_VARIABLE_AGENTE, NOMBRE_VARIABLE_TABLERO, NOMBRE_VARIABLE_A2A)
     }
     opciones = {
         "args": [sys.executable, "-m", "equipo.hijo", *argumentos],
@@ -313,6 +317,10 @@ def arrancar(
     # Claves de esta levantada, solo de los agentes que se levantan: no se escriben en ningún lado.
     claves = generar_claves([config.identidad.agente for config in configs])
     configs = [replace(config, clave_tablero=claves[config.identidad.agente]) for config in configs]
+    # Clave de A2A de esta levantada (spec 012): los agentes la reciben por el entorno y la
+    # persona, para los comandos `equipo`, en `datos/clave-a2a` hasta que se detenga el equipo.
+    clave_a2a = generar_clave_a2a()
+    guardar_clave_a2a(raiz, clave_a2a)
     print("Levantando el tablero...", flush=True)
     procesos[TABLERO] = lanzar(
         raiz, TABLERO, ["tablero.servidor_mcp"], {NOMBRE_VARIABLE_TABLERO: json.dumps(claves)}
@@ -331,7 +339,10 @@ def arrancar(
     for config in configs:
         id = config.identidad.agente
         procesos[id] = lanzar(
-            raiz, id, ["agente", "--agente", id], {NOMBRE_VARIABLE_AGENTE: claves[id]}
+            raiz,
+            id,
+            ["agente", "--agente", id],
+            {NOMBRE_VARIABLE_AGENTE: claves[id], NOMBRE_VARIABLE_A2A: clave_a2a},
         )
         pendientes[config.identidad.nombre] = (
             procesos[id],
@@ -380,6 +391,7 @@ def levantar(raiz: Path, ids: list[str]) -> int:
             tablero = procesos.pop(TABLERO, None)
             cerrar_procesos(list(procesos.values()))
             cerrar_procesos([tablero] if tablero is not None else [])
+            borrar_clave_a2a(raiz)
             terminado.set()
             control.join(TIEMPO_SALUDO)
         if problema is None:

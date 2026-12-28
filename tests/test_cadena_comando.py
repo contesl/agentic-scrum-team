@@ -6,10 +6,10 @@ import threading
 import time
 
 import pytest
-from conftest import editar_yaml, escribir_env, sembrar_feature, sembrar_story
+from conftest import editar_yaml, enviar, escribir_env, sembrar_feature, sembrar_story
 
 import equipo.__main__ as comando
-from agente.cliente_a2a import ErrorConsulta, enviar
+from agente.cliente_a2a import ErrorConsulta
 from agente.entorno import ErrorConfiguracion
 from ceremonia.acta import Corrida, RegistroPaso, Turno, a_dict, ahora
 from ceremonia.acta_cadena import escribir_acta_cadena

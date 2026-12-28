@@ -339,6 +339,7 @@ def crear_facilitador(
                 conversacion=f"{id}/{agente}",
                 metadata=metadata,
                 tiempo=entorno.tiempo_maximo_turno,
+                clave=config.clave_a2a,
             )
             return respuesta
 

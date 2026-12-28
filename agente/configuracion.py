@@ -46,6 +46,9 @@ class ConfigAgente:
     # Clave del agente ante el tablero (spec 008). La entrega el lanzador en el entorno del proceso;
     # cargar_agente no la lee.
     clave_tablero: str = field(default="", repr=False)
+    # Clave de A2A de la levantada (spec 012): la exige el servidor A2A del agente y la manda su
+    # cliente. También la entrega el lanzador en el entorno del proceso.
+    clave_a2a: str = field(default="", repr=False)
 
 
 def ruta_rol(rol: str) -> str:

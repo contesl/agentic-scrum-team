@@ -29,6 +29,7 @@ from agente.configuracion import ConfigAgente, puerto_libre
 from agente.entorno import Entorno, ErrorConfiguracion
 from agente.proveedor_compatible import traducir_error
 from equipo import lanzador
+from tablero.claves import leer_clave_a2a
 from tablero.configuracion import cargar_sistema
 
 REPO = Path(__file__).resolve().parent.parent
@@ -210,6 +211,7 @@ def mandar(
                 conversacion=conversacion,
                 metadata={"ceremonia": ceremonia},
                 tiempo=entorno.tiempo_maximo_mensaje,
+                clave=leer_clave_a2a(RAIZ),
             )
         )
     except ErrorConsulta as error:

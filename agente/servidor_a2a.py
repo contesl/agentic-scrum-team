@@ -32,6 +32,7 @@ from agente.bucle import REMITENTE_USUARIO, Pedido
 from agente.configuracion import ConfigAgente
 from agente.proveedores import ErrorModelo
 from agente.registro import Registro
+from tablero.claves import clave_a2a_valida
 from tablero.configuracion import Identidad, validar_ceremonia
 
 VERSION_AGENTE = "0.1.0"
@@ -226,6 +227,33 @@ def traducir_errores(
     return atender_en_espanol
 
 
+NO_AUTENTICADO = (
+    "No autenticado: este agente solo atiende pedidos con la clave de A2A de la levantada. "
+    "Los comandos `equipo` la toman de datos/clave-a2a; si no está, levantá el equipo con: "
+    "uv run python -m equipo levantar"
+)
+
+
+def exigir_clave(
+    atender: Callable[[Request], Awaitable[Response]], clave: str, registro: Registro
+) -> Callable[[Request], Awaitable[Response]]:
+    """Rechaza con 401 todo pedido sin la clave de A2A de la levantada (spec 012).
+
+    La clave no es la identidad del remitente: el campo `remitente` de la metadata sigue siendo
+    autodeclarado. Prueba que el pedido viene del equipo o de la persona que lo levantó.
+    """
+
+    async def atender_con_clave(request: Request) -> Response:
+        encabezado = request.headers.get("authorization", "")
+        esquema, _, recibida = encabezado.partition(" ")
+        if esquema.lower() != "bearer" or not clave_a2a_valida(clave, recibida.strip()):
+            registro.evento("error", "Pedido rechazado: sin la clave de A2A de la levantada.")
+            return JSONResponse({"error": NO_AUTENTICADO}, status_code=401)
+        return await atender(request)
+
+    return atender_con_clave
+
+
 def crear_app(
     config: ConfigAgente,
     procesar: Callable[[Pedido], Awaitable[str]],
@@ -235,6 +263,8 @@ def crear_app(
     """`al_apagar` corre al cerrar el servidor (p. ej. el SM completa el acta en curso)."""
     # El SDK imprime la traza de cada error, también la de un mensaje inválido.
     logging.getLogger("a2a").setLevel(logging.CRITICAL + 1)
+    if not config.clave_a2a:
+        raise ValueError("Falta la clave de A2A de la levantada: no se puede atender sin ella.")
     tarjeta = crear_tarjeta(config)
     manejador = DefaultRequestHandler(
         agent_executor=EjecutorAgente(config.equipo, procesar, registro),
@@ -252,7 +282,11 @@ def crear_app(
     return Starlette(
         routes=[
             *create_agent_card_routes(tarjeta),
-            Route("/", traducir_errores(ruta.endpoint), methods=["POST"]),
+            Route(
+                "/",
+                exigir_clave(traducir_errores(ruta.endpoint), config.clave_a2a, registro),
+                methods=["POST"],
+            ),
         ],
         lifespan=ciclo,
     )

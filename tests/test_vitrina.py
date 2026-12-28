@@ -19,7 +19,8 @@ PUBLICADAS = (
     EJEMPLO,
 )
 NO_PUBLICADAS = ("2026-12-06_11-32-30_cadena", "2026-12-27_11-08-42_cadena")
-LUGAR_PREVISTO = "<!-- lugar previsto: entregables de la spec 012 -->"
+LUGAR_PREVISTO = "<!-- lugar previsto: entregables de la spec 012 -->"  # lo llenó la spec 012
+PIE = "**Con una corrida propia**"
 ENLACE = re.compile(r"\]\(([^)\s]+)\)")
 
 
@@ -83,17 +84,28 @@ def test_los_enlaces_externos_se_revisan_por_su_forma():
     assert len(ci) == 1 and ci[0].startswith("https://github.com/")
 
 
-def test_la_vitrina_deja_el_lugar_para_la_spec_012_sin_decir_que_traera():
+def test_la_vitrina_enlaza_al_mapeo_a_owasp_en_el_lugar_que_dejo_la_spec_011():
+    """La spec 012 llenó el lugar previsto: el enlace está en "Y después", antes del pie."""
     vitrina = _seccion("Vitrina")
+    assert LUGAR_PREVISTO not in vitrina  # ya no hay lugar vacío
     recorrido = vitrina.index("Recorrido de cinco minutos")
     despues = vitrina.index("Y después")
-    assert recorrido < despues < vitrina.index(LUGAR_PREVISTO)
-    assert vitrina.index(LUGAR_PREVISTO) < vitrina.index("uv run python -m equipo backlog")
-    assert "owasp" not in README.read_text(encoding="utf-8").lower()
+    enlace = vitrina.index("(docs/seguridad-owasp.md)")
+    assert recorrido < despues < enlace < vitrina.index(PIE)
+    assert (RAIZ / "docs" / "seguridad-owasp.md").is_file()
+
+
+def test_el_parrafo_de_gobierno_menciona_owasp_sin_prometer_cumplimiento():
+    parrafo = _parrafo_de_gobierno()
+    assert "listas de riesgos de OWASP para LLM y agentes" in parrafo
+    assert "docs/seguridad-owasp.md" in parrafo
+    assert "no una certificación" in parrafo
+    for frase in ("cumple", "certificado"):
+        assert frase not in README.read_text(encoding="utf-8").lower()
 
 
 def test_el_pie_dice_que_abrir_tras_una_corrida_propia_y_como_hacer_el_backlog():
-    pie = _seccion("Vitrina").split(LUGAR_PREVISTO)[1]
+    pie = _seccion("Vitrina").split(PIE)[1]
     for frase in (
         "resumen.md",
         "backlog.md",

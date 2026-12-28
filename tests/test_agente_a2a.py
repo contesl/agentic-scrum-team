@@ -9,8 +9,10 @@ import anyio
 import httpx2
 import pytest
 from conftest import (
+    CLAVE_A2A,
     _puertos_libres,
     editar_yaml,
+    enviar,
     sembrar_feature,
     sembrar_story,
     servir_en_hilo,
@@ -19,7 +21,7 @@ from starlette.applications import Starlette
 from starlette.responses import JSONResponse
 from starlette.routing import Route
 
-from agente.cliente_a2a import ErrorConsulta, enviar
+from agente.cliente_a2a import ErrorConsulta
 from agente.entorno import cargar_entorno
 from agente.proveedor_compatible import crear_compatible
 from agente.proveedor_ollama import crear_ollama
@@ -44,7 +46,7 @@ async def rpc(agente, contenido=None, **json):
     async with httpx2.AsyncClient(timeout=20) as http:
         respuesta = await http.post(
             agente.url,
-            headers={"A2A-Version": "1.0"},
+            headers={"A2A-Version": "1.0", "Authorization": f"Bearer {CLAVE_A2A}"},
             **({"content": contenido} if contenido is not None else {"json": json}),
         )
     return respuesta.json()
@@ -158,7 +160,9 @@ async def test_pedido_mal_formado(levantar_agente):
         (-32602, await rpc(agente, **send_message(parts=[]))),
         (-32602, await rpc(agente, **send_message(parts="texto"))),
     ]
-    async with httpx2.AsyncClient(timeout=20) as http:
+    async with httpx2.AsyncClient(
+        timeout=20, headers={"Authorization": f"Bearer {CLAVE_A2A}"}
+    ) as http:
         respuestas.append((-32009, (await http.post(agente.url, json=sin_version)).json()))
     for codigo, respuesta in respuestas:
         assert respuesta["error"] == {"code": codigo, "message": FORMATO_INVALIDO}

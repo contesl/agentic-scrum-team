@@ -141,6 +141,8 @@ pedidos al modelo (estimado; en las dos corridas reales fueron unos 20).
   dentro de su rol durante el Sprint Planning, después de la aprobación humana; queda registrado
   en el historial y marcado en el resumen (R-04).
 - La clave de cada agente vive en el entorno de su proceso durante la corrida: otro programa del mismo usuario, en la misma computadora, podría leerla (riesgo residual de R-03).
+- Además hay una clave de A2A por levantada, que todo agente exige en cada pedido (spec 012). Los comandos `equipo` la toman de `datos/clave-a2a`, un archivo que se borra al detener el equipo. No dice quién manda un pedido, solo que viene del equipo o de quien lo levantó, y quien lea ese archivo la tiene (R-12).
+- El mapeo de los riesgos del sistema a las listas de OWASP para LLM, agentes y MCP está en `docs/seguridad-owasp.md`; es una autoevaluación, no una auditoría de seguridad.
 - Los riesgos y su tratamiento están en `docs/registro-de-riesgos.md`.
 
 ## Sesgo y equidad

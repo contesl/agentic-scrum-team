@@ -2,15 +2,26 @@
 
 Cada agente que se levanta tiene una clave aleatoria que solo él y el tablero conocen. Viven en el
 entorno de los procesos hijos del lanzador: nunca se escriben en archivos ni se muestran (spec 008).
+
+Además hay una clave de A2A por levantada (spec 012), que los agentes exigen en todo mensaje que
+reciben. Es una sola para todo el equipo: prueba que el pedido viene del equipo o de la persona que
+lo levantó, no quién del equipo lo manda. Los agentes la reciben por el entorno, como la anterior.
+La persona la necesita para los comandos `equipo`, que corren en otro proceso: por eso el lanzador
+la deja en un archivo de `datos/` mientras el equipo está levantado y lo borra al detenerlo.
 """
 
+import contextlib
 import hmac
 import json
+import os
 import secrets
 from collections.abc import Collection, Mapping
+from pathlib import Path
 
 NOMBRE_VARIABLE_TABLERO = "TABLERO_CLAVES"
 NOMBRE_VARIABLE_AGENTE = "AGENTE_CLAVE"
+NOMBRE_VARIABLE_A2A = "A2A_CLAVE"
+ARCHIVO_CLAVE_A2A = Path("datos") / "clave-a2a"
 BYTES_ALEATORIOS = 32
 
 
@@ -57,3 +68,39 @@ def identificar(claves: Mapping[str, str], recibida: str) -> str | None:
         if hmac.compare_digest(buscada, clave.encode("utf-8")):
             dueno = id
     return dueno
+
+
+def generar_clave_a2a() -> str:
+    """La clave de A2A de esta levantada, nueva en cada llamada."""
+    return secrets.token_urlsafe(BYTES_ALEATORIOS)
+
+
+def clave_a2a_valida(esperada: str, recibida: str) -> bool:
+    """Si la clave recibida es la esperada. Tiempo constante; una clave vacía nunca vale."""
+    if not esperada or not recibida:
+        return False
+    return hmac.compare_digest(recibida.encode("utf-8"), esperada.encode("utf-8"))
+
+
+def guardar_clave_a2a(raiz: Path, clave: str) -> None:
+    """Deja la clave en `datos/clave-a2a`, solo legible por quien levantó el equipo."""
+    ruta = raiz / ARCHIVO_CLAVE_A2A
+    ruta.parent.mkdir(parents=True, exist_ok=True)
+    ruta.unlink(missing_ok=True)
+    descriptor = os.open(ruta, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(descriptor, "w", encoding="utf-8") as archivo:
+        archivo.write(clave)
+
+
+def leer_clave_a2a(raiz: Path) -> str | None:
+    """La clave que dejó el lanzador, o None si el equipo no está levantado."""
+    try:
+        clave = (raiz / ARCHIVO_CLAVE_A2A).read_text(encoding="utf-8").strip()
+    except OSError:
+        return None
+    return clave or None
+
+
+def borrar_clave_a2a(raiz: Path) -> None:
+    with contextlib.suppress(OSError):
+        (raiz / ARCHIVO_CLAVE_A2A).unlink(missing_ok=True)

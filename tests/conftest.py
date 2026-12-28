@@ -23,12 +23,14 @@ from mcp import Client
 from mcp.client.streamable_http import streamable_http_client
 
 from agente.__main__ import armar_app
+from agente.cliente_a2a import enviar as _enviar
 from agente.configuracion import cargar_agente
 from agente.entorno import cargar_entorno
 from agente.herramientas import listar_herramientas_tablero
 from agente.proveedores import crear_falso
 from agente.registro import Registro
 from tablero.almacen_sqlite import AlmacenSqlite
+from tablero.claves import guardar_clave_a2a
 from tablero.configuracion import Identidad
 from tablero.reglas import CRITERIOS_DOR, DUENOS_DOR, ESTADOS
 from tablero.servidor_mcp import crear_servidor
@@ -74,12 +76,19 @@ EQUIPO = {
 
 # Claves de prueba propias (spec 008): una por agente, con texto reconocible. Ninguna es real.
 CLAVES = {id: f"clave-de-prueba-{id}" for id in EQUIPO}
+# Clave de A2A de prueba (spec 012): la de la "levantada" de los tests. No es real.
+CLAVE_A2A = "clave-a2a-de-prueba"
 DE_PRUEBA = object()  # "mandá la clave de prueba del agente"
 
 
 def cargar_agente_de_prueba(raiz, id):
     """La config del agente con su clave de prueba, como la deja el lanzador en un proceso real."""
-    return replace(cargar_agente(raiz, id), clave_tablero=CLAVES[id])
+    return replace(cargar_agente(raiz, id), clave_tablero=CLAVES[id], clave_a2a=CLAVE_A2A)
+
+
+async def enviar(url, texto, **opciones):
+    """`enviar` del cliente A2A con la clave de A2A de prueba, salvo que se pase otra."""
+    return await _enviar(url, texto, **({"clave": CLAVE_A2A} | opciones))
 
 
 # --- almacén e identidades ---
@@ -376,6 +385,7 @@ def proyecto(tmp_path):
     escribir_agenda(tmp_path, "prueba", AGENDA_PRUEBA)
     editar_yaml(tmp_path / "roles" / "sm" / "agente.yaml", lambda d: d.update(facilita=["prueba"]))
     escribir_env(tmp_path, MODELO_PROVEEDOR="falso", MODELO_GUION="guion.yaml")
+    guardar_clave_a2a(tmp_path, CLAVE_A2A)  # lo que deja el lanzador para los comandos `equipo`
     return tmp_path
 
 
@@ -396,7 +406,12 @@ def levantar_agente(proyecto, servidor):
 
         def levantar(id, guion, envolver=None, **cambios_entorno):
             config = cargar_agente_de_prueba(proyecto, id)
-            entorno = replace(cargar_entorno(proyecto), clave_tablero=CLAVES[id], **cambios_entorno)
+            entorno = replace(
+                cargar_entorno(proyecto),
+                clave_tablero=CLAVES[id],
+                clave_a2a=CLAVE_A2A,
+                **cambios_entorno,
+            )
             proveedor = crear_falso(id, guion)
             if envolver is not None:
                 proveedor = replace(proveedor, responder=envolver(proveedor.responder))
