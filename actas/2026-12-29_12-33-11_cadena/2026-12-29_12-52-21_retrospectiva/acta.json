@@ -1,0 +1,283 @@
+{
+  "version": 1,
+  "id": "2026-12-29_12-52-21_retrospectiva",
+  "ceremonia": "retrospectiva",
+  "objetivo": "Revisar cómo trabajó el equipo al preparar el sprint: qué salió bien, qué no y qué cambiaría en su forma de trabajar.",
+  "participantes": {
+    "sm": "Scrum Master",
+    "po": "Product Owner",
+    "dev-ana": "Dev Ana",
+    "dev-bruno": "Dev Bruno",
+    "qe": "Quality Engineer",
+    "ta": "Tech Architect"
+  },
+  "inicio": "2026-12-29T12:52:21-03:00",
+  "fin": "2026-12-29T12:53:41-03:00",
+  "proveedor": "compatible",
+  "modelo": "gemini-3.5-flash-lite",
+  "limites": {
+    "max_turnos": 22,
+    "max_stories": null,
+    "pasos": {
+      "Qué cambiaríamos": {
+        "max_vueltas": 1
+      }
+    },
+    "segunda_ronda_desde": 3,
+    "max_fallidos_seguidos": 6
+  },
+  "como_termino": "completa",
+  "motivo": null,
+  "turnos_usados": 20,
+  "candidatas": [],
+  "no_tratadas": [],
+  "pasos": [
+    {
+      "numero": "1",
+      "nombre": "Qué salió bien",
+      "tipo": "ronda_independiente",
+      "story": null,
+      "termino_por": "completo",
+      "turnos": [
+        {
+          "numero": 1,
+          "agente": "sm",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "El equipo logró una excelente alineación y colaboración en el Refinement (E3) y Sprint Planning (E7), cumpliendo con holgura la compuerta de Ready (100 %) y dejando el Sprint 1 listo para la ejecución.",
+          "momento": "2026-12-29T12:52:26-03:00"
+        },
+        {
+          "numero": 2,
+          "agente": "po",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Funcionó excelente la colaboración interdisciplinaria en el Refinement (E3) y la planificación del Sprint 1 (E7), logrando que el 100% de las stories llegaran a Ready cumpliendo el DoR y alineándose perfectamente al objetivo del sprint.",
+          "momento": "2026-12-29T12:52:40-03:00"
+        },
+        {
+          "numero": 3,
+          "agente": "dev-ana",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Excelente sincronización en E3 (Backlog Refinement) y E7 (Sprint Planning), logrando que todas las candidatas llegaran a Ready (M3b.a: 1.0) y cumpliendo con el sprint goal sin fricciones.",
+          "momento": "2026-12-29T12:52:26-03:00"
+        },
+        {
+          "numero": 4,
+          "agente": "dev-bruno",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Excelente colaboración en el refinamiento y planificación (E3 y E7); el equipo logró dejar todas las stories candidatas listas y cumpliendo el DoR, manteniendo una buena estimación y control de capacidad. M1 y M6 en 1.0 reflejan decisiones claras y alineadas.",
+          "momento": "2026-12-29T12:52:27-03:00"
+        },
+        {
+          "numero": 5,
+          "agente": "qe",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "El equipo funcionó muy bien al asegurar la calidad desde el refinamiento, cumpliendo con gran rigor los criterios del DoR (M3 y M3b.a), lo que facilitó que todas las candidatas llegaran a Ready sin fricciones.",
+          "momento": "2026-12-29T12:52:28-03:00"
+        },
+        {
+          "numero": 6,
+          "agente": "ta",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Gran trabajo en la definición de la solución técnica inicial y en el cumplimiento estricto del DoR en el Refinement, lo que permitió alcanzar el 100 % de candidatas en Ready para el Sprint 1.",
+          "momento": "2026-12-29T12:52:27-03:00"
+        }
+      ],
+      "estimacion": null
+    },
+    {
+      "numero": "2",
+      "nombre": "Qué no salió bien",
+      "tipo": "ronda_independiente",
+      "story": null,
+      "termino_por": "completo",
+      "turnos": [
+        {
+          "numero": 7,
+          "agente": "sm",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "En el Sprint Planning (E7) hubo un rechazo por parte del sistema, y la métrica M3 (DoR con variedad) quedó en 0.93, lo que muestra que podemos mejorar la diversidad en los registros del DoR.",
+          "momento": "2026-12-29T12:52:45-03:00"
+        },
+        {
+          "numero": 8,
+          "agente": "po",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "No salió bien que quedaron pares candidatos a duplicado (M4b: 2), lo que demuestra que debemos afinar la detección de duplicados en la escritura de historias.",
+          "momento": "2026-12-29T12:52:49-03:00"
+        },
+        {
+          "numero": 9,
+          "agente": "dev-ana",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "En E7 tuvimos 1 rechazo en el tablero, y el indicador M4b muestra 2 pares candidatos a duplicado, lo que indica que debemos afinar la unicidad de los registros.",
+          "momento": "2026-12-29T12:52:42-03:00"
+        },
+        {
+          "numero": 10,
+          "agente": "dev-bruno",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "M3b muestra un valor de 0.933 debido a pequeños desvíos en la verificación de DoR, evidenciando que debemos ser más rigurosos en la revisión conjunta de los criterios antes del registro final.",
+          "momento": "2026-12-29T12:52:41-03:00"
+        },
+        {
+          "numero": 11,
+          "agente": "qe",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "M3 (DoR con variedad: 0.93) muestra que todavía hay margen para mejorar la diversidad y completitud en la validación inicial de los criterios del DoR por parte de todos los roles responsables.",
+          "momento": "2026-12-29T12:52:46-03:00"
+        },
+        {
+          "numero": 12,
+          "agente": "ta",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "En E3 (Backlog Refinement #1), la métrica M3 (DoR con variedad) quedó en 0.933, evidenciando que algunos criterios del DoR no tuvieron la variedad de validación esperada entre los roles.",
+          "momento": "2026-12-29T12:52:45-03:00"
+        }
+      ],
+      "estimacion": null
+    },
+    {
+      "numero": "3",
+      "nombre": "Qué cambiaríamos",
+      "tipo": "discusion",
+      "story": null,
+      "termino_por": "limite_paso",
+      "turnos": [
+        {
+          "numero": 13,
+          "agente": "sm",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Mantendríamos las agendas actuales ya que permitieron una fluidez excelente, pero reforzaríamos la revisión de pares en el refinamiento para mejorar M3 y evitar duplicados (M4b).",
+          "momento": "2026-12-29T12:52:57-03:00"
+        },
+        {
+          "numero": 14,
+          "agente": "po",
+          "tipo": "turno",
+          "resultado": "paso",
+          "texto": "Paso.",
+          "momento": "2026-12-29T12:53:03-03:00"
+        },
+        {
+          "numero": 15,
+          "agente": "dev-ana",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Propondría agregar una breve guía en el refinement sobre la revisión cruzada de registros para evitar los pares duplicados (M4b) y mantener M3 siempre en 1.0.",
+          "momento": "2026-12-29T12:53:05-03:00"
+        },
+        {
+          "numero": 16,
+          "agente": "dev-bruno",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Propondría reforzar en `refinement-dev.md` una validación rápida previa sobre los registros existentes para asegurar la diversidad (M3) y evitar duplicados (M4b) antes de consolidar el DoR.",
+          "momento": "2026-12-29T12:53:21-03:00"
+        },
+        {
+          "numero": 17,
+          "agente": "qe",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Propondría añadir una nota en `refinement-qe.md` para recordar verificar activamente que los criterios 5 y 8 mantengan una validación robusta y diversa, ayudando a mejorar M3 en el próximo ciclo.",
+          "momento": "2026-12-29T12:53:23-03:00"
+        },
+        {
+          "numero": 18,
+          "agente": "ta",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Propondría añadir una nota en `refinement-ta.md` para asegurar que el registro del criterio 7 y las dependencias técnicas se coordinen mejor en equipo, mejorando la métrica M3 y evitando registros duplicados.",
+          "momento": "2026-12-29T12:53:25-03:00"
+        }
+      ],
+      "estimacion": null
+    },
+    {
+      "numero": "4",
+      "nombre": "Acciones",
+      "tipo": "propuestas",
+      "story": null,
+      "termino_por": "completo",
+      "turnos": [
+        {
+          "numero": 19,
+          "agente": "sm",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Propuesta:\nProblema: La métrica de DoR con variedad (M3) no alcanzó el 1.0 (quedó en 0.93) y se detectaron pares candidatos a duplicado (M4b: 2) en el refinamiento.\nEvidencia: E3, M3, M4b\nCambio: Agregar un recordatorio explícito para revisar la diversidad de registros del DoR y evitar duplicados antes de finalizar el refinamiento.\nArchivo: ceremonias/refinement.yaml\nSección: Registro del DoR\nDueño: sm",
+          "momento": "2026-12-29T12:53:36-03:00"
+        }
+      ],
+      "estimacion": null
+    },
+    {
+      "numero": "5",
+      "nombre": "Cierre",
+      "tipo": "cierre",
+      "story": null,
+      "termino_por": "completo",
+      "turnos": [
+        {
+          "numero": 20,
+          "agente": "sm",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Decisiones:\n- El equipo destacó la excelente colaboración y sincronización en E3 y E7, logrando que el 100% de las candidatas llegaran a Ready cumpliendo el DoR y el Sprint Goal del Sprint 1.\n- Se propuso reforzar la revisión cruzada de registros en el refinamiento para mejorar la diversidad del DoR (M3) y evitar pares duplicados (M4b).\n\nPendiente:\n- Evaluar la incorporación de la propuesta P1 en `ceremonias/refinement.yaml` para los siguientes ciclos.",
+          "momento": "2026-12-29T12:53:41-03:00"
+        }
+      ],
+      "estimacion": null
+    }
+  ],
+  "resultados": [],
+  "cierre": {
+    "disponible": true,
+    "resumen": "Decisiones:\n- El equipo destacó la excelente colaboración y sincronización en E3 y E7, logrando que el 100% de las candidatas llegaran a Ready cumpliendo el DoR y el Sprint Goal del Sprint 1.\n- Se propuso reforzar la revisión cruzada de registros en el refinamiento para mejorar la diversidad del DoR (M3) y evitar pares duplicados (M4b).\n\nPendiente:\n- Evaluar la incorporación de la propuesta P1 en `ceremonias/refinement.yaml` para los siguientes ciclos."
+  },
+  "cambios_tablero": [],
+  "cadena": "2026-12-29_12-33-11_cadena",
+  "vuelta": 1,
+  "contexto_recortado": [],
+  "documento": null,
+  "compuerta": null,
+  "sprint": null,
+  "rechazos_motor": [],
+  "propuestas": [
+    {
+      "id": "P1",
+      "problema": "La métrica de DoR con variedad (M3) no alcanzó el 1.0 (quedó en 0.93) y se detectaron pares candidatos a duplicado (M4b: 2) en el refinamiento.",
+      "evidencia": [
+        "E3",
+        "M3",
+        "M4b"
+      ],
+      "cambio": "Agregar un recordatorio explícito para revisar la diversidad de registros del DoR y evitar duplicados antes de finalizar el refinamiento.",
+      "archivo": "ceremonias/refinement.yaml",
+      "seccion": "Registro del DoR",
+      "duenio": "sm",
+      "sin_evidencia": false,
+      "no_valida": null,
+      "detalles": {
+        "E3": "eslabón 3 de la cadena, Backlog Refinement #1: acta 2026-12-29_12-35-08_refinement/acta.md",
+        "M3": "métrica «DoR con variedad»: 0.9333333333333333",
+        "M4b": "métrica «Pares candidatos a duplicado»: 2"
+      }
+    }
+  ],
+  "propuestas_fuera": 0,
+  "faltantes_revision": []
+}

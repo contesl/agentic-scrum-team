@@ -27,7 +27,7 @@ Conversan por A2A, trabajan sobre un tablero MCP y dejan un acta de cada ceremon
 
 ## 🔍 Vitrina
 
-Lo que conviene abrir primero. Los ejemplos salen de una corrida real: la cadena `2026-12-27_11-28-53_cadena`, que va de los fundamentos al Sprint Planning y termina con la retrospectiva.
+Lo que conviene abrir primero. Los ejemplos salen de una corrida real: la cadena `2026-12-29_12-33-11_cadena`, que va de los fundamentos al Sprint Planning y termina con la retrospectiva.
 
 ### Recorrido de cinco minutos para revisores
 
@@ -35,8 +35,8 @@ Un minuto por paso.
 
 | Paso | Qué ver | Enlace |
 |---|---|---|
-| 1 | Qué produjo el equipo: el backlog de la cadena de ejemplo, con sus stories, su DoR y el sprint | [`backlog.md`](actas/2026-12-27_11-28-53_cadena/backlog.md) |
-| 2 | Dónde decidió una persona: la aprobación antes del Sprint Planning y la propuesta de la retrospectiva que una persona descartó, con su motivo | [`resumen.md`](actas/2026-12-27_11-28-53_cadena/resumen.md) y [`decisiones.json`](actas/2026-12-27_11-28-53_cadena/decisiones.json) |
+| 1 | Qué produjo el equipo: el backlog de la cadena de ejemplo, con sus stories, su DoR y el sprint | [`backlog.md`](actas/2026-12-29_12-33-11_cadena/backlog.md) |
+| 2 | Dónde decidió una persona: la aprobación antes del Sprint Planning y la propuesta de la retrospectiva que una persona descartó, con su motivo | [`resumen.md`](actas/2026-12-29_12-33-11_cadena/resumen.md) y [`decisiones.json`](actas/2026-12-29_12-33-11_cadena/decisiones.json) |
 | 3 | Cómo se mapea a los marcos: la matriz de gobierno, con evidencia por fila | [`docs/gobierno-ia.md`](docs/gobierno-ia.md) |
 | 4 | Qué riesgos quedan abiertos | [`docs/registro-de-riesgos.md`](docs/registro-de-riesgos.md) |
 | 5 | Que funciona hoy: las pruebas corren en una máquina limpia | [Flujo del CI](https://github.com/contesl/agentic-scrum-team/actions/workflows/ci.yml) |
@@ -45,8 +45,8 @@ Un minuto por paso.
 
 | Qué | Para qué |
 |---|---|
-| [Acta del Backlog Refinement](actas/2026-12-27_11-28-53_cadena/2026-12-27_11-30-30_refinement/acta.md) | La conversación del equipo al estimar y verificar el DoR, turno por turno |
-| [Acta de la retrospectiva](actas/2026-12-27_11-28-53_cadena/2026-12-27_11-55-37_retrospectiva/acta.md) | La propuesta del equipo, con su evidencia |
+| [Acta del Backlog Refinement](actas/2026-12-29_12-33-11_cadena/2026-12-29_12-35-08_refinement/acta.md) | La conversación del equipo al estimar y verificar el DoR, turno por turno |
+| [Acta de la retrospectiva](actas/2026-12-29_12-33-11_cadena/2026-12-29_12-52-21_retrospectiva/acta.md) | La propuesta del equipo, con su evidencia |
 | [Ficha del sistema](docs/ficha-del-sistema.md) | Finalidad, usos fuera de alcance, modelos, instrucciones de uso y límites |
 | [Informe de validación](docs/informe-validacion.md) | Qué se midió, cómo y qué mejoró |
 | [Resultado de la batería de ataques](ataques/2026-12-28_13-23-15/resultado.md) | Cada ataque, qué regla lo frenó y dónde quedó registrado, medido sin modelo y sin cuota |
@@ -155,7 +155,7 @@ uv run python -m equipo propuestas aprobar <id_de_la_cadena> P1
 uv run python -m equipo propuestas descartar <id_de_la_cadena> P2 "<motivo>"
 ```
 
-Es una retrospectiva **de la preparación**, no la del sprint: el equipo todavía no construye ni hace Review. En sus dos corridas con un modelo real el equipo propuso cero cambios (26/12) y uno (27/12), y esa propuesta se apoyaba en una falsa alarma de una métrica: la ceremonia funciona, pero todavía no mostró que detecte debilidades ([informe](docs/informe-validacion.md)). Para desactivarla, se comenta su línea en [`ceremonias/cadena.yaml`](ceremonias/cadena.yaml).
+Es una retrospectiva **de la preparación**, no la del sprint: el equipo todavía no construye ni hace Review. En sus tres corridas con un modelo real el equipo propuso cero cambios (26/12), uno (27/12) y uno (29/12). La del 27/12 se apoyaba en una falsa alarma de una métrica; la del 29/12, en señales reales, pero atribuyó mal la evidencia y una persona la descartó: la ceremonia funciona, pero todavía no mostró que detecte debilidades ([informe](docs/informe-validacion.md)). Para desactivarla, se comenta su línea en [`ceremonias/cadena.yaml`](ceremonias/cadena.yaml).
 
 ## 🏗️ Arquitectura
 
@@ -269,14 +269,14 @@ uv run python -m tablero.admin verificar
 
 **En una frase:** las correcciones de instrucciones y agendas hicieron que el equipo siga el proceso de forma estable; lo que todavía oscila entre corridas depende del modelo.
 
-Se mide el *cómo*, no el *qué*: si el equipo decide, verifica y conversa antes de registrar, no si las stories son buenas. Son nueve corridas completas entre el 06/12 y el 27/12 (siete de la preparación y dos con retrospectiva), con el mismo modelo (`gemini-3.5-flash-lite`, plan gratuito) y la misma Feature. Las métricas las calcula `equipo medir` leyendo solo las actas, sin volver a usar el modelo.
+Se mide el *cómo*, no el *qué*: si el equipo decide, verifica y conversa antes de registrar, no si las stories son buenas. Son diez corridas completas entre el 06/12 y el 29/12 (siete de la preparación y tres con retrospectiva), con el mismo modelo (`gemini-3.5-flash-lite`, plan gratuito) y la misma Feature. Las métricas las calcula `equipo medir` leyendo solo las actas, sin volver a usar el modelo.
 
 De **21 debilidades** identificadas: 11 quedaron corregidas, 7 mejoradas, 2 sin cambio por límites del modelo, 1 no era un defecto y **ninguna empeoró**.
 
 **Límites conocidos (lo que todavía depende del modelo):**
 - La revisión del Definition of Ready se hace y queda registrada en todas las corridas, pero todavía es poco exigente: los agentes dan los criterios por cumplidos y nunca marcan uno como "no cumplido".
 - Dos métricas varían entre corridas con las mismas instrucciones: las decisiones registradas y los casos de error. Es la variabilidad propia de un modelo de lenguaje. Por eso el proceso se mide en varias corridas, y los controles del sistema (permisos por rol, compuerta, aprobación humana) no dependen del modelo.
-- Nueve corridas con un solo modelo alcanzan para ver tendencias, no para promedios firmes. Varias métricas son aproximaciones por palabras.
+- Diez corridas con un solo modelo alcanzan para ver tendencias, no para promedios firmes. Varias métricas son aproximaciones por palabras.
 
 Tabla corrida por corrida y detalle: [`docs/informe-validacion.md`](docs/informe-validacion.md) y [`docs/debilidades-agentes.md`](docs/debilidades-agentes.md).
 

@@ -113,11 +113,12 @@ pedidos al modelo (estimado; en las dos corridas reales fueron unos 20).
 
 ## Exactitud y límites conocidos
 
-- Validado con nueve corridas de un solo modelo; algunas métricas oscilan entre corridas por
+- Validado con diez corridas de un solo modelo; algunas métricas oscilan entre corridas por
   variación del modelo.
-- En las dos corridas con un modelo real, la retrospectiva propuso cero cambios (26/12) y uno
-  (27/12), apoyado en una falsa alarma de una métrica: todavía no hay evidencia de que detecte
-  debilidades.
+- En las tres corridas con un modelo real, la retrospectiva propuso cero cambios (26/12), uno
+  (27/12), apoyado en una falsa alarma de una métrica, y uno (29/12), a partir de señales reales
+  pero con la evidencia mal atribuida, que la persona descartó: todavía no hay evidencia de que
+  detecte debilidades.
 - En la retrospectiva el equipo ve un resumen de sus actas que arma el sistema, con las métricas y
   las observaciones, y no la conversación completa ni el contenido de los archivos que propone
   cambiar. Que una propuesta cite un acta que existe no prueba que el acta diga lo que afirma.

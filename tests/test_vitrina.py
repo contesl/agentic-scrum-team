@@ -8,7 +8,7 @@ import pytest
 
 RAIZ = Path(__file__).resolve().parent.parent
 README = RAIZ / "README.md"
-EJEMPLO = "2026-12-27_11-28-53_cadena"
+EJEMPLO = "2026-12-29_12-33-11_cadena"
 PUBLICADAS = (
     "2026-12-06_11-51-51_cadena",
     "2026-12-07_13-39-09_cadena",
@@ -16,6 +16,7 @@ PUBLICADAS = (
     "2026-12-09_18-42-45_cadena",
     "2026-12-10_17-56-35_cadena",
     "2026-12-26_13-46-29_cadena",
+    "2026-12-27_11-28-53_cadena",
     EJEMPLO,
 )
 NO_PUBLICADAS = ("2026-12-06_11-32-30_cadena", "2026-12-27_11-08-42_cadena")

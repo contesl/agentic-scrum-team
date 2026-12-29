@@ -27,7 +27,7 @@ They talk over A2A, work on an MCP board and leave minutes of every ceremony.
 
 ## 🔍 Showcase
 
-What is worth opening first. The examples come from a real run: the chain `2026-12-27_11-28-53_cadena`, which goes from the foundations to Sprint Planning and ends with the retrospective.
+What is worth opening first. The examples come from a real run: the chain `2026-12-29_12-33-11_cadena`, which goes from the foundations to Sprint Planning and ends with the retrospective.
 
 > [!NOTE]
 > **About the evidence being in Spanish.** The minutes, the backlogs and the results in `ataques/` are evidence produced by the system, and they are in Spanish; so are the role instructions, the agendas and the experiment input (`roles/`, `ceremonias/`, `experimento/`: they are what the agents read, and translating them would change the experiment), the specs (`specs/`), the validation report, the weakness register and the change log. How to read them:
@@ -43,8 +43,8 @@ One minute per step.
 
 | Step | What to see | Link |
 |---|---|---|
-| 1 | What the team produced: the example chain's backlog, with its stories, its DoR and the sprint | [`backlog.md`](actas/2026-12-27_11-28-53_cadena/backlog.md) |
-| 2 | Where a person decided: the approval before Sprint Planning and the retrospective proposal that a person discarded, with the reason | [`resumen.md`](actas/2026-12-27_11-28-53_cadena/resumen.md) and [`decisiones.json`](actas/2026-12-27_11-28-53_cadena/decisiones.json) |
+| 1 | What the team produced: the example chain's backlog, with its stories, its DoR and the sprint | [`backlog.md`](actas/2026-12-29_12-33-11_cadena/backlog.md) |
+| 2 | Where a person decided: the approval before Sprint Planning and the retrospective proposal that a person discarded, with the reason | [`resumen.md`](actas/2026-12-29_12-33-11_cadena/resumen.md) and [`decisiones.json`](actas/2026-12-29_12-33-11_cadena/decisiones.json) |
 | 3 | How it maps to the frameworks: the governance matrix, with evidence per row | [`docs/gobierno-ia.en.md`](docs/gobierno-ia.en.md) |
 | 4 | Which risks remain open | [`docs/registro-de-riesgos.en.md`](docs/registro-de-riesgos.en.md) |
 | 5 | That it works today: the tests run on a clean machine | [CI workflow](https://github.com/contesl/agentic-scrum-team/actions/workflows/ci.yml) |
@@ -53,8 +53,8 @@ One minute per step.
 
 | What | What for |
 |---|---|
-| [Backlog Refinement minutes](actas/2026-12-27_11-28-53_cadena/2026-12-27_11-30-30_refinement/acta.md) | The team's conversation while estimating and verifying the DoR, turn by turn (in Spanish) |
-| [Retrospective minutes](actas/2026-12-27_11-28-53_cadena/2026-12-27_11-55-37_retrospectiva/acta.md) | The team's proposal, with its evidence (in Spanish) |
+| [Backlog Refinement minutes](actas/2026-12-29_12-33-11_cadena/2026-12-29_12-35-08_refinement/acta.md) | The team's conversation while estimating and verifying the DoR, turn by turn (in Spanish) |
+| [Retrospective minutes](actas/2026-12-29_12-33-11_cadena/2026-12-29_12-52-21_retrospectiva/acta.md) | The team's proposal, with its evidence (in Spanish) |
 | [System card](docs/ficha-del-sistema.en.md) | Purpose, out-of-scope uses, models, instructions for use and limits |
 | [Validation report](docs/informe-validacion.md) | What was measured, how, and what improved (in Spanish) |
 | [Attack battery result](ataques/2026-12-28_13-23-15/resultado.md) | Each attack, which rule blocked it and where it was recorded, measured with no model and no quota (in Spanish) |
@@ -163,7 +163,7 @@ uv run python -m equipo propuestas aprobar <chain_id> P1
 uv run python -m equipo propuestas descartar <chain_id> P2 "<reason>"
 ```
 
-It is a retrospective **of the preparation**, not of the sprint: the team does not yet build or hold a Review. In its two runs with a real model the team proposed zero changes (26/12) and one (27/12), and that proposal rested on a false alarm of a metric: the ceremony works, but it has not yet shown that it detects weaknesses ([report](docs/informe-validacion.md), in Spanish). To turn it off, comment out its line in [`ceremonias/cadena.yaml`](ceremonias/cadena.yaml).
+It is a retrospective **of the preparation**, not of the sprint: the team does not yet build or hold a Review. In its three runs with a real model the team proposed zero changes (26/12), one (27/12) and one (29/12). The 27/12 proposal rested on a false alarm of a metric; the 29/12 one rested on real signals, but it attributed the evidence wrongly and a person discarded it: the ceremony works, but it has not yet shown that it detects weaknesses ([report](docs/informe-validacion.md), in Spanish). To turn it off, comment out its line in [`ceremonias/cadena.yaml`](ceremonias/cadena.yaml).
 
 ## 🏗️ Architecture
 
@@ -277,14 +277,14 @@ uv run python -m tablero.admin verificar
 
 **In one sentence:** the corrections to instructions and agendas made the team follow the process stably; what still swings between runs depends on the model.
 
-It measures the *how*, not the *what*: whether the team decides, verifies and talks before recording, not whether the stories are good. There are nine complete runs between 06/12 and 27/12 (seven of the preparation and two with a retrospective), with the same model (`gemini-3.5-flash-lite`, free plan) and the same Feature. The metrics are computed by `equipo medir` reading only the minutes, without using the model again.
+It measures the *how*, not the *what*: whether the team decides, verifies and talks before recording, not whether the stories are good. There are ten complete runs between 06/12 and 29/12 (seven of the preparation and three with a retrospective), with the same model (`gemini-3.5-flash-lite`, free plan) and the same Feature. The metrics are computed by `equipo medir` reading only the minutes, without using the model again.
 
 Of **21 weaknesses** identified: 11 were corrected, 7 improved, 2 unchanged because of the model's limits, 1 was not a defect and **none got worse**.
 
 **Known limits (what still depends on the model):**
 - The Definition of Ready review is done and recorded in every run, but it is still not very demanding: the agents take the criteria as met and never mark one as "not met".
 - Two metrics vary between runs with the same instructions: the decisions recorded and the error cases. It is the variability of a language model. That is why the process is measured over several runs, and the system's controls (per-role permissions, gate, human approval) do not depend on the model.
-- Nine runs with a single model are enough to see trends, not firm averages. Several metrics are approximations by words.
+- Ten runs with a single model are enough to see trends, not firm averages. Several metrics are approximations by words.
 
 Run-by-run table and detail: [`docs/informe-validacion.md`](docs/informe-validacion.md) and [`docs/debilidades-agentes.md`](docs/debilidades-agentes.md) (both in Spanish).
 

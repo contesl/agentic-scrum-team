@@ -257,3 +257,37 @@ Por el texto de SC-004, lo que sostiene a P1 es M7, que es una métrica: eso es 
 La cadena `2026-12-27_11-08-42_cadena` no cuenta como corrida y no se midió. Se lanzó sin reiniciar el tablero: quedaban las 3 stories de la corrida anterior en Committed. Fundamentos terminó completo. Story Writing #1 terminó completo sin escribir ninguna story (el PO solo respondió las preguntas abiertas) y los otros cinco eslabones terminaron "sin candidatas". La cadena llegó a la espera de aprobación antes del Sprint Planning (spec 009) y la persona la rechazó a las 11:18, con el motivo "Tablero no reiniciado: quedaban las stories de la corrida anterior y no hubo candidatas". Después se descartó (estado `descartada`). El Sprint Planning y la retrospectiva no corrieron.
 
 Es el caso para el que está esa aprobación: sin ella, la cadena habría seguido hasta crear un sprint con las stories de la corrida anterior. La corrida válida siguió con el tablero reiniciado y la Feature cargada, como lo hace `scripts/correr_experimento.py`.
+
+## Tercera corrida con retrospectiva (29/12/2026)
+
+Una sola corrida, la primera con las protecciones de las specs 012 y 013 (clave de A2A, ceremonia en curso, textos sin caracteres de control). Cadena `2026-12-29_12-33-11_cadena`, `gemini-3.5-flash-lite` en su plan gratuito, la misma Feature y los mismos requerimientos, con el código en `8e22dde`. Con esta son diez las corridas medidas: las siete de la tabla de arriba y las tres con retrospectiva.
+
+**Resultado de la cadena:** terminada, sin observaciones, nueve eslabones, en dos tramos por la aprobación humana antes del Sprint Planning (aprobada a las 12:50). Los eslabones 4 a 6 (segundo Story Writing, Prioritization y Refinement) terminaron "sin candidatas", porque las tres stories ya estaban en Ready. `equipo verificar`: íntegra (26 archivos; 91 entradas del historial al cerrar). **El tablero no rechazó ningún cambio**: ninguna entrada del historial es un rechazo, y por lo tanto no hubo `caracter_de_control`, `ceremonia_en_curso` ni `largo`.
+
+| | M1 | M2 | M3 | M3b.a | M3b.b | M3b.c | M4 | M4b | M5 | M6 | M7 | M8 | M9.a | M9.b |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 26/12 | 1,00 | 1,00 | 0,90 | 0,83 | 1,00 | 1,00 | 0 | 2 | 0 | 1,00 | 0 | 0 | 0 | 0 |
+| 27/12 | 1,00 | 1,00 | 1,00 | 0,90 | 1,00 | 1,00 | 0 | 9 | 0 | 1,00 | 1 | 0 | 1 | 0 |
+| 29/12 | 1,00 | 1,00 | 0,93 | 1,00 | 1,00 | 1,00 | 0 | 2 | 0 | 1,00 | 0 | 0 | 0 | 0 |
+
+(El 27/12 conserva el valor de la medición de entonces: M7 = 1, que después se corrigió.)
+
+**Qué se comprometió en el Sprint Planning.** La compuerta se cumplió: 3 de 3 candidatas en Ready (100 %). Se creó el S-1 "Sprint 1", del 29/12/2026 al 11/01/2027, con capacity 24 y 13 puntos comprometidos: US-1 (5), US-3 (5) y US-2 (3), sin excepciones del DoR.
+
+**Retrospectiva:** completa, 20 turnos de 22. **El equipo propuso un cambio (P1)**, del SM, sobre `ceremonias/refinement.yaml`, sección «Registro del DoR»: un recordatorio para revisar la variedad de los registros del DoR y evitar duplicados antes de cerrar el refinamiento. Lo apoya en M3 = 0,93 y M4b = 2, y cita E3 (el acta del Refinement #1).
+
+| Criterio | Resultado |
+|---|---|
+| **M9.a** (con evidencia de actas) | 0: P1 no coincide con ninguna debilidad conocida |
+| **M9.b** (solo con métricas u observaciones) | 0 |
+| **SC-004** (al menos una propuesta con acta que coincida con una debilidad conocida) | **No se cumple** |
+
+**Lectura a mano de P1: la persona la descartó (12:56, `decisiones.json`).** Las señales son reales, a diferencia de P1 del 27/12, que partía de una falsa alarma. Pero la evidencia está mal atribuida:
+
+- Los dos pares de M4b incluyen registros del Sprint Planning (eslabón 7), no solo del Refinement: R-4 (Refinement #1) con R-6 (Planning), y R-6 con R-7, ambos del Planning. P1 habla de duplicados «en el refinamiento» y cita el acta del Refinement.
+- M3 = 0,93 son 2 motivos repetidos de 30 (28 distintos), y M4 = 0: no hay duplicados literales. Es una señal chica para cambiar la agenda del Refinement.
+- Por eso la persona concluyó que la evidencia no respalda cambiar `refinement.yaml`. La propuesta no se aplicó.
+
+**Lectura de D22.** La retrospectiva ahora propone a partir de señales reales que el resumen le muestra, pero atribuyó mal la evidencia: la propuesta apuntó a una ceremonia que no es de donde salen dos de los registros. SC-004 sigue sin cumplirse. D22 queda "corregida, mejora parcial" (`docs/debilidades-agentes.md`). Con tres corridas y un solo modelo no se puede decir si lo que falta es de la agenda o del modelo.
+
+No se recalculó el uso de la cuota de esta corrida.

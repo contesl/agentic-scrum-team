@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "decisiones": [
+    {
+      "corrida": "2026-12-29_12-52-21_retrospectiva",
+      "propuesta": "P1",
+      "decision": "descartada",
+      "motivo": "Los dos pares de M4b incluyen registros del Sprint Planning (eslabón 7), no del Refinement; M3 = 0,93 son 2 motivos repetidos de 30. La evidencia no respalda cambiar refinement.yaml.",
+      "quien": "usuario",
+      "momento": "2026-12-29T12:56:19-03:00"
+    }
+  ]
+}

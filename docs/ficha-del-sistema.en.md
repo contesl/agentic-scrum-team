@@ -113,11 +113,12 @@ requests (estimated; in the two real runs it was about 20).
 
 ## Accuracy and known limits
 
-- Validated with nine runs of a single model; some metrics swing between runs because of model
+- Validated with ten runs of a single model; some metrics swing between runs because of model
   variation.
-- In the two runs with a real model, the retrospective proposed zero changes (26/12) and one
-  (27/12), based on a false alarm of a metric: there is still no evidence that it detects
-  weaknesses.
+- In the three runs with a real model, the retrospective proposed zero changes (26/12), one
+  (27/12), based on a false alarm of a metric, and one (29/12), based on real signals but with
+  the evidence wrongly attributed, which the person discarded: there is still no evidence that it
+  detects weaknesses.
 - In the retrospective the team sees a summary of its minutes that the system builds, with the
   metrics and the observations, and not the whole conversation or the content of the files it
   proposes to change. That a proposal cites a minutes file that exists does not prove that the
