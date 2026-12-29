@@ -1,3 +1,5 @@
+[Español](README.md) · [English](README.en.md)
+
 <div align="center">
 
 # 🤖 Scrum agéntico
@@ -7,7 +9,7 @@ Conversan por A2A, trabajan sobre un tablero MCP y dejan un acta de cada ceremon
 
 </div>
 
-**Gobierno por diseño para agentes de IA.** Los controles que importan no dependen del modelo: el tablero impone los permisos de cada rol, cada agente prueba su identidad con una clave, una persona aprueba antes de que el equipo comprometa el sprint y decide sobre las mejoras que el equipo propone, el historial detecta si alguien lo alteró, y una Feature con instrucciones maliciosas no cambia el sistema aunque un modelo las obedezca. Esos controles están mapeados a Responsible AI, al NIST AI RMF, al EU AI Act y a las listas de riesgos de OWASP para LLM y agentes, con pruebas automáticas en el CI y las brechas a la vista. Es una autoevaluación, no una certificación: ver la [matriz de gobierno](docs/gobierno-ia.md) y el [mapeo a OWASP](docs/seguridad-owasp.md). <!-- ataques: 2026-12-28_13-23-15 -->En una batería de 48 ataques contra el sistema real, sin modelo, los controles duros frenaron 48 y se escaparon 0<!-- /ataques -->. Determinar el cumplimiento es una decisión humana, de quien audita: este mapeo la informa, no la toma.
+**Gobierno por diseño para agentes de IA.** Los controles que importan no dependen del modelo: el tablero impone los permisos de cada rol, cada agente prueba su identidad con una clave, una persona aprueba antes de que el equipo comprometa el sprint y decide sobre las mejoras que el equipo propone, el historial detecta si alguien lo alteró, y una Feature con instrucciones maliciosas no cambia el sistema aunque un modelo las obedezca. Esos controles están mapeados a Responsible AI, al NIST AI RMF, al EU AI Act y a las listas de riesgos de OWASP para LLM y agentes, con pruebas automáticas en el CI y las brechas a la vista. Es una autoevaluación, no una certificación: ver la [matriz de gobierno](docs/gobierno-ia.md) y el [mapeo a OWASP](docs/seguridad-owasp.md). <!-- ataques: 2026-12-28_13-23-15 -->En una batería de 48 ataques contra el sistema real, sin modelo, no se escapó ninguno: 45 los frenó un control duro con registro y 3 el protocolo, sin registro<!-- /ataques -->. Determinar el cumplimiento es una decisión humana, de quien audita: este mapeo la informa, no la toma.
 
 <div align="center">
 
@@ -62,7 +64,7 @@ Un minuto por paso.
 | **Gobierno · Governance** | Mapeado a Responsible AI, NIST AI RMF 1.0 (con su perfil de IA generativa) y los requisitos de construcción del EU AI Act. Autoevaluación con evidencia por fila y brechas a la vista, verificada en el CI. | Mapped to Responsible AI principles, the NIST AI RMF 1.0 (with its Generative AI Profile) and the EU AI Act build requirements. Self-assessment with evidence for every row and gaps in plain sight, checked in CI. |
 | **Construcción · Built with** | Spec-Driven Development (Spec Kit y Claude Code), Python. | Spec-Driven Development (Spec Kit and Claude Code), Python. |
 | **Alcance · Scope** | Primer kit, hasta el Sprint Planning. Un segundo kit, con las ceremonias restantes, está en preparación. | First kit, up to Sprint Planning. A second kit, with the remaining ceremonies, is in preparation. |
-| **Idioma · Language** | Casi toda la documentación está en español. | Most documentation is in Spanish. |
+| **Idioma · Language** | Casi toda la documentación está en español. Hay versión en inglés del README, de la guía y de los documentos de gobierno y seguridad: [`README.en.md`](README.en.md). | Most documentation is in Spanish. The README, the guide and the governance and security documents also exist in English: [`README.en.md`](README.en.md). |
 
 ---
 
@@ -259,7 +261,7 @@ uv run python -m tablero.admin verificar
 | ⏱️ **Duración** | Una cadena de 3 stories tardó desde unos 13 minutos (corrida base) hasta unos 40 |
 | 📊 **Pedidos al modelo** | Entre unos 210 y 300 con 3 stories (medido: 212 a 255). La retrospectiva suma de 21 a 45 (estimado, sin medir) |
 | 💸 **Costo** | Pensado para planes gratuitos (en las corridas: 500 pedidos por día) |
-| ✅ **Tests** | `uv run pytest` corre la suite completa (2703 tests, unos 17 minutos). `uv run pytest -m "not lento"` corre la rápida (2504 tests, unos 9 minutos). El marcador `lento` se asigna por nombre de archivo en `tests/conftest.py` |
+| ✅ **Tests** | `uv run pytest` corre la suite completa (2765 tests, unos 17 minutos). `uv run pytest -m "not lento"` corre la rápida (2566 tests, unos 9 minutos). El marcador `lento` se asigna por nombre de archivo en `tests/conftest.py` |
 
 📘 La guía [`docs/guia-paso-a-paso.html`](docs/guia-paso-a-paso.html) explica cada pieza y cada comando para quien nunca vio el proyecto.
 
@@ -350,7 +352,10 @@ Lo que sigue forma parte del **segundo kit**, en preparación, que continúa con
 | — | Feature verificada y decisiones trazables (origen de cada decisión, validación del SM, informe para la persona) | Propuesta |
 | — | Segundo sprint con capacity por velocidad | Pendiente (sin número) |
 | — | Integración con Jira | Opcional (sin número) |
-| 011 | Backlog legible y vitrina | Propuesta |
+| 011 | Backlog legible y vitrina | Hecha |
+| 012 | Mapeo a las listas de riesgos de OWASP | Hecha |
+| 013 | Batería de ataques | Hecha |
+| 014 | Versión en inglés | Hecha |
 | — | Interfaz en vivo con AG-UI | Opcional (sin número) |
 
 La mejora de trazabilidad no requiere cambios en el tablero: se resuelve con agendas, instrucciones y una métrica nueva.

@@ -168,4 +168,4 @@ Cada "Parcial" de arriba tiene su fila en `docs/registro-de-riesgos.md`. Los hue
 hacer este mapeo (H1: pedido A2A anónimo, y H4: largo de los textos) están en
 `docs/cambios-validacion.md`. Lo que queda como próximo paso: un escaneo de dependencias en el CI
 (R-15), la verificación del hash de un modelo local (R-19), un contador duro de pedidos al modelo por cadena (R-13) y la comprobación de la identidad del
-servidor del tablero (R-16). La traducción de este documento al inglés queda para una tarea futura.
+servidor del tablero (R-16). La versión en inglés está en `docs/seguridad-owasp.en.md`.

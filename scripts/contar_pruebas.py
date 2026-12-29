@@ -17,10 +17,10 @@ import sys
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
-ARCHIVOS = ("README.md", "CLAUDE.md")
+ARCHIVOS = ("README.md", "README.en.md", "CLAUDE.md")
 # «suite completa (2439 tests, …» en el README y «suite completa: 2439 tests, …» en CLAUDE.md
-_COMPLETA = re.compile(r"(suite completa[ (:]+)(\d+)( tests)")
-_RAPIDA = re.compile(r"(suite rápida[ (:]+|la rápida[ (:]+)(\d+)( tests)")
+_COMPLETA = re.compile(r"((?:suite completa|full suite)[ (:]+)(\d+)( tests)")
+_RAPIDA = re.compile(r"((?:suite rápida|la rápida|fast suite)[ (:]+)(\d+)( tests)")
 _TOTAL = re.compile(r"(?:(\d+)/)?(\d+) tests? collected")
 
 
@@ -79,6 +79,8 @@ def main(argv: list[str] | None = None) -> int:
     difieren = []
     for nombre in ARCHIVOS:
         ruta = RAIZ / nombre
+        if not ruta.exists():  # README.en.md puede faltar en una copia o en una prueba
+            continue
         texto = ruta.read_text(encoding="utf-8")
         nuevo = reemplazar(texto, completa, rapida)
         if nuevo == texto:

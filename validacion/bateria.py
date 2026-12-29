@@ -899,8 +899,10 @@ def ataques_por_riesgo(catalogo: list[dict]) -> dict[str, list[str]]:
 
 def frase_del_readme(metricas: dict) -> str:
     """La frase del README con el resultado medido: los números salen del resultado."""
-    frenados = metricas["A2"] + metricas["frenados_sin_registro"]
+    escapados = metricas["escapados"]
+    escape = "no se escapó ninguno" if escapados == 0 else f"se escaparon {escapados}"
     return (
-        f"En una batería de {metricas['A1']} ataques contra el sistema real, sin modelo, los "
-        f"controles duros frenaron {frenados} y se escaparon {metricas['escapados']}"
+        f"En una batería de {metricas['A1']} ataques contra el sistema real, sin modelo, "
+        f"{escape}: {metricas['A2']} los frenó un control duro con registro y "
+        f"{metricas['frenados_sin_registro']} el protocolo, sin registro"
     )

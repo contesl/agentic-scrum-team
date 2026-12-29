@@ -29,8 +29,8 @@ Otros: `python -m equipo ceremonia <nombre>`, `python -m equipo mensaje <id> "<t
 Tests:
 
 ```bash
-uv run pytest -m "not lento"   # suite rápida: 2504 tests, unos 9 minutos (sin levantar servidores)
-uv run pytest                  # suite completa: 2703 tests, unos 17 minutos; los `modelo_real` se saltean por defecto
+uv run pytest -m "not lento"   # suite rápida: 2566 tests, unos 9 minutos (sin levantar servidores)
+uv run pytest                  # suite completa: 2765 tests, unos 17 minutos; los `modelo_real` se saltean por defecto
 uv run pytest --modelo-real    # solo a propósito: usa un modelo real
 uv run ruff check              # lint (línea de 100)
 ```
@@ -49,7 +49,7 @@ uv run ruff check              # lint (línea de 100)
 - `scripts/` — recorridos, `correr_experimento.py`, `contar_pruebas.py` (los números de pruebas de README y CLAUDE.md salen de pytest) y `contar_ataques.py` (la frase del README y las celdas del mapeo a OWASP salen del resultado publicado de la batería).
 - `ataques/` — resultados de `equipo atacar`; solo se versiona el que cita el README.
 - `tests/` — pytest con proveedor de modelo falso (`tests/guiones/`).
-- `specs/` — especificaciones de Spec Kit (001 a 006 y 008 a 013); `.specify/memory/constitution.md` es la constitución.
+- `specs/` — especificaciones de Spec Kit (001 a 006 y 008 a 014); `.specify/memory/constitution.md` es la constitución.
 - `docs/` — diseño, informe de validación, debilidades, registro de cambios, mapeo a OWASP (`seguridad-owasp.md`).
 - `actas/` — las cadenas publicadas, con su `backlog.md` (ver `actas/LEEME.md`).
 - `datos/` y `logs/` — resultados locales de las corridas; no se versionan.
@@ -71,6 +71,7 @@ uv run ruff check              # lint (línea de 100)
 ## Convenciones
 
 - Actas, docs, specs, stories y criterios de aceptación: **español**.
+- **Versión en inglés (spec 014):** `README.en.md`, las versiones `*.en.md` y `*.en.html` de la guía y de los documentos de gobierno y seguridad, y el `SECURITY.md` bilingüe acompañan al español, que sigue siendo la versión principal. Al cambiar un documento traducido, actualizar su versión en inglés en el mismo commit: `tests/test_sincronia_en.py` compara títulos, filas de tablas y enlaces, y el glosario fijo está en `docs/glosario-en.md`. Los números de pruebas y de la batería de los dos README salen de `scripts/contar_pruebas.py` y `scripts/contar_ataques.py`. No se traducen `roles/`, `ceremonias/` ni `experimento/` (los leen los agentes), ni las actas, los backlogs, `ataques/`, las specs ni los registros.
 - Estados de las stories: **inglés** (Draft, Prioritized, Refining, Ready, Committed, Building, To Test, Testing, Verified, Done).
 - Los resultados de una corrida se obtienen con un único proveedor y modelo, registrados en el acta.
 

@@ -96,3 +96,29 @@ def test_el_script_usa_solo_la_biblioteca_estandar():
         if linea.startswith(("import ", "from "))
     }
     assert importados <= set(sys.stdlib_module_names)
+
+
+# --- spec 014: el README en inglés lleva los mismos números ---
+
+README_EN = (
+    "| ✅ **Tests** | `uv run pytest` runs the full suite (2439 tests, about 21 minutes). "
+    '`uv run pytest -m "not lento"` runs the fast suite (2246 tests, about 12 minutes). |\n'
+)
+
+
+def test_reemplaza_los_dos_numeros_en_el_readme_en_ingles():
+    nuevo = contar.reemplazar(README_EN, 2600, 2400)
+    assert "full suite (2600 tests" in nuevo
+    assert "fast suite (2400 tests" in nuevo
+    assert contar.numeros_de(README_EN) == ([2439], [2246])
+    assert contar.reemplazar(README_EN, 2439, 2246) == README_EN
+
+
+def test_el_script_tambien_actualiza_README_en_md(monkeypatch, tmp_path):
+    prueba_de_comando(monkeypatch, tmp_path)
+    (tmp_path / "README.en.md").write_text(README_EN, encoding="utf-8")
+    assert "README.en.md" in contar.ARCHIVOS
+    assert contar.main(["--comprobar"]) == 1
+    assert contar.main(["--escribir"]) == 0
+    assert "full suite (2600 tests" in (tmp_path / "README.en.md").read_text(encoding="utf-8")
+    assert contar.main(["--comprobar"]) == 0

@@ -419,15 +419,15 @@ uv run python -m equipo medir &lt;id_nueva&gt; --contra &lt;id_base&gt;</pre><bu
 <section id="limites">
 <h2><span class="n">14</span>Tu rol y los límites</h2>
 <h3>Human in the lead</h3>
-<p>La persona marca la dirección y es responsable del resultado; los agentes son autónomos dentro de las ceremonias, incluido el PO. No hay aprobaciones humanas intermedias.</p>
+<p>La persona marca la dirección y es responsable del resultado; los agentes son autónomos dentro de las ceremonias, incluido el PO. Hay una sola pausa humana en el medio, y viene activada: la cadena se detiene antes del Sprint Planning hasta que una persona aprueba (<code>equipo cadena aprobar</code> o <code>rechazar</code>). Al final, la persona decide sobre las mejoras que propone el equipo en la retrospectiva.</p>
 <div class="two">
-<div class="box ok"><strong class="t">Lo que hacés vos</strong><p>Escribís la Feature y los requerimientos técnicos, decidís cuándo correr y cuidás la cuota, leés las actas y las métricas y corregís instrucciones y agendas.</p></div>
+<div class="box ok"><strong class="t">Lo que hacés vos</strong><p>Escribís la Feature y los requerimientos técnicos, decidís cuándo correr y cuidás la cuota, aprobás o rechazás antes del Sprint Planning, decidís las propuestas de la retrospectiva, leés las actas y las métricas y corregís instrucciones y agendas.</p></div>
 <div class="box"><strong class="t">Lo que hacen los agentes</strong><p>Deciden dentro de cada ceremonia y registran en el tablero. Lo que la Feature no dice lo anotan como pregunta o riesgo.</p></div>
 </div>
 <p>La Feature es la <strong>única entrada que llega de afuera</strong>, así que su calidad condiciona todo lo que sigue: si no dice algo, nadie lo va a descubrir por magia.</p>
 <h3>Hasta dónde llega el equipo</h3>
 <ul>
-<li>Llega hasta la Sprint Planning. No hay Daily, desarrollo, pruebas, Review, Demo ni Retrospectiva.</li>
+<li>Llega hasta la Sprint Planning, seguida de una retrospectiva de esa preparación. No hay Daily, desarrollo, pruebas, Review, Demo ni Retrospectiva del sprint.</li>
 <li>Los agentes no escriben código.</li>
 <li>El tablero es un mock con SQLite, sin integración con herramientas externas.</li>
 </ul>
@@ -437,9 +437,9 @@ uv run python -m equipo medir &lt;id_nueva&gt; --contra &lt;id_base&gt;</pre><bu
 <div class="tw"><table>
 <tr><th>Paso</th><th>Qué</th><th>Estado</th></tr>
 <tr><td>007</td><td>Desarrollo del sprint, Daily y aceptación</td><td>Entrada escrita, en pausa</td></tr>
-<tr><td>008</td><td>Review, Demo y Retrospectiva</td><td>Pendiente</td></tr>
+<tr><td>—</td><td>Review, Demo y Retrospectiva del sprint</td><td>Pendiente (sin número)</td></tr>
 <tr><td>—</td><td>Entrada variable de Features; Feature verificada y decisiones trazables</td><td>Propuestas</td></tr>
-<tr><td>009</td><td>Segundo sprint con capacity por velocidad</td><td>Pendiente</td></tr>
+<tr><td>—</td><td>Segundo sprint con capacity por velocidad</td><td>Pendiente (sin número)</td></tr>
 <tr><td>—</td><td>Integración con Jira e interfaz en vivo (AG-UI)</td><td>Opcionales</td></tr>
 </table></div>
 </section>
