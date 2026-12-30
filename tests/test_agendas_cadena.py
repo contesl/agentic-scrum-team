@@ -217,7 +217,7 @@ def test_retrospectiva_real():
     assert agenda.titulo == "Retrospectiva de la preparación"
     assert agenda.facilitador == "sm" and agenda.participantes == todos
     assert agenda.criterio_entrada.features is True
-    assert agenda.contexto == ("resumen", "metricas", "observaciones", "archivos")
+    assert agenda.contexto == ("resumen", "metricas", "observaciones", "detalle", "archivos")
     assert agenda.max_turnos == 22 and agenda.max_propuestas == 3
     assert resumen_pasos(agenda) == [
         ("Qué salió bien", "ronda_independiente", "sm", todos, None),
@@ -238,5 +238,6 @@ def test_retrospectiva_no_deja_pasar_cuando_hay_evidencia():
         assert "no reemplaza las metas de equipo medir" in pasos[nombre]
         assert "fuera de su meta" not in pasos[nombre]
     assert "al menos una cosa que no salió bien" in pasos["Qué no salió bien"]
-    assert "M4b es mayor que 0" in pasos["Acciones"]
-    assert "al menos una propuesta" in pasos["Acciones"]
+    assert "M4, M4b, M5, M7 o M8 por encima de 0" in pasos["Acciones"]
+    # spec 015: recorre el detalle en orden, hasta tres, y al menos la más importante
+    assert "al menos la más importante en propuesta" in pasos["Acciones"]

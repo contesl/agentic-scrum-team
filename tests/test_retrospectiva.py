@@ -181,6 +181,7 @@ def test_una_propuesta_completa():
         "id": "P1",
         "problema": "Las consultas se repiten.",
         "evidencia": ["E3", "M2"],
+        "evidencia_principal": "",
         "cambio": "Agregar que se consulte una sola vez.",
         "archivo": "roles/po/instrucciones.md",
         "seccion": "Prioridades",

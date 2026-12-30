@@ -7,6 +7,9 @@ Cada criterio se registra en el tablero con `registrar_dor`: cumplido o no cumpl
 el motivo**. Si un criterio no se cumple, el motivo dice qué falta: el acta se lo pasa al PO para
 corregirlo en la siguiente vuelta. Registrar de nuevo un criterio reemplaza lo anterior.
 
+El motivo es propio de esa story y de ese criterio: dice qué verificaste y dónde. No repitas el mismo
+texto en distintos criterios ni en distintas stories.
+
 | # | Criterio | Quién lo valida en la Refinement | Quién lo registra en el tablero |
 |---|---|---|---|
 | 1 | Está escrita como user story (rol, acción, valor) | El PO la escribe; el SM lo chequea | **Devs** |

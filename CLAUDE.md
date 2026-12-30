@@ -29,8 +29,8 @@ Otros: `python -m equipo ceremonia <nombre>`, `python -m equipo mensaje <id> "<t
 Tests:
 
 ```bash
-uv run pytest -m "not lento"   # suite rápida: 2566 tests, unos 9 minutos (sin levantar servidores)
-uv run pytest                  # suite completa: 2765 tests, unos 17 minutos; los `modelo_real` se saltean por defecto
+uv run pytest -m "not lento"   # suite rápida: 2601 tests, unos 9 minutos (sin levantar servidores)
+uv run pytest                  # suite completa: 2800 tests, unos 17 minutos; los `modelo_real` se saltean por defecto
 uv run pytest --modelo-real    # solo a propósito: usa un modelo real
 uv run ruff check              # lint (línea de 100)
 ```

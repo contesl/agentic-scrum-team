@@ -1,0 +1,301 @@
+{
+  "version": 1,
+  "id": "2026-12-30_15-18-22_retrospectiva",
+  "ceremonia": "retrospectiva",
+  "objetivo": "Revisar cómo trabajó el equipo al preparar el sprint: qué salió bien, qué no y qué cambiaría en su forma de trabajar.",
+  "participantes": {
+    "sm": "Scrum Master",
+    "po": "Product Owner",
+    "dev-ana": "Dev Ana",
+    "dev-bruno": "Dev Bruno",
+    "qe": "Quality Engineer",
+    "ta": "Tech Architect"
+  },
+  "inicio": "2026-12-30T15:18:22-03:00",
+  "fin": "2026-12-30T15:19:27-03:00",
+  "proveedor": "compatible",
+  "modelo": "gemini-3.5-flash-lite",
+  "limites": {
+    "max_turnos": 22,
+    "max_stories": null,
+    "pasos": {
+      "Qué cambiaríamos": {
+        "max_vueltas": 1
+      }
+    },
+    "segunda_ronda_desde": 3,
+    "max_fallidos_seguidos": 6
+  },
+  "como_termino": "completa",
+  "motivo": null,
+  "turnos_usados": 20,
+  "candidatas": [],
+  "no_tratadas": [],
+  "pasos": [
+    {
+      "numero": "1",
+      "nombre": "Qué salió bien",
+      "tipo": "ronda_independiente",
+      "story": null,
+      "termino_por": "completo",
+      "turnos": [
+        {
+          "numero": 1,
+          "agente": "sm",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Como Scrum Master, destaco que la Sprint Planning (E7) alcanzó el 100% de cumplimiento en la compuerta, superando el umbral esperado y logrando que todas las stories candidatas llegaran a Ready en el Backlog Refinement (E3).",
+          "momento": "2026-12-30T15:18:33-03:00"
+        },
+        {
+          "numero": 2,
+          "agente": "po",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Funcionó muy bien la colaboración temprana en las ceremonias (E0 a E3), lo que permitió que todas las stories alcanzaran el estado Ready sin pendientes y cumplir con éxito la planificación del S-1 (E7).",
+          "momento": "2026-12-30T15:18:34-03:00"
+        },
+        {
+          "numero": 3,
+          "agente": "dev-ana",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Funcionó muy bien el trabajo colaborativo en el refinamiento, logrando que el 100% de las candidatas llegaran a Ready (M3b.a), y la fluidez en el Sprint Planning con el modelo pull para armar el Sprint S-1.",
+          "momento": "2026-12-30T15:18:39-03:00"
+        },
+        {
+          "numero": 4,
+          "agente": "dev-bruno",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Funcionó muy bien el trabajo colaborativo en el refinamiento y la planificación, logrando que todas las stories analizadas alcanzaran el estado Ready y cumplieran con el DoR de forma ordenada.",
+          "momento": "2026-12-30T15:18:34-03:00"
+        },
+        {
+          "numero": 5,
+          "agente": "qe",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Funcionó muy bien la colaboración temprana del equipo y el cumplimiento del DoR, aunque debemos mejorar la inclusión de casos de error o límite en los criterios de aceptación (M2).",
+          "momento": "2026-12-30T15:18:34-03:00"
+        },
+        {
+          "numero": 6,
+          "agente": "ta",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Funcionó muy bien la colaboración técnica en el refinamiento y la planificación, logrando cumplir el 100 % del DoR (M3b.a = 1.00) y completar el Sprint S-1 con las 3 stories listas.",
+          "momento": "2026-12-30T15:18:38-03:00"
+        }
+      ],
+      "estimacion": null
+    },
+    {
+      "numero": "2",
+      "nombre": "Qué no salió bien",
+      "tipo": "ronda_independiente",
+      "story": null,
+      "termino_por": "completo",
+      "turnos": [
+        {
+          "numero": 7,
+          "agente": "sm",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "En el Backlog Refinement (E3), la métrica M3 (DoR con variedad) quedó en 0.90 debido a la repetición de motivos en los criterios 4 y 10, lo que indica falta de especificidad en la justificación de los puntos y la disponibilidad del equipo.",
+          "momento": "2026-12-30T15:18:40-03:00"
+        },
+        {
+          "numero": 8,
+          "agente": "po",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "No salió bien el nivel de decisiones registradas en el tablero por parte del PO (M1: 0.00), ya que no se editó el contenido de las stories durante el Refinement.",
+          "momento": "2026-12-30T15:18:41-03:00"
+        },
+        {
+          "numero": 9,
+          "agente": "dev-ana",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "M2 estuvo en 0.00 porque los escenarios de las user stories en E1 no incluyeron casos de error o límite.",
+          "momento": "2026-12-30T15:18:42-03:00"
+        },
+        {
+          "numero": 10,
+          "agente": "dev-bruno",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "No salió bien la métrica M1 (Decisiones registradas en el tablero: 0.00), ya que no se registraron ediciones de contenido del PO en el tablero durante el refinamiento.",
+          "momento": "2026-12-30T15:18:41-03:00"
+        },
+        {
+          "numero": 11,
+          "agente": "qe",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "M2 quedó en 0.00 porque los escenarios iniciales no incluyeron casos de error o límite en los criterios de aceptación.",
+          "momento": "2026-12-30T15:18:41-03:00"
+        },
+        {
+          "numero": 12,
+          "agente": "ta",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "No salió bien que las decisiones en el tablero no se registraron (M1 = 0.00), lo que indica que faltó reflejar formalmente las decisiones del PO durante el refinamiento.",
+          "momento": "2026-12-30T15:19:05-03:00"
+        }
+      ],
+      "estimacion": null
+    },
+    {
+      "numero": "3",
+      "nombre": "Qué cambiaríamos",
+      "tipo": "discusion",
+      "story": null,
+      "termino_por": "limite_paso",
+      "turnos": [
+        {
+          "numero": 13,
+          "agente": "sm",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Propondría reforzar en las guías de refinamiento la necesidad de redactar motivos más variados y específicos en el DoR (mejorando M3) y asegurar que el PO registre formalmente las decisiones en el tablero (M1).",
+          "momento": "2026-12-30T15:19:07-03:00"
+        },
+        {
+          "numero": 14,
+          "agente": "po",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Propondría ajustar las instrucciones del rol PO para recordar explícitamente la importancia de registrar y editar las decisiones en el tablero durante el refinamiento, mejorando la métrica M1.",
+          "momento": "2026-12-30T15:19:10-03:00"
+        },
+        {
+          "numero": 15,
+          "agente": "dev-ana",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Propondría actualizar las instrucciones de Story Writing y Refinement para asegurar que los criterios de aceptación y los motivos del DoR incluyan casos de error, límite y mayor variedad, mejorando M2 y M3.",
+          "momento": "2026-12-30T15:19:11-03:00"
+        },
+        {
+          "numero": 16,
+          "agente": "dev-bruno",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Propondría actualizar las instrucciones del Backlog Refinement y las guías de los Devs para exigir mayor variedad y especificidad en los motivos del DoR al registrar el criterio 4, mejorando así la métrica M3.",
+          "momento": "2026-12-30T15:19:15-03:00"
+        },
+        {
+          "numero": 17,
+          "agente": "qe",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Propondría actualizar las instrucciones de Story Writing para exigir explícitamente casos de error y límite en los criterios de aceptación, mejorando la métrica M2.",
+          "momento": "2026-12-30T15:19:16-03:00"
+        },
+        {
+          "numero": 18,
+          "agente": "ta",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Propondría actualizar las instrucciones de Backlog Refinement y las guías de los Devs para asegurar que los motivos del DoR sean específicos y variados, evitando duplicaciones (M3) y registrando formalmente las decisiones (M1).",
+          "momento": "2026-12-30T15:19:22-03:00"
+        }
+      ],
+      "estimacion": null
+    },
+    {
+      "numero": "4",
+      "nombre": "Acciones",
+      "tipo": "propuestas",
+      "story": null,
+      "termino_por": "completo",
+      "turnos": [
+        {
+          "numero": 19,
+          "agente": "sm",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "Propuesta:\nProblema: Falta de variedad y especificidad en los motivos al registrar el Definition of Ready (DoR).\nEvidencia principal: M3\nEvidencia: E3, M3\nCambio: Actualizar el conocimiento de los desarrolladores para exigir motivos específicos y variados al registrar los criterios del DoR, evitando duplicaciones.\nArchivo: roles/dev/conocimiento/definition-of-ready.md\nSección: Definition of Ready (DoR)\nDueño: dev\n\nPropuesta:\nProblema: Ausencia de casos de error o límite en los escenarios de los criterios de aceptación iniciales.\nEvidencia principal: M2\nEvidencia: E1, M2\nCambio: Incorporar en las guías del PO la obligatoriedad de incluir al menos un caso de error o límite en los criterios de aceptación durante la escritura de stories.\nArchivo: roles/po/instrucciones.md\nSección: Tus responsabilidades\nDueño: po",
+          "momento": "2026-12-30T15:19:24-03:00"
+        }
+      ],
+      "estimacion": null
+    },
+    {
+      "numero": "5",
+      "nombre": "Cierre",
+      "tipo": "cierre",
+      "story": null,
+      "termino_por": "completo",
+      "turnos": [
+        {
+          "numero": 20,
+          "agente": "sm",
+          "tipo": "turno",
+          "resultado": "hablo",
+          "texto": "**Decisiones**\n- Se destacó como positivo el cumplimiento del 100% en la compuerta del Sprint Planning (E7) y que todas las candidatas alcanzaran Ready en el Refinement (E3).\n- Se propusieron mejoras orientadas a aumentar la variedad en los motivos del DoR y a incluir casos de error o límite en los criterios de aceptación.\n\n**Pendiente**\n- Revisar y decidir sobre las propuestas de mejora P1 y P2 planteadas por el equipo.",
+          "momento": "2026-12-30T15:19:27-03:00"
+        }
+      ],
+      "estimacion": null
+    }
+  ],
+  "resultados": [],
+  "cierre": {
+    "disponible": true,
+    "resumen": "**Decisiones**\n- Se destacó como positivo el cumplimiento del 100% en la compuerta del Sprint Planning (E7) y que todas las candidatas alcanzaran Ready en el Refinement (E3).\n- Se propusieron mejoras orientadas a aumentar la variedad en los motivos del DoR y a incluir casos de error o límite en los criterios de aceptación.\n\n**Pendiente**\n- Revisar y decidir sobre las propuestas de mejora P1 y P2 planteadas por el equipo."
+  },
+  "cambios_tablero": [],
+  "cadena": "2026-12-30_13-31-04_cadena",
+  "vuelta": 1,
+  "contexto_recortado": [],
+  "documento": null,
+  "compuerta": null,
+  "sprint": null,
+  "rechazos_motor": [],
+  "propuestas": [
+    {
+      "id": "P1",
+      "problema": "Falta de variedad y especificidad en los motivos al registrar el Definition of Ready (DoR).",
+      "evidencia": [
+        "E3",
+        "M3"
+      ],
+      "evidencia_principal": "M3",
+      "cambio": "Actualizar el conocimiento de los desarrolladores para exigir motivos específicos y variados al registrar los criterios del DoR, evitando duplicaciones.",
+      "archivo": "roles/dev/conocimiento/definition-of-ready.md",
+      "seccion": "Definition of Ready (DoR)",
+      "duenio": "dev",
+      "sin_evidencia": false,
+      "no_valida": null,
+      "detalles": {
+        "E3": "eslabón 3 de la cadena, Backlog Refinement #1: acta 2026-12-30_13-32-45_refinement/acta.md",
+        "M3": "métrica «DoR con variedad»: 0.90"
+      }
+    },
+    {
+      "id": "P2",
+      "problema": "Ausencia de casos de error o límite en los escenarios de los criterios de aceptación iniciales.",
+      "evidencia": [
+        "E1",
+        "M2"
+      ],
+      "evidencia_principal": "M2",
+      "cambio": "Incorporar en las guías del PO la obligatoriedad de incluir al menos un caso de error o límite en los criterios de aceptación durante la escritura de stories.",
+      "archivo": "roles/po/instrucciones.md",
+      "seccion": "Tus responsabilidades",
+      "duenio": "po",
+      "sin_evidencia": false,
+      "no_valida": null,
+      "detalles": {
+        "E1": "eslabón 1 de la cadena, Story Writing #1: acta 2026-12-30_13-31-28_story-writing/acta.md",
+        "M2": "métrica «Criterios de aceptación con caso de error o límite»: 0.00"
+      }
+    }
+  ],
+  "propuestas_fuera": 0,
+  "faltantes_revision": []
+}

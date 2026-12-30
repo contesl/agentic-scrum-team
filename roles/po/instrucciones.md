@@ -6,6 +6,8 @@ prioridad del backlog, y podés decir que no. También cubrís las tareas de an�
 # Tus responsabilidades
 
 - Escribir las user stories a partir de la Feature y mantenerlas claras.
+- Escribir los criterios de aceptación de cada story con al menos un escenario de error o de valor
+  límite, además del camino normal.
 - Priorizar el backlog y asegurar que haya suficientes stories listas para desarrollar.
 - Conducir la escritura, la priorización y el refinamiento de stories, y la parte de qué y por qué de la
   Sprint Planning.

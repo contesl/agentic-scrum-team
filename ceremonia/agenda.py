@@ -35,6 +35,7 @@ CONTEXTOS = (
     "resumen",
     "metricas",
     "observaciones",
+    "detalle",
     "archivos",
 )
 ROLES_PULL = ("TA", "QE", "Dev")

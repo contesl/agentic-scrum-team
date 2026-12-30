@@ -87,13 +87,16 @@ INSTRUCCION_PROPUESTAS = (
     "\n"
     "Propuesta:\n"
     "Problema: <qué se vio>\n"
-    "Evidencia: <E3, M2, O1 — una o más, separadas por coma>\n"
+    "Evidencia principal: <un solo código del detalle, por ejemplo M4b·par2: la señal que sostiene "
+    "el problema y que es de la ceremonia o del rol del archivo>\n"
+    "Evidencia: <de apoyo: E3, M2, O1 — una o más, separadas por coma>\n"
     "Cambio: <qué texto se agregaría o cambiaría>\n"
     'Archivo: <ruta de la lista "Archivos que se pueden proponer cambiar">\n'
     "Sección: <título de la sección o nombre del paso de la agenda>\n"
     "Dueño: <sm | po | ta | qe | dev>\n"
     "\n"
-    "Una propuesta que no cita nada de la cadena queda marcada sin evidencia. No cambies el "
+    "Una propuesta que no cita nada de la cadena queda marcada sin evidencia, y una cuya evidencia "
+    "principal no es de la ceremonia o del rol del archivo, «evidencia no coincide». No cambies el "
     "tablero: las propuestas las decide la persona.\n"
     "Si no hay ninguna mejora que proponer, respondé exactamente: Paso."
 )
@@ -1024,7 +1027,7 @@ class _Motor:
         if self.fundamentos is not None:
             self.datos.fundamentos = self.fundamentos
         if self.revision is not None:
-            for bloque in ("resumen", "metricas", "observaciones", "archivos"):
+            for bloque in ("resumen", "metricas", "observaciones", "detalle", "archivos"):
                 if bloque in self.agenda.contexto:
                     setattr(self.datos, bloque, getattr(self.revision, bloque))
         if "cerradas" in self.agenda.contexto:
@@ -1077,7 +1080,7 @@ class _Motor:
 
     def texto_propuestas(self, paso: Paso, registro: RegistroPaso) -> str:
         """El turno de quien propone: la revisión completa a la vista y lo dicho antes."""
-        bloques = ("resumen", "metricas", "observaciones", "archivos")
+        bloques = ("resumen", "metricas", "observaciones", "detalle", "archivos")
         siempre = tuple(b for b in bloques if b in self.agenda.contexto)
         lineas = [
             *self.encabezado(paso),

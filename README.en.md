@@ -163,7 +163,7 @@ uv run python -m equipo propuestas aprobar <chain_id> P1
 uv run python -m equipo propuestas descartar <chain_id> P2 "<reason>"
 ```
 
-It is a retrospective **of the preparation**, not of the sprint: the team does not yet build or hold a Review. In its three runs with a real model the team proposed zero changes (26/12), one (27/12) and one (29/12). The 27/12 proposal rested on a false alarm of a metric; the 29/12 one rested on real signals, but it attributed the evidence wrongly and a person discarded it: the ceremony works, but it has not yet shown that it detects weaknesses ([report](docs/informe-validacion.md), in Spanish). To turn it off, comment out its line in [`ceremonias/cadena.yaml`](ceremonias/cadena.yaml).
+It is a retrospective **of the preparation**, not of the sprint: the team does not yet build or hold a Review. In its four runs with a real model the team proposed zero changes (26/12), one (27/12), one (29/12) and two (30/12). The 27/12 proposal rested on a false alarm of a metric; the 29/12 one rested on real signals, but it attributed the evidence wrongly and a person discarded it. In the 30/12 run, the first with spec 015 (signal detail and evidence check), both proposals had matching evidence and a person approved them, but neither matches a known weakness with evidence from the minutes (M9.a = 0), neither cited the strongest signal (M1 = 0), and M1 and M2 got worse in that run, for a cause that is not in the spec: the ceremony proposes better grounded changes, but it has not yet shown that it detects weaknesses ([report](docs/informe-validacion.md), in Spanish). To turn it off, comment out its line in [`ceremonias/cadena.yaml`](ceremonias/cadena.yaml).
 
 ## 🏗️ Architecture
 
@@ -269,7 +269,7 @@ uv run python -m tablero.admin verificar
 | ⏱️ **Duration** | A chain of 3 stories took from about 13 minutes (baseline run) up to about 40 |
 | 📊 **Model requests** | Between about 210 and 300 with 3 stories (measured: 212 to 255). The retrospective adds 21 to 45 (estimated, not measured) |
 | 💸 **Cost** | Meant for free plans (in the runs: 500 requests per day) |
-| ✅ **Tests** | `uv run pytest` runs the full suite (2765 tests, about 17 minutes). `uv run pytest -m "not lento"` runs the fast suite (2566 tests, about 9 minutes). The `lento` marker (slow) is assigned by file name in `tests/conftest.py` |
+| ✅ **Tests** | `uv run pytest` runs the full suite (2800 tests, about 17 minutes). `uv run pytest -m "not lento"` runs the fast suite (2601 tests, about 9 minutes). The `lento` marker (slow) is assigned by file name in `tests/conftest.py` |
 
 📘 The guide [`docs/guia-paso-a-paso.en.html`](docs/guia-paso-a-paso.en.html) explains each piece and each command for someone who has never seen the project.
 
@@ -277,14 +277,14 @@ uv run python -m tablero.admin verificar
 
 **In one sentence:** the corrections to instructions and agendas made the team follow the process stably; what still swings between runs depends on the model.
 
-It measures the *how*, not the *what*: whether the team decides, verifies and talks before recording, not whether the stories are good. There are ten complete runs between 06/12 and 29/12 (seven of the preparation and three with a retrospective), with the same model (`gemini-3.5-flash-lite`, free plan) and the same Feature. The metrics are computed by `equipo medir` reading only the minutes, without using the model again.
+It measures the *how*, not the *what*: whether the team decides, verifies and talks before recording, not whether the stories are good. There are eleven complete runs between 06/12 and 30/12 (seven of the preparation and four with a retrospective), with the same model (`gemini-3.5-flash-lite`, free plan) and the same Feature. The metrics are computed by `equipo medir` reading only the minutes, without using the model again.
 
 Of **21 weaknesses** identified: 11 were corrected, 7 improved, 2 unchanged because of the model's limits, 1 was not a defect and **none got worse**.
 
 **Known limits (what still depends on the model):**
 - The Definition of Ready review is done and recorded in every run, but it is still not very demanding: the agents take the criteria as met and never mark one as "not met".
 - Two metrics vary between runs with the same instructions: the decisions recorded and the error cases. It is the variability of a language model. That is why the process is measured over several runs, and the system's controls (per-role permissions, gate, human approval) do not depend on the model.
-- Ten runs with a single model are enough to see trends, not firm averages. Several metrics are approximations by words.
+- Eleven runs with a single model are enough to see trends, not firm averages. Several metrics are approximations by words.
 
 Run-by-run table and detail: [`docs/informe-validacion.md`](docs/informe-validacion.md) and [`docs/debilidades-agentes.md`](docs/debilidades-agentes.md) (both in Spanish).
 

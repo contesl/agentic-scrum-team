@@ -25,7 +25,7 @@ from ceremonia.acta import (
 )
 from ceremonia.huellas import CADENA_JSON, DECISIONES
 from validacion.lector import ErrorMedicion, leer_cadena, validar_id
-from validacion.metricas import medir
+from validacion.metricas import medir, turno_de_escritura
 
 PATRONES_DE_ARCHIVOS = (
     "roles/*/instrucciones.md",
@@ -49,6 +49,9 @@ class Revision:
     metricas: str = ""
     observaciones: str = ""
     archivos: str = ""
+    detalle: str = ""  # spec 015: dónde está cada señal, con su referencia precisa
+    ubicaciones: dict[str, "Ubicacion"] = field(default_factory=dict)  # código → dónde está
+    omitidas: list[str] = field(default_factory=list)  # señales que no entraron en el tope
     referencias: set[str] = field(default_factory=set)  # E<n>, ids de métrica y O<n>
     rutas: set[str] = field(default_factory=set)  # archivos que se pueden proponer cambiar
     faltantes: list[str] = field(default_factory=list)  # lo que no se pudo armar
@@ -154,9 +157,13 @@ def armar_revision(
     revision = Revision()
     _resumen(cadena_json, actas, revision)
     con_valor = [m for m in metricas if m.valor is not None and not m.id.startswith("M9")]
-    revision.metricas = "\n".join(f"{m.id} — {m.nombre}: {m.valor}" for m in con_valor)
+    revision.metricas = "\n".join(
+        f"{m.id} — {m.nombre}: {valor_redondeado(m.valor)}" for m in con_valor
+    )
     revision.referencias |= {m.id for m in con_valor}
-    revision.detalles |= {m.id: f"métrica «{m.nombre}»: {m.valor}" for m in con_valor}
+    revision.detalles |= {
+        m.id: f"métrica «{m.nombre}»: {valor_redondeado(m.valor)}" for m in con_valor
+    }
     if observaciones is None:
         revision.faltantes.append("observaciones del resultado")
     else:
@@ -166,6 +173,12 @@ def armar_revision(
         revision.detalles |= {
             f"O{n}": f"observación: {texto}" for n, texto in enumerate(observaciones, start=1)
         }
+    try:
+        _detalle(cadena_json, actas, metricas, observaciones, revision)
+    except Exception as error:  # un acta con un formato inesperado: la ceremonia corre igual
+        revision.detalle = ""
+        revision.ubicaciones.clear()
+        revision.faltantes.append(f"detalle de las señales ({error})")
     _archivos(raiz, revision)
     return revision
 
@@ -198,6 +211,262 @@ def revision_de_cadena(raiz: Path, id_cadena: str, observaciones: list[str] | No
     return revision
 
 
+# --- el detalle de las señales y dónde está cada una (spec 015) ---
+
+MAXIMO_DETALLE = 6000
+MAXIMO_REGISTRO = 160
+# Métricas que pasan el umbral de la retrospectiva (agenda): por debajo de 1 o por encima de 0.
+_DEBAJO_DE_1 = ("M1", "M2", "M3", "M3b", "M6")
+_ENCIMA_DE_0 = ("M4", "M4b", "M5", "M7", "M8")
+_REFERENCIA_PAR = re.compile(r"[-_. ·]?par(\d+)", re.I)
+
+
+@dataclass
+class Ubicacion:
+    """Dónde está una señal: los eslabones a los que se atribuye y quiénes intervinieron."""
+
+    codigo: str
+    eslabones: tuple[int, ...]
+    ceremonias: frozenset[str]
+    roles: frozenset[str]
+
+
+def rol_de(agente: str) -> str:
+    """`dev-ana` y `dev-bruno` son del rol `dev`; el resto, su propio id."""
+    return agente.split("-")[0]
+
+
+def _sobre_el_umbral(metrica) -> bool:
+    if metrica.valor is None or metrica.id.startswith("M9"):
+        return False
+    base = metrica.id.split(".")[0]
+    if base in _DEBAJO_DE_1:
+        return metrica.valor < 1
+    return base in _ENCIMA_DE_0 and metrica.valor > 0
+
+
+def _turnos(acta: dict) -> list[dict]:
+    return sorted(
+        (t for paso in acta.get("pasos") or [] for t in paso.get("turnos") or [] if "numero" in t),
+        key=lambda t: t["numero"],
+    )
+
+
+def _registros_de(cadena_json: dict, actas: dict) -> dict[str, dict]:
+    """id de registro (R-n) → eslabón, story, agente, turno y texto, desde las actas."""
+    encontrados: dict[str, dict] = {}
+    for eslabon in cadena_json.get("eslabones") or []:
+        acta = actas.get((eslabon.get("corridas") or [None])[-1])
+        if acta is None or "numero" not in eslabon:
+            continue
+        for entrada in acta.get("cambios_tablero") or []:
+            if entrada.get("accion") != "crear_registro" or entrada.get("resultado") != "aceptado":
+                continue
+            campo = next(
+                (c.get("campo") or "" for c in entrada.get("cambios") or [] if c.get("campo")), ""
+            )
+            if not campo.startswith("registro "):
+                continue
+            agente = entrada.get("agente") or ""
+            encontrados[campo.split()[-1]] = {
+                "eslabon": eslabon["numero"],
+                "story": entrada.get("elemento"),
+                "agente": agente,
+                "turno": turno_de_escritura(acta, agente, entrada.get("momento")),
+                "texto": (entrada.get("pedido") or {}).get("descripcion") or "",
+            }
+    return encontrados
+
+
+def _corto(texto: str, maximo: int) -> str:
+    texto = " ".join(str(texto).split())
+    return texto if len(texto) <= maximo else texto[: maximo - 1].rstrip() + "…"
+
+
+def _titulo_de(eslabones: dict[int, dict], numero: int) -> str:
+    eslabon = eslabones.get(numero) or {}
+    return eslabon.get("titulo") or eslabon.get("ceremonia") or "?"
+
+
+def _roles_en(eslabones: list[int], por_numero: dict[int, dict], actas: dict) -> frozenset[str]:
+    roles: set[str] = set()
+    for numero in eslabones:
+        acta = actas.get(((por_numero.get(numero) or {}).get("corridas") or [None])[-1])
+        if acta is None:
+            continue
+        roles |= {rol_de(t["agente"]) for t in _turnos(acta) if t.get("agente")}
+        roles |= {rol_de(c["agente"]) for c in acta.get("cambios_tablero") or [] if c.get("agente")}
+    return frozenset(roles)
+
+
+def _eslabones_de(ceremonias: tuple[str, ...], por_numero: dict[int, dict]) -> list[int]:
+    return sorted(n for n, e in por_numero.items() if e.get("ceremonia") in ceremonias)
+
+
+def _ubicar(codigo, eslabones, por_numero, actas, roles=None) -> Ubicacion:
+    eslabones = sorted(set(eslabones))
+    return Ubicacion(
+        codigo=codigo,
+        eslabones=tuple(eslabones),
+        ceremonias=frozenset(por_numero[n]["ceremonia"] for n in eslabones if n in por_numero),
+        roles=roles if roles is not None else _roles_en(eslabones, por_numero, actas),
+    )
+
+
+def _bloque_de_pares(metrica, registros, por_numero, actas, revision) -> list[str]:
+    """Una señal por par de M4 o M4b. Un par que cruza eslabones se atribuye al del registro
+    posterior, que es donde se creó el duplicado (research R3)."""
+    lineas: list[str] = []
+    todos: list[int] = []
+    de_los_pares: set[str] = set()
+    for k, par in enumerate((metrica.detalle or {}).get("pares") or [], start=1):
+        codigo = f"{metrica.id}·par{k}"
+        ids = par.get("registros") or []
+        numeros = par.get("ceremonias") or []
+        if len(numeros) != 2:
+            continue
+        atribuido = max(numeros)
+        todos.append(atribuido)
+        roles = frozenset(
+            rol_de(registros[i]["agente"]) for i in ids if i in registros and registros[i]["agente"]
+        )
+        de_los_pares |= roles
+        revision.ubicaciones[codigo] = _ubicar(
+            codigo, [atribuido], por_numero, actas, roles or None
+        )
+        partes = []
+        for i, n in zip(ids, numeros, strict=False):
+            dato = registros.get(i) or {}
+            turno = f", turno {dato['turno']} ({dato['agente']})" if dato.get("turno") else ""
+            partes.append(f"{i} (eslabón {n}, {_titulo_de(por_numero, n)}{turno})")
+        similitud = valor_redondeado(par.get("similitud"))
+        referencia = (
+            f"{codigo}: {' y '.join(partes)}, {par.get('story')}, similitud {similitud}."
+            f" Se atribuye al eslabón {atribuido} ({_titulo_de(por_numero, atribuido)})"
+            + (", el del registro posterior." if numeros[0] != numeros[1] else ".")
+        )
+        revision.referencias.add(normalizar_referencia(codigo))
+        revision.detalles[normalizar_referencia(codigo)] = f"par de registros {' y '.join(ids)}"
+        lineas.append("  " + referencia)
+        for i in ids:
+            if i in registros:
+                lineas.append(f"    {i}: «{_corto(registros[i]['texto'], MAXIMO_REGISTRO)}»")
+    if todos:
+        revision.ubicaciones[metrica.id] = _ubicar(
+            metrica.id, todos, por_numero, actas, frozenset(de_los_pares) or None
+        )
+    return lineas
+
+
+def valor_redondeado(valor) -> str:
+    """Los valores con decimales, a dos; los enteros, como vienen."""
+    return f"{valor:.2f}" if isinstance(valor, float) else str(valor)
+
+
+def _linea_de_lugar(lugar: dict, por_numero: dict[int, dict]) -> str:
+    """Un lugar que informó la métrica: qué pasó y dónde (eslabón, story, turno, registro)."""
+    donde = []
+    if lugar.get("eslabon") is not None:
+        donde.append(f"eslabón {lugar['eslabon']} ({_titulo_de(por_numero, lugar['eslabon'])})")
+    if lugar.get("story"):
+        donde.append(str(lugar["story"]))
+    if lugar.get("turno") is not None:
+        agente = f" ({lugar['agente']})" if lugar.get("agente") else ""
+        donde.append(f"turno {lugar['turno']}{agente}")
+    elif lugar.get("agente"):
+        donde.append(str(lugar["agente"]))
+    if lugar.get("registro"):
+        donde.append(f"registro {lugar['registro']}")
+    return f"  - {lugar['que']} — {', '.join(donde) or 'sin lugar'}"
+
+
+def _bloque_de_metrica(metrica, registros, por_numero, actas, revision) -> list[str]:
+    cabecera = f"{metrica.id} — {metrica.nombre}: {valor_redondeado(metrica.valor)}"
+    detalle = metrica.detalle or {}
+    if detalle.get("pares"):
+        return [cabecera, *_bloque_de_pares(metrica, registros, por_numero, actas, revision)]
+    lugares = [lugar for lugar in detalle.get("donde") or [] if lugar.get("eslabon") is not None]
+    if not lugares:
+        revision.faltantes.append(f"ubicación de {metrica.id}")
+        return [cabecera, "  Sin ubicación: la métrica no informó dónde está."]
+    eslabones = [lugar["eslabon"] for lugar in lugares]
+    roles = frozenset(rol_de(lugar["agente"]) for lugar in lugares if lugar.get("agente"))
+    revision.ubicaciones[metrica.id] = _ubicar(
+        metrica.id, eslabones, por_numero, actas, roles or None
+    )
+    return [cabecera, *(_linea_de_lugar(lugar, por_numero) for lugar in lugares)]
+
+
+def _bloque_de_observacion(n, texto, por_numero, actas, revision) -> list[str]:
+    planning = _eslabones_de(("planning",), por_numero)
+    eslabones = sorted(por_numero) if "identidad" in texto else planning
+    codigo = f"O{n}"
+    if eslabones:
+        revision.ubicaciones[codigo] = _ubicar(codigo, eslabones, por_numero, actas)
+    donde = (
+        "toda la cadena"
+        if eslabones == sorted(por_numero)
+        else ", ".join(f"eslabón {e} ({_titulo_de(por_numero, e)})" for e in eslabones)
+    )
+    return [f"{codigo} — {texto} ({donde or 'sin eslabón'})"]
+
+
+def _detalle(
+    cadena_json: dict, actas: dict, metricas: list, observaciones: list[str] | None, revision
+) -> None:
+    """Arma el detalle de las señales. Solo lee actas, tablero y métricas (sala limpia)."""
+    por_numero = {e["numero"]: e for e in cadena_json.get("eslabones") or [] if "numero" in e}
+    registros = _registros_de(cadena_json, actas)
+    bloques: list[tuple[str, list[str]]] = []
+    for metrica in metricas:
+        if _sobre_el_umbral(metrica):
+            bloques.append(
+                (metrica.id, _bloque_de_metrica(metrica, registros, por_numero, actas, revision))
+            )
+    for n, texto in enumerate(observaciones or [], start=1):
+        bloques.append((f"O{n}", _bloque_de_observacion(n, texto, por_numero, actas, revision)))
+    lineas: list[str] = []
+    largo = 0
+    for codigo, bloque in bloques:
+        texto = "\n".join(bloque)
+        if largo + len(texto) + 1 > MAXIMO_DETALLE:
+            revision.omitidas.append(codigo)
+            continue
+        lineas.append(texto)
+        largo += len(texto) + 1
+    if revision.omitidas:
+        lineas.append(f"Quedaron afuera por el tope de tamaño: {', '.join(revision.omitidas)}.")
+    revision.detalle = "\n".join(lineas)
+    for numero in por_numero:
+        codigo = f"E{numero}"
+        revision.ubicaciones.setdefault(codigo, _ubicar(codigo, [numero], por_numero, actas))
+
+
+def _motivo_de_coincidencia(archivo: str, principal: str, revision: "Revision") -> str | None:
+    """Por qué la evidencia principal no respalda el cambio de ese archivo; None si lo respalda."""
+    if not revision.ubicaciones and not revision.detalle:
+        return None  # no se pudo armar el detalle: no se castiga lo que el programa no vio
+    partes = archivo.split("/")
+    if len(partes) < 2 or partes[0] not in ("ceremonias", "roles"):
+        return None
+    if not principal:
+        return "sin evidencia principal"
+    ubicacion = revision.ubicaciones.get(normalizar_referencia(principal))
+    if ubicacion is None:
+        if normalizar_referencia(principal) in revision.referencias:
+            return f"{principal} no tiene ubicación en la cadena"
+        return f"{principal} no existe en la cadena"
+    if partes[0] == "ceremonias":
+        nombre = partes[1].removesuffix(".yaml")
+        if nombre in ubicacion.ceremonias:
+            return None
+        de = ", ".join(sorted(ubicacion.ceremonias)) or "ninguna ceremonia"
+        return f"{principal} es de {de} y el archivo es de {nombre}"
+    if partes[1] in ubicacion.roles:
+        return None
+    return f"{principal} no tiene turnos ni registros de {partes[1]}"
+
+
 # --- la respuesta del paso `propuestas` (contracts/agenda-y-salida.md) ---
 
 DUENIOS = ("sm", "po", "ta", "qe", "dev")
@@ -212,11 +481,16 @@ _CAMPOS = {
     "dueno": "Dueño",
     "duenio": "Dueño",
 }
+# "Evidencia principal" son dos palabras: se reconoce aparte, antes de "Evidencia".
+PRINCIPAL = "Evidencia principal"
+_PATRON_PRINCIPAL = re.compile(r"^[\s>#*_-]*evidencia[ \t]+principal[\s*_]*:[*_]*[ \t]*(.*)$", re.I)
 _OBLIGATORIOS = ("Problema", "Cambio", "Archivo", "Sección", "Dueño")
 # Se toleran las viñetas y las negritas de Markdown que agregan los modelos.
 _PATRON_BLOQUE = re.compile(r"^[\s>#*_-]*propuesta[ \t]*(?:P?\d+)?[\s*_]*(?::[\s*_]*)?$", re.I)
 _PATRON_CAMPO = re.compile(r"^[\s>#*_-]*([^\W\d_]+)[\s*_]*:[*_]*[ \t]*(.*)$")
-_PATRON_REFERENCIA = re.compile(r"\b(?:E\d+|O\d+|M\d+b?(?:\.[a-z](?![a-z]))?)\b", re.I)
+_PATRON_REFERENCIA = re.compile(
+    r"\b(?:E\d+|O\d+|M\d+b?(?:\.[a-z](?![a-z]))?(?:[-_. ·]?par\d+)?)\b", re.I
+)
 
 
 def _sin_acentos(texto: str) -> str:
@@ -234,14 +508,20 @@ def _bloques(texto: str) -> list[dict[str, list[str]]]:
             actual, campo = {}, None
             bloques.append(actual)
             continue
-        encontrado = _PATRON_CAMPO.match(linea)
-        nombre = _CAMPOS.get(_sin_acentos(encontrado.group(1))) if encontrado else None
+        principal = _PATRON_PRINCIPAL.match(linea)
+        encontrado = principal or _PATRON_CAMPO.match(linea)
+        if principal:
+            nombre = PRINCIPAL
+            valor = principal.group(1)
+        else:
+            nombre = _CAMPOS.get(_sin_acentos(encontrado.group(1))) if encontrado else None
+            valor = encontrado.group(2) if encontrado else ""
         if nombre is not None:
             if actual is None or nombre in actual:  # otro bloque sin su línea "Propuesta:"
                 actual = {}
                 bloques.append(actual)
             campo = nombre
-            actual[campo] = [encontrado.group(2)]
+            actual[campo] = [valor]
         elif actual is not None and campo is not None:
             actual[campo].append(linea)
     return bloques
@@ -258,6 +538,8 @@ def _palabra(lineas: list[str]) -> str:
 
 
 def normalizar_referencia(referencia: str) -> str:
+    """E3, M4b, M4b·par1: la letra inicial en mayúscula, el resto en minúscula."""
+    referencia = _REFERENCIA_PAR.sub(r"·par\1", referencia.strip())
     return referencia[:1].upper() + referencia[1:].lower()
 
 
@@ -294,11 +576,18 @@ def leer_propuestas(
             continue
         escrita = _primera_linea(bloque.get("Evidencia", []))
         evidencia = _PATRON_REFERENCIA.findall(escrita) or ([escrita] if escrita else [])
+        escrita_principal = _primera_linea(bloque.get(PRINCIPAL, []))
+        citada = _PATRON_REFERENCIA.search(escrita_principal)
+        principal = normalizar_referencia(citada.group(0)) if citada else ""
         motivos = []
         if valores["Archivo"] not in revision.rutas:
             motivos.append(f"archivo no admitido: {valores['Archivo']}")
         if valores["Dueño"] not in DUENIOS:
             motivos.append(f"dueño no admitido: {valores['Dueño']}")
+        if valores["Archivo"] in revision.rutas:
+            sin_coincidir = _motivo_de_coincidencia(valores["Archivo"], principal, revision)
+            if sin_coincidir:
+                motivos.append(f"evidencia no coincide: {sin_coincidir}")
         detalles = {
             r: revision.detalles.get(normalizar_referencia(r), "no existe en la cadena")
             for r in evidencia
@@ -309,6 +598,7 @@ def leer_propuestas(
                 id=f"P{len(propuestas) + 1}",
                 problema=valores["Problema"],
                 evidencia=evidencia,
+                evidencia_principal=principal,
                 cambio=valores["Cambio"],
                 archivo=valores["Archivo"],
                 seccion=valores["Sección"],

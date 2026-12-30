@@ -13,7 +13,7 @@ criterio_entrada:
   features: true
 criterio_salida: >-
   El equipo dijo qué salió bien, qué no y qué cambiaría, con referencias a lo que pasó en la cadena.
-contexto: [resumen, metricas, observaciones, archivos]
+contexto: [resumen, metricas, observaciones, detalle, archivos]
 max_turnos: 22
 max_propuestas: 3
 pasos:
@@ -51,12 +51,18 @@ pasos:
     responsable: sm
     se_espera: >-
       De lo que dijo el equipo, elegí las mejoras que más importan y proponelas: cambios concretos
-      en las instrucciones, el conocimiento o las agendas, con su evidencia de la cadena. Si alguna
-      métrica pasa el umbral de la retrospectiva (M1, M2, M3, M3b o M6 por debajo de 1; M4, M5, M7
-      o M8 por encima de 0) o M4b es mayor que 0, convertí lo más importante en al menos una
-      propuesta: en ese caso no vale responder «Paso», aunque la instrucción de abajo lo ofrezca.
-      Ese umbral no reemplaza las metas de equipo medir (fija para M1 y M5, relativa para las
-      demás). No cambies el tablero.
+      en las instrucciones, el conocimiento o las agendas, con su evidencia de la cadena. Recorré
+      en orden las señales del «Detalle de las señales»: por cada una que pase el umbral de la
+      retrospectiva (M1, M2, M3, M3b o M6 por debajo de 1; M4, M4b, M5, M7 o M8 por encima de 0)
+      preguntate si hay un cambio concreto que la atienda, y proponé hasta tres, una por señal.
+      Cada propuesta lleva una sola «Evidencia principal», el código de la señal del detalle que
+      sostiene el problema (por ejemplo M4b·par2), y el archivo que propongas cambiar tiene que
+      ser de la ceremonia o del rol donde esa señal está: el detalle dice en qué eslabón, story,
+      registros y turnos. Si la señal está en otra ceremonia o en otro rol, el cambio va a ese
+      archivo, o no se propone. Si alguna señal pasa el umbral, convertí al menos la más
+      importante en propuesta: en ese caso no vale responder «Paso», aunque la instrucción de
+      abajo lo ofrezca. Ese umbral no reemplaza las metas de equipo medir (fija para M1 y M5,
+      relativa para las demás). No cambies el tablero.
 
   - nombre: Cierre
     tipo: cierre

@@ -148,6 +148,7 @@ class Propuesta:
     id: str  # P1, P2…
     problema: str
     evidencia: list[str] = field(default_factory=list)  # referencias tal como vinieron
+    evidencia_principal: str = ""  # spec 015: la que sostiene el problema; vacía si no la declaró
     cambio: str
     archivo: str
     seccion: str
@@ -470,6 +471,11 @@ def _propuestas(datos: dict) -> list[str]:
             f"### {p['id']} — pendiente",
             "",
             f"- **Problema**: {_linea(p['problema'])}",
+            *(
+                [f"- **Evidencia principal**: {_linea(p['evidencia_principal'])}"]
+                if p.get("evidencia_principal")
+                else []
+            ),
             f"- **Evidencia**: {_linea('; '.join(evidencia_de(p)))}",
             f"- **Cambio**: {_linea(p['cambio'])}",
             f"- **Archivo**: {p['archivo']}, sección «{_linea(p['seccion'])}»",

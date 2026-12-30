@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "decisiones": [
+    {
+      "corrida": "2026-12-30_15-18-22_retrospectiva",
+      "propuesta": "P2",
+      "decision": "aprobada",
+      "motivo": null,
+      "quien": "usuario",
+      "momento": "2026-12-30T15:32:12-03:00"
+    },
+    {
+      "corrida": "2026-12-30_15-18-22_retrospectiva",
+      "propuesta": "P1",
+      "decision": "aprobada",
+      "motivo": null,
+      "quien": "usuario",
+      "momento": "2026-12-30T15:32:25-03:00"
+    }
+  ]
+}

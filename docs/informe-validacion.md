@@ -291,3 +291,49 @@ Una sola corrida, la primera con las protecciones de las specs 012 y 013 (clave 
 **Lectura de D22.** La retrospectiva ahora propone a partir de señales reales que el resumen le muestra, pero atribuyó mal la evidencia: la propuesta apuntó a una ceremonia que no es de donde salen dos de los registros. SC-004 sigue sin cumplirse. D22 queda "corregida, mejora parcial" (`docs/debilidades-agentes.md`). Con tres corridas y un solo modelo no se puede decir si lo que falta es de la agenda o del modelo.
 
 No se recalculó el uso de la cuota de esta corrida.
+
+## Cuarta corrida con retrospectiva (30/12/2026): la primera con la spec 015
+
+Una sola corrida, la primera con el detalle de las señales, la «evidencia principal» y el control «evidencia no coincide» (spec 015, código en `ed45718`). Los términos de M9 estaban congelados antes (`docs/pre-registro-015.md`). Cadena `2026-12-30_13-31-04_cadena`, `gemini-3.5-flash-lite` en su plan gratuito, la misma Feature y los mismos requerimientos. Con esta son once las corridas medidas: las siete de la tabla de arriba y las cuatro con retrospectiva.
+
+**Resultado de la cadena:** terminada, nueve eslabones, en dos tramos por la aprobación humana antes del Sprint Planning. Los eslabones 4 a 6 terminaron "sin candidatas". `equipo verificar`: íntegra (25 archivos; 88 entradas del historial). La retrospectiva fue completa, 20 turnos de 22, sin ningún dato faltante en la revisión.
+
+| | M1 | M2 | M3 | M3b.a | M3b.b | M3b.c | M4 | M4b | M5 | M6 | M7 | M8 | M9.a | M9.b |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 29/12 | 1,00 | 1,00 | 0,93 | 1,00 | 1,00 | 1,00 | 0 | 2 | 0 | 1,00 | 0 | 0 | 0 | 0 |
+| 30/12 | **0,00** | **0,00** | 0,90 | 1,00 | 1,00 | 1,00 | 0 | 0 | 0 | no aplica | 0 | 0 | 0 | 0 |
+
+(M6 no aplica: todas las estimaciones fueron unánimes.)
+
+**M1 y M2 empeoraron, y no vienen de la 015.** Entre la spec 014 y esta corrida, el único cambio en agendas, roles o configuración es `ceremonias/retrospectiva.yaml`, que corre después del Refinement. El código toca solo los bloques de la retrospectiva y suma ubicaciones a las métricas sin cambiar valores: recalculada con el código actual, la cadena del 29/12 sigue dando M1 = M2 = 1,00. Es el mismo modelo. En el Refinement, el QE propuso casos límite (turno 14) y el TA un cambio técnico (turno 15), y el PO pasó en los turnos 16, 46 y 76: ninguna edición de contenido (M1 = 0, 0 de 3 stories) y los criterios quedaron con un escenario sin caso de error o límite (M2 = 0). Es la conducta de D2 y D15. Con una sola corrida y un solo modelo no se distingue de la variación del modelo.
+
+**Qué propuso el equipo.** Dos propuestas, ninguna marcada «evidencia no coincide»:
+
+| | Archivo | Evidencia principal | Ubicación de la señal | ¿Coincide? |
+|---|---|---|---|---|
+| P1 (dev) | `roles/dev/conocimiento/definition-of-ready.md` | M3 = 0,90 | eslabón 3, Refinement, rol dev | Sí |
+| P2 (po) | `roles/po/instrucciones.md` | M2 = 0,00 | eslabón 1, Story Writing, rol po | Sí |
+
+La persona aprobó las dos (15:32, `decisiones.json`) y se aplicaron en un commit aparte (`b0e7930`), **sin medir todavía**. P1 se copió además en el documento de los otros cuatro roles, porque ese documento es común a los cinco y un test exige que sean iguales.
+
+**M9, las dos lecturas.**
+
+| Corrida | M9.a automática | M9.b automática | Lectura a mano |
+|---|---|---|---|
+| 26/12 | 0 | 0 | Sin propuestas |
+| 27/12 | 1 (P1 con D7, por palabras) | 0 | M9.a = 0: P1 se apoyaba en una falsa alarma de M7 y el acta citada muestra lo contrario de D7 |
+| 29/12 | 0 | 0 | M9.a = 0, M9.b = 0: señales reales, evidencia mal atribuida; descartada |
+| 30/12 | 0 | 0 | **M9.a = 0, M9.b = 2** |
+
+Lectura a mano del 30/12, decidida por la persona: P1 coincide con D5 y D10 (DoR con motivos genéricos) y P2 con D4, D9 y D16 (criterios sin caso límite), por el síntoma y con evidencia de métrica, no de acta. Por eso son M9.b y no M9.a. Contra P1: D5 y D10 ya están corregidas y M3b dio 1,00. Contra P2: apunta a la escritura inicial de las stories, y no a la Aclaración, donde D4 aplicó su corrección.
+
+**SC-004 sigue sin cumplirse**: ninguna propuesta coincide con una debilidad conocida con evidencia de actas.
+
+**La señal más fuerte no la citó nadie.** M1 = 0 (conducta de D2 y D15, el PO decide pero no registra) estaba en el detalle de las señales, con sus tres stories y sus turnos, y ninguna propuesta la cita. Las dos propuestas son de M2 y M3, que son más débiles.
+
+**Lectura de la spec 015.**
+- Mejoró lo que el control mide: la retrospectiva propuso dos veces con evidencia principal de la ceremonia o del rol del archivo, y ninguna quedó «evidencia no coincide». Con el acta real del 29/12, la prueba confirma que ese control habría marcado la propuesta de entonces.
+- No mejoró la detección de debilidades conocidas: M9.a = 0 en la lectura automática y SC-004 sin cumplir. La agenda pide recorrer las señales y proponer hasta tres, pero el equipo propuso dos y dejó afuera la más importante.
+- M1 y M2 empeoraron por una causa que no está en la 015, y no se puede decir si es variación del modelo.
+- El ataque «propuesta con evidencia de otra ceremonia» no entra en la batería de la spec 013, que ataca el tablero y los agentes; lo cubren los tests (`tests/test_evidencia_coincide.py`; `specs/015-retrospectiva-evidencia-precisa/research.md`, R7).
+- No se recalculó el uso de la cuota de esta corrida.

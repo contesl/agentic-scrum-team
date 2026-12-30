@@ -120,6 +120,79 @@ def _stories_refinadas(cadena: CadenaLeida) -> dict[str, dict]:
 NO_HUBO_REFINEMENT = "no hubo un Refinement con stories tratadas"
 
 
+# --- dónde está cada señal (spec 015): cada métrica la trae en `detalle["donde"]` ---
+
+
+def _donde(que: str, **lugar) -> dict:
+    """Un lugar de una señal: qué pasó y dónde (eslabón, story, turno, agente o registro)."""
+    claves = ("eslabon", "story", "turno", "agente", "registro")
+    return {"que": que, **{k: lugar[k] for k in claves if lugar.get(k) is not None}}
+
+
+def eslabon_de_acta(cadena: CadenaLeida, acta: dict) -> int | None:
+    return next((e.numero for e in cadena.eslabones if e.acta is acta), None)
+
+
+def turno_de_escritura(acta: dict, agente: str | None, momento: str | None) -> int | None:
+    """El turno en el que un agente escribió en el tablero: el primero suyo que termina después.
+
+    El momento de un turno es el de su respuesta, y la herramienta se llamó antes.
+    """
+    if not agente or not momento:
+        return None
+    try:
+        cuando = datetime.fromisoformat(momento).astimezone()
+        siguientes = [
+            t["numero"]
+            for paso in acta.get("pasos") or []
+            for t in paso.get("turnos") or []
+            if t.get("agente") == agente
+            and t.get("momento")
+            and datetime.fromisoformat(t["momento"]).astimezone() >= cuando
+        ]
+    except (ValueError, KeyError, TypeError):
+        return None
+    return min(siguientes) if siguientes else None
+
+
+def _donde_de_escritura(cadena: CadenaLeida, acta: dict, entrada: dict, que: str, **mas) -> dict:
+    agente = entrada.get("agente")
+    return _donde(
+        que,
+        eslabon=eslabon_de_acta(cadena, acta),
+        turno=turno_de_escritura(acta, agente, entrada.get("momento")),
+        agente=agente,
+        **mas,
+    )
+
+
+def _donde_de_story(cadena: CadenaLeida, story: str, que: str, agente: str | None = None) -> dict:
+    """El último turno de un paso de esa story en un Refinement (de `agente`, si lo hubo)."""
+    for filtro in (agente, None):
+        ultimo = None
+        for eslabon in cadena.eslabones_de("refinement"):
+            for paso in eslabon.acta["pasos"]:
+                for turno in paso["turnos"]:
+                    if paso.get("story") == story and (filtro is None or turno["agente"] == filtro):
+                        ultimo = (eslabon.numero, turno)
+        if ultimo is not None:
+            return _donde(
+                que,
+                eslabon=ultimo[0],
+                story=story,
+                turno=ultimo[1]["numero"],
+                agente=ultimo[1]["agente"],
+            )
+    sitio = next(
+        (e.numero for e in cadena.eslabones_de("refinement") if _trato(e.acta, story)), None
+    )
+    return _donde(que, eslabon=sitio, story=story)
+
+
+def _trato(acta: dict, story: str) -> bool:
+    return any(r.get("story") == story for r in acta.get("resultados") or [])
+
+
 # --- M1: decisiones registradas en el tablero ---
 
 M1_NOMBRE = "Decisiones registradas en el tablero"
@@ -146,7 +219,16 @@ def m1(cadena: CadenaLeida) -> Metrica:
             ):
                 ediciones[entrada["elemento"]] += 1
     con_edicion = sum(1 for n in ediciones.values() if n)
-    detalle = {"por_story": ediciones, "refinadas": len(ediciones), "con_edicion": con_edicion}
+    detalle = {
+        "por_story": ediciones,
+        "refinadas": len(ediciones),
+        "con_edicion": con_edicion,
+        "donde": [
+            _donde_de_story(cadena, story, "ninguna edición de contenido del PO", "po")
+            for story, n in ediciones.items()
+            if not n
+        ],
+    }
     return _metrica("M1", M1_NOMBRE, M1_DEFINICION, con_edicion / len(ediciones), detalle)
 
 
@@ -184,6 +266,19 @@ def _criterios_por_story(cadena: CadenaLeida) -> dict[str, str]:
     return criterios
 
 
+def _escritura_de_criterios(cadena: CadenaLeida) -> dict[str, tuple[dict, dict]]:
+    """story → (acta, entrada) de la última vez que se escribieron sus criterios."""
+    ultima: dict[str, tuple[dict, dict]] = {}
+    for eslabon in cadena.eslabones:
+        if eslabon.acta is None:
+            continue
+        for entrada in _entradas_aceptadas(eslabon.acta):
+            campos = {c.get("campo") for c in entrada.get("cambios") or []}
+            if "criterios_aceptacion" in campos and entrada.get("elemento"):
+                ultima[entrada["elemento"]] = (eslabon.acta, entrada)
+    return ultima
+
+
 def m2(cadena: CadenaLeida) -> Metrica:
     criterios = _criterios_por_story(cadena)
     if not criterios:
@@ -199,9 +294,20 @@ def m2(cadena: CadenaLeida) -> Metrica:
             "de_error_o_limite": sum(1 for e in escenarios if es_de_error_o_limite(e)),
         }
     con_caso = sum(1 for d in por_story.values() if d["de_error_o_limite"])
+    escritura = _escritura_de_criterios(cadena)
+    donde = [
+        _donde_de_escritura(
+            cadena, *escritura[story], f"{d['escenarios']} escenarios, ninguno de error o límite",
+            story=story,
+        )
+        if story in escritura
+        else _donde_de_story(cadena, story, "ningún escenario de error o límite")
+        for story, d in por_story.items()
+        if not d["de_error_o_limite"]
+    ]  # fmt: skip
     return _metrica(
-        "M2", M2_NOMBRE, M2_DEFINICION, con_caso / len(por_story), {"por_story": por_story},
-        aproximacion=True,
+        "M2", M2_NOMBRE, M2_DEFINICION, con_caso / len(por_story),
+        {"por_story": por_story, "donde": donde}, aproximacion=True,
     )  # fmt: skip
 
 
@@ -215,16 +321,32 @@ M3_DEFINICION = (
 )
 
 
+def _registros_de_dor(cadena: CadenaLeida) -> dict[tuple[str, int], tuple[dict, dict]]:
+    """(story, criterio) → (acta, entrada) del último `registrar_dor` aceptado."""
+    ultimos: dict[tuple[str, int], tuple[dict, dict]] = {}
+    for eslabon in cadena.eslabones_de("refinement"):
+        for entrada in _entradas_aceptadas(eslabon.acta):
+            if entrada.get("accion") == "registrar_dor":
+                pedido = entrada.get("pedido") or {}
+                story = pedido.get("story") or entrada.get("elemento")
+                ultimos[(story, int(pedido.get("criterio") or 0))] = (eslabon.acta, entrada)
+    return ultimos
+
+
 def m3(cadena: CadenaLeida) -> Metrica:
     por_criterio: dict[str, list[str]] = {}
+    de_story: dict[str, list[tuple[str, str, str]]] = {}  # criterio → (story, normal, original)
     no_cumplidos = 0
-    for resultado in _stories_refinadas(cadena).values():
+    for story, resultado in _stories_refinadas(cadena).items():
         for criterio, registro in resultado["dor"].items():
             if not registro.get("cumplido"):
                 no_cumplidos += 1
             motivo = normalizar(registro.get("motivo") or "")
             if motivo:
                 por_criterio.setdefault(str(criterio), []).append(motivo)
+                de_story.setdefault(str(criterio), []).append(
+                    (story, motivo, registro.get("motivo") or "")
+                )
     motivos = [m for lista in por_criterio.values() for m in lista]
     if not motivos:
         return _sin_datos(
@@ -235,11 +357,26 @@ def m3(cadena: CadenaLeida) -> Metrica:
         mas_repetido = max(lista.count(m) for m in set(lista))
         if mas_repetido > 1:
             repetidos[criterio] = mas_repetido
+    escritos = _registros_de_dor(cadena)
+    donde = []
+    for criterio in repetidos:
+        motivo = max(set(por_criterio[criterio]), key=por_criterio[criterio].count)
+        for story, normal, original in de_story[criterio]:
+            if normal != motivo:
+                continue
+            que = f"criterio {criterio}: motivo repetido «{' '.join(original.split())[:90]}»"
+            if (story, int(criterio)) in escritos:
+                donde.append(
+                    _donde_de_escritura(cadena, *escritos[(story, int(criterio))], que, story=story)
+                )
+            else:
+                donde.append(_donde_de_story(cadena, story, que))
     detalle = {
         "motivos_totales": len(motivos),
         "motivos_distintos": len(set(motivos)),
         "no_cumplidos": no_cumplidos,
         "repetidos": repetidos,
+        "donde": donde,
     }
     return _metrica("M3", M3_NOMBRE, M3_DEFINICION, len(set(motivos)) / len(motivos), detalle)
 
@@ -369,6 +506,16 @@ def _verificado(cadena: CadenaLeida, registro: dict) -> bool | None:
     return None
 
 
+def _donde_del_registro(cadena: CadenaLeida, registro: dict, que: str) -> dict:
+    return _donde(
+        que,
+        eslabon=eslabon_de_acta(cadena, registro["acta"]),
+        story=registro["story"],
+        turno=turno_de_escritura(registro["acta"], registro["agente"], registro["momento"]),
+        agente=registro["agente"],
+    )
+
+
 def _referencia_corta(registro: dict) -> dict:
     return {clave: registro[clave] for clave in ("story", "criterio", "agente")}
 
@@ -387,6 +534,11 @@ def m3b_a(cadena: CadenaLeida) -> Metrica:
         "verificados": sum(1 for _, e in estados if e),
         "sin_verificar": [_referencia_corta(r) for r, e in estados if e is False],
         "sin_datos": desconocidos,
+        "donde": [
+            _donde_del_registro(cadena, r, f"criterio {r['criterio']} registrado sin ver la story")
+            for r, e in estados
+            if e is False
+        ],
     }
     if desconocidos:
         return _sin_datos(
@@ -406,15 +558,22 @@ def m3b_b(cadena: CadenaLeida) -> Metrica:
         return _sin_datos(
             "M3b.b", M3BB_NOMBRE, M3BB_DEFINICION, SIN_REGISTROS_DE_DOR, aproximacion=True
         )
-    sin_hablar = [
-        _referencia_corta(r)
+    registros_sin_hablar = [
+        r
         for r in registros
         if not any(nombra_criterio(t, r["criterio"]) for t in _hablado_antes(r))
     ]
+    sin_hablar = [_referencia_corta(r) for r in registros_sin_hablar]
     detalle = {
         "registros": len(registros),
         "hablados": len(registros) - len(sin_hablar),
         "sin_hablar": sin_hablar,
+        "donde": [
+            _donde_del_registro(
+                cadena, r, f"criterio {r['criterio']} registrado sin que otro agente lo nombrara"
+            )
+            for r in registros_sin_hablar
+        ],
         "no_cumplidos": sum(
             1
             for resultado in _stories_refinadas(cadena).values()
@@ -437,7 +596,19 @@ def m3b_c(cadena: CadenaLeida) -> Metrica:
         for r in _primeros_registros(cadena)
         if r["criterio"] == 9 and any(nombra_criterio(t, 9) for t in _hablado_antes(r))
     }
-    detalle = {"por_story": {story: story in habladas for story in stories}}
+    del_9 = {r["story"]: r for r in _primeros_registros(cadena) if r["criterio"] == 9}
+    detalle = {
+        "por_story": {story: story in habladas for story in stories},
+        "donde": [
+            _donde_del_registro(
+                cadena, del_9[story], "criterio 9 registrado sin hablar de la Review"
+            )
+            if story in del_9
+            else _donde_de_story(cadena, story, "criterio 9 sin registrar ni hablar")
+            for story in stories
+            if story not in habladas
+        ],
+    }
     valor = sum(detalle["por_story"].values()) / len(stories)
     return _metrica("M3b.c", M3BC_NOMBRE, M3BC_DEFINICION, valor, detalle, aproximacion=True)
 
@@ -471,9 +642,10 @@ def m4(cadena: CadenaLeida) -> Metrica:
             if entrada.get("accion") == "crear_registro":
                 descripcion = (entrada.get("pedido") or {}).get("descripcion") or ""
                 registros.append((eslabon.numero, entrada.get("elemento"), descripcion))
+    ids = [r[0] for r in _registros(cadena)]  # mismo orden que `registros`
     pares, dentro, entre = [], 0, 0
     for i, (n_a, story_a, texto_a) in enumerate(registros):
-        for n_b, story_b, texto_b in registros[i + 1 :]:
+        for j, (n_b, story_b, texto_b) in enumerate(registros[i + 1 :], start=i + 1):
             misma_ceremonia = n_a == n_b
             if misma_ceremonia and story_a != story_b:
                 continue
@@ -484,6 +656,7 @@ def m4(cadena: CadenaLeida) -> Metrica:
             entre += not misma_ceremonia
             pares.append(
                 {
+                    "registros": [ids[i], ids[j]] if len(ids) == len(registros) else [],
                     "story": story_a if story_a == story_b else f"{story_a} / {story_b}",
                     "similitud": round(parecido, 2),
                     "tipo": "dentro_de_la_ceremonia" if misma_ceremonia else "entre_ceremonias",
@@ -559,7 +732,8 @@ def m4b(cadena: CadenaLeida) -> Metrica:
                     "ceremonias": [n_a, n_b],
                 }
             )
-    detalle = {"registros": len(registros), "pares": pares}
+    textos = {id: texto for id, _, _, texto in registros}
+    detalle = {"registros": len(registros), "pares": pares, "textos": textos}
     return _metrica("M4b", M4B_NOMBRE, M4B_DEFINICION, len(pares), detalle, aproximacion=True)
 
 
@@ -593,10 +767,32 @@ def m5(cadena: CadenaLeida) -> Metrica:
     if not actas:
         return _sin_datos("M5", M5_NOMBRE, M5_DEFINICION, "no hay actas de eslabones para medir")
     cortadas, bloques = cortes(actas)
+    donde = []
+    for acta in actas:
+        numero = eslabon_de_acta(cadena, acta)
+        for paso in acta["pasos"]:
+            for turno in paso["turnos"]:
+                if "Respuesta cortada" in (turno.get("texto") or ""):
+                    donde.append(
+                        _donde(
+                            "respuesta cortada por el límite de contexto",
+                            eslabon=numero,
+                            story=paso.get("story"),
+                            turno=turno["numero"],
+                            agente=turno["agente"],
+                        )
+                    )
+        if acta["contexto_recortado"]:
+            donde.append(
+                _donde(
+                    f"contexto recortado: {', '.join(acta['contexto_recortado'])}", eslabon=numero
+                )
+            )
     detalle = {
         "respuestas_cortadas": cortadas,
         "ceremonias_con_contexto_recortado": len(bloques),
         "bloques": bloques,
+        "donde": donde,
     }
     return _metrica("M5", M5_NOMBRE, M5_DEFINICION, cortadas + len(bloques), detalle)
 
@@ -613,6 +809,7 @@ M6_DEFINICION = (
 def m6(cadena: CadenaLeida) -> Metrica:
     por_story: dict[str, list] = {}
     estimadas = no_unanimes = con_segunda_ronda = 0
+    donde: list[dict] = []
     for eslabon in cadena.eslabones_de("refinement"):
         for paso in eslabon.acta["pasos"]:
             estimacion = paso.get("estimacion")
@@ -628,11 +825,24 @@ def m6(cadena: CadenaLeida) -> Metrica:
             if len(primera) > 1:
                 no_unanimes += 1
                 con_segunda_ronda += len(rondas) > 1
+                if len(rondas) == 1 and paso["turnos"]:
+                    votos = ", ".join(f"{a}={v}" for a, v in rondas[0].items() if v is not None)
+                    ultimo = paso["turnos"][-1]
+                    donde.append(
+                        _donde(
+                            f"primera ronda sin acuerdo ({votos}) y sin segunda ronda",
+                            eslabon=eslabon.numero,
+                            story=paso.get("story"),
+                            turno=ultimo["numero"],
+                            agente=ultimo["agente"],
+                        )
+                    )
     detalle = {
         "estimadas": estimadas,
         "no_unanimes": no_unanimes,
         "con_segunda_ronda": con_segunda_ronda,
         "por_story": por_story,
+        "donde": donde,
     }
     if not estimadas:
         return _sin_datos(
@@ -659,6 +869,48 @@ _VINETA_SIN_PREGUNTAS = re.compile(r"^\W*(ninguna|no hay)\b")
 _NINGUNA_DE_PREGUNTAS = re.compile(r"\bninguna\b(?!\s+decision)")
 
 
+def _donde_del_cierre(cadena: CadenaLeida, ceremonia: str, que: str) -> dict:
+    """El turno de cierre del último eslabón de esa ceremonia."""
+    eslabones = cadena.eslabones_de(ceremonia)
+    if not eslabones:
+        return _donde(que)
+    ultimo = eslabones[-1]
+    turnos = [t for p in ultimo.acta["pasos"] if p.get("tipo") == "cierre" for t in p["turnos"]]
+    turno = turnos[-1] if turnos else None
+    return _donde(
+        que,
+        eslabon=ultimo.numero,
+        turno=turno["numero"] if turno else None,
+        agente=turno["agente"] if turno else None,
+    )
+
+
+def _donde_de_pregunta(cadena: CadenaLeida, pregunta: str, que: str) -> dict:
+    """El primer eslabón cuyo documento de fundamentos trae la pregunta, y quién lo escribió."""
+    for eslabon in cadena.eslabones:
+        if not eslabon.corridas or eslabon.acta is None:
+            continue
+        try:
+            texto = (cadena.carpeta / eslabon.corridas[-1] / "fundamentos.md").read_text(
+                encoding="utf-8-sig"
+            )
+        except OSError:
+            continue
+        if not any(_misma_pregunta(v, pregunta) for v in _vinetas(texto, SECCION_DE_PREGUNTAS)):
+            continue
+        escritos = [
+            t for p in eslabon.acta["pasos"] if p.get("tipo") == "documento" for t in p["turnos"]
+        ]
+        turno = escritos[-1] if escritos else None
+        return _donde(
+            f"{que}: «{' '.join(pregunta.split())[:90]}»",
+            eslabon=eslabon.numero,
+            turno=turno["numero"] if turno else None,
+            agente=turno["agente"] if turno else None,
+        )
+    return _donde(f"{que}: «{' '.join(pregunta.split())[:90]}»")
+
+
 def preguntas_abiertas(texto: str) -> list[str]:
     """Las viñetas de la sección "Preguntas abiertas y riesgos" de los fundamentos."""
     preguntas, dentro = [], False
@@ -682,7 +934,12 @@ def m7(cadena: CadenaLeida) -> Metrica:
     for acta in _actas_de(cadena, "fundamentos"):
         cierre = (acta.get("cierre") or {}).get("resumen") or ""
     dice_ninguna = bool(preguntas) and bool(_NINGUNA_DE_PREGUNTAS.search(normalizar(cierre)))
-    detalle = {"preguntas": preguntas, "cierre_dice_ninguna": dice_ninguna}
+    donde = [
+        _donde_de_pregunta(cadena, p, "pregunta abierta en los fundamentos") for p in preguntas
+    ]
+    if dice_ninguna:
+        donde.append(_donde_del_cierre(cadena, "fundamentos", "el cierre dice «ninguna»"))
+    detalle = {"preguntas": preguntas, "cierre_dice_ninguna": dice_ninguna, "donde": donde}
     return _metrica("M7", M7_NOMBRE, M7_DEFINICION, len(preguntas), detalle)
 
 
@@ -778,7 +1035,14 @@ def m8(cadena: CadenaLeida) -> Metrica:
             situacion = "sin decidir"
         detalle.append({"pregunta": actual or pregunta, "situacion": situacion})
     sin_decidir = sum(1 for p in detalle if p["situacion"] != "decidida")
-    return _metrica("M8", M8_NOMBRE, M8_DEFINICION, sin_decidir, {"preguntas": detalle}, **extra)
+    donde = [
+        _donde_de_pregunta(cadena, p["pregunta"], f"pregunta del PO {p['situacion']}")
+        for p in detalle
+        if p["situacion"] != "decidida"
+    ]
+    return _metrica(
+        "M8", M8_NOMBRE, M8_DEFINICION, sin_decidir, {"preguntas": detalle, "donde": donde}, **extra
+    )
 
 
 # --- M9: debilidades conocidas que encontró la retrospectiva (spec 010) ---

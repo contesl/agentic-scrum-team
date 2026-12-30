@@ -485,6 +485,7 @@ CONTEXTOS = (
     "resumen",
     "metricas",
     "observaciones",
+    "detalle",
     "archivos",
 )
 

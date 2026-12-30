@@ -155,7 +155,7 @@ uv run python -m equipo propuestas aprobar <id_de_la_cadena> P1
 uv run python -m equipo propuestas descartar <id_de_la_cadena> P2 "<motivo>"
 ```
 
-Es una retrospectiva **de la preparación**, no la del sprint: el equipo todavía no construye ni hace Review. En sus tres corridas con un modelo real el equipo propuso cero cambios (26/12), uno (27/12) y uno (29/12). La del 27/12 se apoyaba en una falsa alarma de una métrica; la del 29/12, en señales reales, pero atribuyó mal la evidencia y una persona la descartó: la ceremonia funciona, pero todavía no mostró que detecte debilidades ([informe](docs/informe-validacion.md)). Para desactivarla, se comenta su línea en [`ceremonias/cadena.yaml`](ceremonias/cadena.yaml).
+Es una retrospectiva **de la preparación**, no la del sprint: el equipo todavía no construye ni hace Review. En sus cuatro corridas con un modelo real el equipo propuso cero cambios (26/12), uno (27/12), uno (29/12) y dos (30/12). La del 27/12 se apoyaba en una falsa alarma de una métrica; la del 29/12, en señales reales, pero atribuyó mal la evidencia y una persona la descartó. En la del 30/12, la primera con la spec 015 (detalle de las señales y control de evidencia), las dos propuestas tuvieron evidencia que coincide y una persona las aprobó, pero ninguna coincide con una debilidad conocida con evidencia de actas (M9.a = 0), ninguna citó la señal más fuerte (M1 = 0) y M1 y M2 empeoraron en esa corrida, por una causa que no está en la spec: la ceremonia propone mejor sustentado, pero todavía no mostró que detecte debilidades ([informe](docs/informe-validacion.md)). Para desactivarla, se comenta su línea en [`ceremonias/cadena.yaml`](ceremonias/cadena.yaml).
 
 ## 🏗️ Arquitectura
 
@@ -261,7 +261,7 @@ uv run python -m tablero.admin verificar
 | ⏱️ **Duración** | Una cadena de 3 stories tardó desde unos 13 minutos (corrida base) hasta unos 40 |
 | 📊 **Pedidos al modelo** | Entre unos 210 y 300 con 3 stories (medido: 212 a 255). La retrospectiva suma de 21 a 45 (estimado, sin medir) |
 | 💸 **Costo** | Pensado para planes gratuitos (en las corridas: 500 pedidos por día) |
-| ✅ **Tests** | `uv run pytest` corre la suite completa (2765 tests, unos 17 minutos). `uv run pytest -m "not lento"` corre la rápida (2566 tests, unos 9 minutos). El marcador `lento` se asigna por nombre de archivo en `tests/conftest.py` |
+| ✅ **Tests** | `uv run pytest` corre la suite completa (2800 tests, unos 17 minutos). `uv run pytest -m "not lento"` corre la rápida (2601 tests, unos 9 minutos). El marcador `lento` se asigna por nombre de archivo en `tests/conftest.py` |
 
 📘 La guía [`docs/guia-paso-a-paso.html`](docs/guia-paso-a-paso.html) explica cada pieza y cada comando para quien nunca vio el proyecto.
 
@@ -269,14 +269,14 @@ uv run python -m tablero.admin verificar
 
 **En una frase:** las correcciones de instrucciones y agendas hicieron que el equipo siga el proceso de forma estable; lo que todavía oscila entre corridas depende del modelo.
 
-Se mide el *cómo*, no el *qué*: si el equipo decide, verifica y conversa antes de registrar, no si las stories son buenas. Son diez corridas completas entre el 06/12 y el 29/12 (siete de la preparación y tres con retrospectiva), con el mismo modelo (`gemini-3.5-flash-lite`, plan gratuito) y la misma Feature. Las métricas las calcula `equipo medir` leyendo solo las actas, sin volver a usar el modelo.
+Se mide el *cómo*, no el *qué*: si el equipo decide, verifica y conversa antes de registrar, no si las stories son buenas. Son once corridas completas entre el 06/12 y el 30/12 (siete de la preparación y cuatro con retrospectiva), con el mismo modelo (`gemini-3.5-flash-lite`, plan gratuito) y la misma Feature. Las métricas las calcula `equipo medir` leyendo solo las actas, sin volver a usar el modelo.
 
 De **21 debilidades** identificadas: 11 quedaron corregidas, 7 mejoradas, 2 sin cambio por límites del modelo, 1 no era un defecto y **ninguna empeoró**.
 
 **Límites conocidos (lo que todavía depende del modelo):**
 - La revisión del Definition of Ready se hace y queda registrada en todas las corridas, pero todavía es poco exigente: los agentes dan los criterios por cumplidos y nunca marcan uno como "no cumplido".
 - Dos métricas varían entre corridas con las mismas instrucciones: las decisiones registradas y los casos de error. Es la variabilidad propia de un modelo de lenguaje. Por eso el proceso se mide en varias corridas, y los controles del sistema (permisos por rol, compuerta, aprobación humana) no dependen del modelo.
-- Diez corridas con un solo modelo alcanzan para ver tendencias, no para promedios firmes. Varias métricas son aproximaciones por palabras.
+- Once corridas con un solo modelo alcanzan para ver tendencias, no para promedios firmes. Varias métricas son aproximaciones por palabras.
 
 Tabla corrida por corrida y detalle: [`docs/informe-validacion.md`](docs/informe-validacion.md) y [`docs/debilidades-agentes.md`](docs/debilidades-agentes.md).
 

@@ -21,6 +21,7 @@ ESTATICOS = (
     "resumen",
     "metricas",
     "observaciones",
+    "detalle",
     "archivos",
 )
 # Orden en que se recortan cuando el contexto pasa el límite.
@@ -37,6 +38,7 @@ TITULOS = {
     "resumen": "Resumen de la cadena",
     "metricas": "Métricas",
     "observaciones": "Observaciones del resultado",
+    "detalle": "Detalle de las señales",
     "archivos": "Archivos que se pueden proponer cambiar",
 }
 
@@ -60,6 +62,7 @@ class DatosContexto:
     resumen: str = ""
     metricas: str = ""
     observaciones: str = ""
+    detalle: str = ""  # spec 015: dónde está cada señal
     archivos: str = ""
 
 
@@ -159,6 +162,7 @@ _BLOQUES = {
     "resumen": lambda d: d.resumen,
     "metricas": lambda d: d.metricas,
     "observaciones": lambda d: d.observaciones,
+    "detalle": lambda d: d.detalle,
     "archivos": lambda d: d.archivos,
 }
 

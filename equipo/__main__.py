@@ -614,6 +614,7 @@ def _ver_propuestas(id: str, dejadas: PropuestasDeCadena, decisiones: list[dict]
             "Dueño": p["duenio"],
             "Archivo": f"{p['archivo']}, sección «{p['seccion']}»",
             "Problema": p["problema"],
+            "Evidencia principal": p.get("evidencia_principal") or "—",
             "Evidencia": "\n".join(evidencia_de(p)) or "—",
             "Cambio": p["cambio"],
         }
