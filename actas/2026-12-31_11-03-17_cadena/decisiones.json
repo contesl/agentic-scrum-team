@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "decisiones": [
+    {
+      "corrida": "2026-12-31_11-39-01_retrospectiva",
+      "propuesta": "P1",
+      "decision": "descartada",
+      "motivo": "Evidencia no coincide, marcada por el programa: el par principal de M4b no tiene turnos ni registros del dev.",
+      "quien": "usuario",
+      "momento": "2026-12-31T11:43:31-03:00"
+    }
+  ]
+}

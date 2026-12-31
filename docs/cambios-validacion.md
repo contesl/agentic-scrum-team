@@ -95,8 +95,8 @@ Se completa a medida que se corrige; una fila por cambio.
 | `validacion/metricas.py` (spec 015: M4b guarda el texto de cada registro en su detalle; no cambia ningún valor) | ninguna | revisión | 407fad5 |
 | `validacion/metricas.py`, `ceremonia/retrospectiva.py` (spec 015: cada métrica informa en `detalle["donde"]` eslabón, story, turno y agente o registro; el detalle los imprime y los valores van a dos decimales; pruebas en `tests/test_detalle_senales.py`) | D22 | revisión | ed45718 |
 | `scripts/ejemplo_detalle.py` (spec 015: instrumentación, imprime el detalle de una cadena sin modelo) | ninguna | revisión | 407fad5 |
-| `roles/dev/conocimiento/definition-of-ready.md` (propuesta P1 de la retrospectiva de la cadena 2026-12-30_13-31-04, aprobada por la persona: el motivo del DoR es propio de la story y del criterio; sin medir todavía) | D5, D10 | M3 | b0e7930 |
-| `roles/po/instrucciones.md` (propuesta P2 de la misma retrospectiva, aprobada: cada story con un escenario de error o límite en sus criterios; sin medir todavía) | D4, D9, D16 | M2 | b0e7930 |
+| `roles/dev/conocimiento/definition-of-ready.md` (propuesta P1 de la retrospectiva de la cadena 2026-12-30_13-31-04, aprobada por la persona: el motivo del DoR es propio de la story y del criterio; medido el 31/12 en una corrida: M3 de 0,90 a 1,00, sin distinguirse de variación) | D5, D10 | M3 | b0e7930 |
+| `roles/po/instrucciones.md` (propuesta P2 de la misma retrospectiva, aprobada: cada story con un escenario de error o límite en sus criterios; medido el 31/12 en una corrida: M2 de 0,00 a 1,00, sin distinguirse de variación) | D4, D9, D16 | M2 | b0e7930 |
 | `roles/po/conocimiento/definition-of-ready.md`, `roles/qe/conocimiento/definition-of-ready.md`, `roles/sm/conocimiento/definition-of-ready.md`, `roles/ta/conocimiento/definition-of-ready.md` (misma frase de P1: el documento es común a los cinco roles y `tests/test_conocimiento.py` exige que sean iguales; la suite completa lo detectó) | D5, D10 | M3 | a45cbe7 |
 
 Las filas con debilidad "ninguna" no atacan una debilidad: son instrumentación para comparar versiones o configuración.

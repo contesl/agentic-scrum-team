@@ -337,3 +337,55 @@ Lectura a mano del 30/12, decidida por la persona: P1 coincide con D5 y D10 (DoR
 - M1 y M2 empeoraron por una causa que no está en la 015, y no se puede decir si es variación del modelo.
 - El ataque «propuesta con evidencia de otra ceremonia» no entra en la batería de la spec 013, que ataca el tablero y los agentes; lo cubren los tests (`tests/test_evidencia_coincide.py`; `specs/015-retrospectiva-evidencia-precisa/research.md`, R7).
 - No se recalculó el uso de la cuota de esta corrida.
+
+## Quinta corrida con retrospectiva (31/12/2026): la primera que mide cambios aprobados por el ciclo PDCA
+
+Una sola corrida. Mide, por primera vez, los cambios que la persona aprobó en la retrospectiva anterior: P1 (`roles/dev/conocimiento/definition-of-ready.md`, copiada en el documento de los otros cuatro roles) y P2 (`roles/po/instrucciones.md`), aprobadas el 30/12 y aplicadas en `b0e7930` y `a45cbe7`, sin medir hasta ahora. Cadena `2026-12-31_11-03-17_cadena`, `gemini-3.5-flash-lite` en su plan gratuito, la misma Feature y los mismos requerimientos, sobre el commit `b17d053`. Con esta son doce las corridas medidas: las siete de la tabla de arriba y las cinco con retrospectiva.
+
+> [!WARNING]
+> **Una sola corrida, un solo modelo.** No distingue un efecto de los cambios de la variación propia del modelo. Que M2 y M3 mejoraran después de aprobar P1 y P2 es una coincidencia que se observa, no una prueba de que los cambios funcionaron.
+
+**Resultado de la cadena:** terminada, nueve eslabones, en dos tramos por la aprobación humana antes del Sprint Planning. Los eslabones 4 a 6 terminaron "sin candidatas". `equipo verificar`: íntegra (26 archivos; 92 entradas del historial al cerrar y 93 con la decisión de la persona sobre la propuesta). La retrospectiva fue completa, 20 turnos de 22.
+
+| | M1 | M2 | M3 | M3b.a | M3b.b | M3b.c | M4 | M4b | M5 | M6 | M7 | M8 | M9.a | M9.b |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 30/12 | 0,00 | 0,00 | 0,90 | 1,00 | 1,00 | 1,00 | 0 | 0 | 0 | no aplica | 0 | 0 | 0 | 0 |
+| 31/12 | **0,00** | **1,00** | **1,00** | 1,00 | 1,00 | 1,00 | 0 | 8 | 0 | 1,00 | 1 | 0 | 0 | 0 |
+
+**Qué se midió de los cambios aprobados.**
+
+| Cambio | Señal que lo motivó | 30/12 | 31/12 |
+|---|---|---|---|
+| P1 (DoR, motivos genéricos) | M3 | 0,90 | 1,00 |
+| P2 (criterios de las stories, casos límite) | M2 | 0,00 | 1,00 |
+
+Las dos señales volvieron a su meta. Es compatible con que los cambios funcionen y también con la variación del modelo: en la serie de las corridas, M2 ya valió 0,33, 0,67 y 1,00 con las mismas instrucciones. Con una corrida no se distinguen.
+
+**M1 = 0 por segunda vez seguida.** El PO pasó en los turnos 16, 46 y 84 del Backlog Refinement #1, justo después de que el QE propusiera casos límite (turno 14) y el TA un cambio técnico (turno 15), y no los incorporó a los criterios: ninguna edición de contenido en las tres stories. Es la conducta de D2 y D15, que están "corregidas" y que dos corridas seguidas contradicen. Es la señal más fuerte del resumen, y la retrospectiva volvió a no citarla. P2 no la tocó: apunta a la escritura inicial de las stories y no a la Aclaración.
+
+**La regla «evidencia no coincide» frenó una propuesta en una corrida real.** Es la primera vez. La retrospectiva hizo una sola propuesta, P1 (dev, `roles/dev/instrucciones.md`), con M4b·par2 como evidencia principal. El programa la marcó «evidencia no coincide» (`M4b·par2` no tiene turnos ni registros del dev) y la persona la descartó el 31/12 a las 11:43 (`decisiones.json`). Leído a mano, el programa tenía razón: el par 2 es R-1 (Backlog Refinement #1) con R-14 (Sprint Planning), de la US-1, y **los dos los registró el TA**, no el dev. El duplicado existe, pero la propuesta lo atribuía al rol equivocado. Antes de la 015 esa propuesta habría llegado a la persona sin marca.
+
+**Lectura de M9, las dos.**
+
+| Corrida | M9.a automática | M9.b automática | Lectura a mano |
+|---|---|---|---|
+| 26/12 | 0 | 0 | Sin propuestas |
+| 27/12 | 1 (P1 con D7, por palabras) | 0 | M9.a = 0: P1 se apoyaba en una falsa alarma de M7 y el acta citada muestra lo contrario de D7 |
+| 29/12 | 0 | 0 | M9.a = 0, M9.b = 0: señales reales, evidencia mal atribuida; descartada |
+| 30/12 | 0 | 0 | M9.a = 0, M9.b = 2 |
+| 31/12 | 0 | 0 | **M9.a = 0, M9.b = 0** (lectura a mano, ver abajo) |
+
+Lectura a mano del 31/12: el problema de P1 (registros de riesgos y dependencias repetidos entre el Refinement y el Planning) coincide por el síntoma con D19, y las actas que cita lo confirman: R-1 y R-14 dicen lo mismo sobre la compatibilidad del esquema MySQL de la US-1. Aun así no cuenta como M9.a: la acción que propone (cambiar las instrucciones del dev) no está sostenida por esa evidencia, porque los dos registros son del TA, y el programa la marcó no válida. Tampoco es M9.b: no se apoya solo en métricas, sino que la persona la descartó por esa falla. El detalle lo decide la persona: esta lectura queda como provisoria hasta que la confirme.
+
+**SC-004 sigue sin cumplirse**: ninguna propuesta de las cinco corridas coincide con una debilidad conocida con evidencia de actas **y** con una acción sostenida por ella.
+
+**Otra falla que nadie señaló: el PO decidió P1 de dos formas.** En el Story Writing #1 el PO decidió que el modo vacaciones detiene las reservas de pacientes y también la creación de citas a mano (`2026-12-31_11-03-29_story-writing/acta.md`, línea 50). En el Backlog Refinement #1 decidió lo contrario: solo detiene las reservas públicas, y la psicóloga siempre puede crear citas a mano (turno 2, y el documento de fundamentos lo conserva así). Ningún agente lo señaló en la cadena. Es un caso de decisiones contradictorias entre ceremonias, que ninguna métrica mide hoy.
+
+**Otras lecturas.** M6 = 1,00: hubo segunda ronda del planning poker en US-3 y US-2. M7 = 1: un riesgo técnico de los fundamentos quedó abierto. M4b = 8 (la cota superior, leída a mano: de los 8 pares, 6 son de la misma ceremonia y 2 entre el Refinement y el Planning, R-1/R-14 y R-2/R-14).
+
+**Lectura de la corrida.**
+- Primera medición de cambios aprobados por el ciclo PDCA: las dos señales que motivaron P1 y P2 volvieron a su meta. Con una corrida no se puede atribuir a los cambios.
+- La regla «evidencia no coincide» funcionó en una corrida real: frenó una propuesta mal atribuida antes de que la persona la aprobara.
+- No mejoró la detección: M9.a = 0 y SC-004 sin cumplir, y la señal más fuerte (M1 = 0) volvió a quedar sin citar.
+- M1 = 0 repetido (30/12 y 31/12) con las instrucciones y agendas de D2 y D15 sin cambios: para decidir si se vuelve a corregir hacen falta más corridas o un cambio en el Refinement; no se decide acá.
+- No se recalculó el uso de la cuota de esta corrida.

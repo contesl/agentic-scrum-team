@@ -28,6 +28,7 @@ logs/
 !/actas/2026-12-27_11-28-53_cadena/
 !/actas/2026-12-29_12-33-11_cadena/
 !/actas/2026-12-30_13-31-04_cadena/
+!/actas/2026-12-31_11-03-17_cadena/
 
 # Archivos de secretos fuera de .env (nunca se suben)
 *[Kk]ey*.txt
