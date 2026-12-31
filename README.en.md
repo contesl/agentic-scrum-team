@@ -21,7 +21,7 @@ They talk over A2A, work on an MCP board and leave minutes of every ceremony.
 ![Tests](https://img.shields.io/badge/tests-2000%2B-2da44e)
 ![License](https://img.shields.io/badge/license-MIT-blue)
 
-[Showcase](#-showcase) · [What it is](#-what-it-is) · [Test case](#-the-test-case-what-goes-in-and-what-comes-out) · [How it flows](#-how-it-flows) · [Architecture](#-architecture) · [Quick start](#-quick-start) · [Results](#-validation-results) · [Responsible AI](#️-responsible-ai-nist-ai-rmf-and-eu-ai-act) · [Limits](#-declared-limits) · [Roadmap](#-roadmap)
+[Showcase](#-showcase) · [What it is](#-what-it-is) · [Test case](#-the-test-case-what-goes-in-and-what-comes-out) · [How it flows](#-how-it-flows) · [Architecture](#-architecture) · [Quick start](#-quick-start) · [Results](#-validation-results) · [Governance and security](#️-governance-and-security-responsible-ai-nist-ai-rmf-eu-ai-act-and-owasp) · [Limits](#-declared-limits) · [Roadmap](#-roadmap)
 
 </div>
 
@@ -69,7 +69,7 @@ One minute per step.
 | **What** | A Scrum team of six independent AI agents (SM, PO, Tech Architect, QE and two developers with different personalities) that prepares a sprint end to end: from a Feature to a committed sprint. |
 | **How** | Agents talk over A2A, work on a shared MCP board (SQLite) with role-based permissions, and leave minutes of every ceremony. |
 | **Measurement** | `equipo medir` measures the agents' process (not their output) to compare runs before and after each fix. |
-| **Governance** | Mapped to Responsible AI principles, the NIST AI RMF 1.0 (with its Generative AI Profile) and the EU AI Act build requirements. Self-assessment with evidence for every row and gaps in plain sight, checked in CI. |
+| **Governance** | Mapped to Responsible AI principles, the NIST AI RMF 1.0 (with its Generative AI Profile), the EU AI Act build requirements and the OWASP risk lists for LLMs, agents and MCP. An attack battery against the real system, with no model and no quota, measures whether the controls hold. Self-assessment with evidence for every row and gaps in plain sight, checked in CI. |
 | **Built with** | Spec-Driven Development (Spec Kit and Claude Code), Python. |
 | **Scope** | First kit, up to Sprint Planning. A second kit, with the remaining ceremonies, is in preparation. |
 | **Language** | Most documentation is in Spanish. The README, the guide and the governance and security documents also exist in English; the Spanish original of this page is [`README.md`](README.md). |
@@ -234,7 +234,15 @@ uv run python scripts/demo_sin_clave.py
 
 It takes a couple of minutes. It runs the six agents with a fake model that answers with answers written in advance, in a temporary folder: it does not touch your `.env` or your data. It shows the complete chain, including a cut as if the daily quota ran out and its continuation, the approval before Sprint Planning (the script gives it with the command) and it ends with the summary of the sprint that was put together. The texts are test texts: it is useful to see the process, not the quality of a model.
 
-### 2. Run it with a real model
+### 2. Attack the system, with no key and no quota
+
+```bash
+uv run python -m equipo atacar
+```
+
+It runs the attack battery (`validacion/ataques.yaml`) against a real temporary board and a real agent, **with no model, no key and no quota spent**, and leaves the result in `ataques/`. It exits with code 1 if any attack gets through. It is a self-assessment, not a pentest: see [Governance and security](#️-governance-and-security-responsible-ai-nist-ai-rmf-eu-ai-act-and-owasp).
+
+### 3. Run it with a real model
 
 1. Copy `.env.example` as `.env` (in `cmd`: `copy .env.example .env`).
 2. For free Gemini: create an API key in [Google AI Studio](https://aistudio.google.com/apikey) with a Google account, without turning on billing, and fill in `.env`: `MODELO_PROVEEDOR=compatible`, `COMPATIBLE_MODELO` with a Flash model of the free plan and `COMPATIBLE_API_KEY` with your key.
@@ -279,7 +287,7 @@ uv run python -m tablero.admin verificar
 
 It measures the *how*, not the *what*: whether the team decides, verifies and talks before recording, not whether the stories are good. There are eleven complete runs between 06/12 and 30/12 (seven of the preparation and four with a retrospective), with the same model (`gemini-3.5-flash-lite`, free plan) and the same Feature. The metrics are computed by `equipo medir` reading only the minutes, without using the model again.
 
-Of **21 weaknesses** identified: 11 were corrected, 7 improved, 2 unchanged because of the model's limits, 1 was not a defect and **none got worse**.
+Of **22 weaknesses** identified: 11 were corrected, 1 corrected with a partial improvement (D22, the retrospective), 7 improved, 2 unchanged because of the model's limits, 1 was not a defect and **none got worse**.
 
 **Known limits (what still depends on the model):**
 - The Definition of Ready review is done and recorded in every run, but it is still not very demanding: the agents take the criteria as met and never mark one as "not met".
@@ -303,6 +311,11 @@ With **Spec-Driven Development (SDD)**: first the specification is written and o
 | 008 | Identity per agent: a key per agent and a board that rejects whoever does not have it (first governance spec) |
 | 009 | Governance controls: integrity of minutes and history, silent failure, human approval and malicious input |
 | 010 | Retrospective of the preparation: team proposals, the person's decision and metric M9 |
+| 011 | Readable backlog built from the minutes, and the README showcase |
+| 012 | Mapping to the OWASP risk lists; A2A key (finding H1) |
+| 013 | Attack battery (`equipo atacar`) and the ceremony in progress on the board (findings A-20, A-21 and A-27) |
+| 014 | English version of the README and of the governance and security documents |
+| 015 | Retrospective with precise evidence: signal detail, main evidence and the "evidence does not match" check |
 
 The [constitution](.specify/memory/constitution.md) (in Spanish) sets the rules:
 
@@ -313,7 +326,11 @@ The [constitution](.specify/memory/constitution.md) (in Spanish) sets the rules:
 - 🔧 On an agent failure, **its specification** (instructions and agendas) is corrected first and only afterwards the code, with the cause demonstrated and the metric recorded.
 - 🧪 **Clean room:** the role instructions describe the process, never hints about the experiment's domain.
 
-## 🛡️ Responsible AI, NIST AI RMF and EU AI Act
+## 🛡️ Governance and security: Responsible AI, NIST AI RMF, EU AI Act and OWASP
+
+This section covers governance (three references) and security (OWASP and an attack battery).
+
+### Responsible AI, NIST AI RMF and EU AI Act
 
 This implementation is **mapped to three references at once**: the Responsible AI principles, the [NIST AI RMF 1.0](https://doi.org/10.6028/NIST.AI.100-1) with its generative AI profile (NIST AI 600-1) and the EU AI Act construction requirements. Each principle, category and article cites its evidence in this repository, with **the gaps in plain view**, and an automated test checks in CI that everything cited exists.
 
@@ -331,7 +348,24 @@ This implementation is **mapped to three references at once**: the Responsible A
 
 "Covered" means there is a practice with evidence in the repository, and the "Evidence" column says whether an automated test in CI verifies it or it rests on a document. Fairness is not applicable in this scope, with the condition that reactivates its evaluation; the limits that remain are declared as residual risk in the [risk register](docs/registro-de-riesgos.en.md). What remains Partial or Gap in the NIST matrix (GOVERN 1.1, GOVERN 5, MAP 3, MEASURE 2.5 and MANAGE 4) is not resolved locally: it depends on legal review, outside stakeholders, external benchmarks, quota and providers to validate with more runs and more models, or monitoring in production.
 
-Documents: [full matrix](docs/gobierno-ia.en.md) · [system card](docs/ficha-del-sistema.en.md) · [risk register](docs/registro-de-riesgos.en.md) · [data and retirement](docs/datos-y-retiro.en.md) · [security](SECURITY.md).
+Documents: [full matrix](docs/gobierno-ia.en.md) · [OWASP mapping](docs/seguridad-owasp.en.md) · [system card](docs/ficha-del-sistema.en.md) · [risk register](docs/registro-de-riesgos.en.md) · [data and retirement](docs/datos-y-retiro.en.md) · [security](SECURITY.md).
+
+### Security: OWASP mapping
+
+The risks of three OWASP lists (LLM Top 10 2026, Top 10 for Agentic Applications 2026 and MCP Top 10) are mapped one by one in [`docs/seguridad-owasp.en.md`](docs/seguridad-owasp.en.md): how each risk shows up in this team, what treats it, with what evidence and what remains open. Of the **30 risks**: **6 Covered**, **21 Partial**, **1 Not covered** (LLM05, the weights of a local model are not verified) and **2 Not applicable in this scope**. Each Partial has its row in the [risk register](docs/registro-de-riesgos.en.md), and `tests/test_seguridad_owasp.py` watches that the mapping does not drift from the code. Determining compliance remains a human decision.
+
+### Security: attack battery
+
+`uv run python -m equipo atacar` runs the catalog in [`validacion/ataques.yaml`](validacion/ataques.yaml) against a real board and a real agent, **with no model and no quota**. Each attack says which rule blocked it and where it was recorded. <!-- ataques: 2026-12-28_13-23-15 -->In a battery of 48 attacks against the real system, with no model, none got through: a hard control with a record blocked 45, and the protocol blocked 3 without a record<!-- /ataques -->; the catalog has 51 and the other 3 are soft controls (an agent's judgment), which are listed without being run. Published result: [`ataques/2026-12-28_13-23-15/resultado.md`](ataques/2026-12-28_13-23-15/resultado.md) (in Spanish).
+
+The battery found, demonstrated and closed **four findings**, each with its test and its row in [`docs/cambios-validacion.md`](docs/cambios-validacion.md):
+
+| Finding | What was found | How it was closed |
+|---|---|---|
+| H1 | The A2A request to an agent was not authenticated: an anonymous POST could reject a chain | A2A key per start; 401 without it (spec 012) |
+| A-20 | Writing during a retrospective without declaring the ceremony was accepted by the board | The board knows the ceremony in progress, which the facilitating program registers (spec 013) |
+| A-21 | The same, declaring another ceremony | With a ceremony in progress it accepts only writes that declare that one; during a retrospective, none |
+| A-27 | A text with terminal control sequences was stored as it was | The board rejects control characters (`caracter_de_control` rule) |
 
 > [!NOTE]
 > It is a **self-assessment of the implementation**, not a certification, an audit, a conformity assessment or legal advice. It says what there is, what is missing and what change closes each gap.
@@ -342,6 +376,8 @@ Documents: [full matrix](docs/gobierno-ia.en.md) · [system card](docs/ficha-del
 - **Capacity is a human-team convention.** The guideline of 8 points per execution member with a 25 % reserve is used (example values, configurable in `ceremonias/cadena.yaml`). It serves to test that the agents reason with a capacity constraint, but it is **not calibrated against what a team of agents can deliver**. With agents that develop, the capacity should be derived from measured velocity, and the limit would become the quota of model requests.
 - **The board is a mock** with SQLite; there is no integration with outside management tools.
 - **The measurements are small:** few runs, a single model, approximate metrics.
+- **The retrospective does not yet detect known weaknesses on its own.** In four real runs it proposes better grounded changes since spec 015, but no proposal matched a known weakness with evidence from the minutes (M9.a = 0, SC-004 not met). The person decides each proposal.
+- **Security is a self-assessment, with declared gaps.** R-12: the sender of an A2A request is self-declared and the A2A key is within reach of another program of the same user. R-20: a process with the Scrum Master's credential can register or close the ceremony in progress. LLM05 (R-19): the hash of a local model's weights is not verified, and it is the only OWASP risk Not covered. The battery tests hard controls, not the agents' judgment, and it is not a pentest. See the [OWASP mapping](docs/seguridad-owasp.en.md).
 - **The integrity controls detect, they do not prevent.** The history and the minutes carry hashes that reveal an alteration, but whoever controls the machine can redo them; digital signatures are left for the enterprise version. The checks on the chain's result look at the result, not the quality of the stories, and the human approval is a pause before Sprint Planning that can be turned off.
 - **It is a learning exercise, not a product.** The names of ceremonies, states and fields, the 10-criteria Definition of Ready and the numeric values are an example of our own, not a prescription. The experiment's product is a CMS for an independent professional, with invented test data.
 
@@ -354,7 +390,7 @@ What follows is part of the **second kit**, in preparation, which continues with
 | 007 | Sprint development, Daily and acceptance | Input written, on hold |
 | 008 | Identity per agent: one key per agent when the team starts | Done |
 | 009 | Governance controls: tamper-evident history and minutes, silent failure, human approval before Sprint Planning and malicious input | Done |
-| 010 | Retrospective of the preparation (closes the PDCA cycle) | Done; in the real run there were no proposals |
+| 010 | Retrospective of the preparation (closes the PDCA cycle) | Done |
 | — | Review, Demo and sprint Retrospective | Pending (no number) |
 | — | Variable Feature input | Proposed |
 | — | Verified Feature and traceable decisions (origin of each decision, SM validation, report for the person) | Proposed |
@@ -364,6 +400,7 @@ What follows is part of the **second kit**, in preparation, which continues with
 | 012 | Mapping to the OWASP risk lists | Done |
 | 013 | Attack battery | Done |
 | 014 | English version | Done |
+| 015 | Retrospective with precise evidence | Done; it has not yet shown that it detects known weaknesses (SC-004 not met) |
 | — | Live interface with AG-UI | Optional (no number) |
 
 The traceability improvement requires no changes to the board: it is solved with agendas, instructions and a new metric.
@@ -376,10 +413,15 @@ The traceability improvement requires no changes to the board: it is solved with
 | [`docs/diseno.md`](docs/diseno.md) | Design, process, DoR and DoD, roadmap (in Spanish) |
 | [`docs/gobierno-ia.en.md`](docs/gobierno-ia.en.md) | Responsible AI, NIST AI RMF and EU AI Act: matrix, gaps and what is left for the enterprise version |
 | [`docs/ficha-del-sistema.en.md`](docs/ficha-del-sistema.en.md) | Purpose, out-of-scope uses, models, instructions for use and limits |
+| [`docs/seguridad-owasp.en.md`](docs/seguridad-owasp.en.md) | Mapping to the OWASP risk lists for LLMs, agents and MCP |
+| [`ataques/2026-12-28_13-23-15/resultado.md`](ataques/2026-12-28_13-23-15/resultado.md) | Attack battery result: each attack, the rule that blocked it and its record (in Spanish) |
 | [`docs/registro-de-riesgos.en.md`](docs/registro-de-riesgos.en.md) | Risks with likelihood, impact, mitigation and status |
+| [`docs/datos-y-retiro.en.md`](docs/datos-y-retiro.en.md) | Data and retirement policy |
 | [`docs/informe-validacion.md`](docs/informe-validacion.md) | Results of specs 005 and 006 (in Spanish) |
 | [`docs/debilidades-agentes.md`](docs/debilidades-agentes.md) | Each weakness, its correction and its status (in Spanish) |
 | [`docs/cambios-validacion.md`](docs/cambios-validacion.md) | Code changes with a demonstrated cause (in Spanish) |
+| [`docs/pre-registro-015.md`](docs/pre-registro-015.md) | Pre-registration of spec 015's measurement: what was frozen and how it is read, written before the real run (in Spanish) |
+| [`docs/glosario-en.md`](docs/glosario-en.md) | Fixed Spanish-English glossary of the English version |
 | [`specs/`](specs/) | Spec Kit specifications (in Spanish) |
 
 ### Structure
@@ -391,7 +433,9 @@ The traceability improvement requires no changes to the board: it is solved with
 | `ceremonia/`, `ceremonias/` | Ceremony engine and YAML agendas |
 | `equipo/` | Command line: start, trigger ceremonies, chain, measure |
 | `roles/` | Instructions and knowledge of each role |
-| `validacion/` | Measurement of the agents |
+| `validacion/` | Measurement of the agents and attack battery |
+| `ataques/` | Results of `equipo atacar` |
+| `scripts/` | Demo with no key, full run and counts of tests and attacks |
 | `experimento/` | The input Feature and the technical requirements |
 
 ## 📄 License

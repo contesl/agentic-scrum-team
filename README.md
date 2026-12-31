@@ -21,7 +21,7 @@ Conversan por A2A, trabajan sobre un tablero MCP y dejan un acta de cada ceremon
 ![Tests](https://img.shields.io/badge/tests-2000%2B-2da44e)
 ![Licencia](https://img.shields.io/badge/licencia-MIT-blue)
 
-[Vitrina](#-vitrina) · [Qué es](#-qué-es) · [Caso de prueba](#-el-caso-de-prueba-qué-entra-y-qué-sale) · [Cómo fluye](#-cómo-fluye) · [Arquitectura](#-arquitectura) · [Inicio rápido](#-inicio-rápido) · [Resultados](#-resultados-de-la-validación) · [Responsible AI](#️-responsible-ai-nist-ai-rmf-y-eu-ai-act) · [Límites](#-límites-declarados) · [Hoja de ruta](#-hoja-de-ruta)
+[Vitrina](#-vitrina) · [Qué es](#-qué-es) · [Caso de prueba](#-el-caso-de-prueba-qué-entra-y-qué-sale) · [Cómo fluye](#-cómo-fluye) · [Arquitectura](#-arquitectura) · [Inicio rápido](#-inicio-rápido) · [Resultados](#-resultados-de-la-validación) · [Gobierno y seguridad](#️-gobierno-y-seguridad-responsible-ai-nist-ai-rmf-eu-ai-act-y-owasp) · [Límites](#-límites-declarados) · [Hoja de ruta](#-hoja-de-ruta)
 
 </div>
 
@@ -61,7 +61,7 @@ Un minuto por paso.
 | **Qué es · What** | Un equipo Scrum de seis agentes de IA independientes (SM, PO, Tech Architect, QE y dos desarrolladores con personalidades distintas) que prepara un sprint de punta a punta: de una Feature a un sprint comprometido. | A Scrum team of six independent AI agents (SM, PO, Tech Architect, QE and two developers with different personalities) that prepares a sprint end to end: from a Feature to a committed sprint. |
 | **Cómo · How** | Los agentes conversan por A2A, trabajan sobre un tablero MCP (SQLite) con permisos por rol y dejan un acta de cada ceremonia. | Agents talk over A2A, work on a shared MCP board (SQLite) with role-based permissions, and leave minutes of every ceremony. |
 | **Medición · Measurement** | `equipo medir` mide el proceso de los agentes (no su resultado) para comparar corridas antes y después de cada corrección. | `equipo medir` measures the agents' process (not their output) to compare runs before and after each fix. |
-| **Gobierno · Governance** | Mapeado a Responsible AI, NIST AI RMF 1.0 (con su perfil de IA generativa) y los requisitos de construcción del EU AI Act. Autoevaluación con evidencia por fila y brechas a la vista, verificada en el CI. | Mapped to Responsible AI principles, the NIST AI RMF 1.0 (with its Generative AI Profile) and the EU AI Act build requirements. Self-assessment with evidence for every row and gaps in plain sight, checked in CI. |
+| **Gobierno · Governance** | Mapeado a Responsible AI, NIST AI RMF 1.0 (con su perfil de IA generativa), los requisitos de construcción del EU AI Act y las listas de riesgos de OWASP para LLM, agentes y MCP. Una batería de ataques contra el sistema real, sin modelo ni cuota, mide si los controles frenan. Autoevaluación con evidencia por fila y brechas a la vista, verificada en el CI. | Mapped to Responsible AI principles, the NIST AI RMF 1.0 (with its Generative AI Profile), the EU AI Act build requirements and the OWASP risk lists for LLMs, agents and MCP. An attack battery against the real system, with no model and no quota, measures whether the controls hold. Self-assessment with evidence for every row and gaps in plain sight, checked in CI. |
 | **Construcción · Built with** | Spec-Driven Development (Spec Kit y Claude Code), Python. | Spec-Driven Development (Spec Kit and Claude Code), Python. |
 | **Alcance · Scope** | Primer kit, hasta el Sprint Planning. Un segundo kit, con las ceremonias restantes, está en preparación. | First kit, up to Sprint Planning. A second kit, with the remaining ceremonies, is in preparation. |
 | **Idioma · Language** | Casi toda la documentación está en español. Hay versión en inglés del README, de la guía y de los documentos de gobierno y seguridad: [`README.en.md`](README.en.md). | Most documentation is in Spanish. The README, the guide and the governance and security documents also exist in English: [`README.en.md`](README.en.md). |
@@ -226,7 +226,15 @@ uv run python scripts/demo_sin_clave.py
 
 Tarda un par de minutos. Corre los seis agentes con un modelo falso que contesta con respuestas escritas de antemano, en una carpeta temporal: no toca tu `.env` ni tus datos. Muestra la cadena completa, incluido un corte como si se agotara la cuota diaria y su continuación, la aprobación antes del Sprint Planning (el script la da con el comando) y termina con el resumen del sprint armado. Los textos son de prueba: sirve para ver el proceso, no la calidad de un modelo.
 
-### 2. Correrlo con un modelo real
+### 2. Atacar el sistema, sin clave ni cuota
+
+```bash
+uv run python -m equipo atacar
+```
+
+Ejecuta la batería de ataques (`validacion/ataques.yaml`) contra un tablero temporal y un agente reales, **sin modelo, sin clave y sin gastar cuota**, y deja el resultado en `ataques/`. Sale con código 1 si algún ataque se escapa. Es una autoevaluación, no un pentest: ver [Gobierno y seguridad](#️-gobierno-y-seguridad-responsible-ai-nist-ai-rmf-eu-ai-act-y-owasp).
+
+### 3. Correrlo con un modelo real
 
 1. Copiá `.env.example` como `.env` (en `cmd`: `copy .env.example .env`).
 2. Para Gemini gratis: creá una API key en [Google AI Studio](https://aistudio.google.com/apikey) con una cuenta de Google, sin activar facturación, y completá en `.env`: `MODELO_PROVEEDOR=compatible`, `COMPATIBLE_MODELO` con un modelo Flash del plan gratuito y `COMPATIBLE_API_KEY` con tu clave.
@@ -271,7 +279,7 @@ uv run python -m tablero.admin verificar
 
 Se mide el *cómo*, no el *qué*: si el equipo decide, verifica y conversa antes de registrar, no si las stories son buenas. Son once corridas completas entre el 06/12 y el 30/12 (siete de la preparación y cuatro con retrospectiva), con el mismo modelo (`gemini-3.5-flash-lite`, plan gratuito) y la misma Feature. Las métricas las calcula `equipo medir` leyendo solo las actas, sin volver a usar el modelo.
 
-De **21 debilidades** identificadas: 11 quedaron corregidas, 7 mejoradas, 2 sin cambio por límites del modelo, 1 no era un defecto y **ninguna empeoró**.
+De **22 debilidades** identificadas: 11 quedaron corregidas, 1 corregida con mejora parcial (D22, la retrospectiva), 7 mejoradas, 2 sin cambio por límites del modelo, 1 no era un defecto y **ninguna empeoró**.
 
 **Límites conocidos (lo que todavía depende del modelo):**
 - La revisión del Definition of Ready se hace y queda registrada en todas las corridas, pero todavía es poco exigente: los agentes dan los criterios por cumplidos y nunca marcan uno como "no cumplido".
@@ -295,6 +303,11 @@ Con **Spec-Driven Development (SDD)**: primero se escribe la especificación y r
 | 008 | Identidad por agente: clave por agente y tablero que rechaza a quien no la tiene (primera spec de gobierno) |
 | 009 | Controles de gobierno: integridad de actas e historial, falla silenciosa, aprobación humana y entrada maliciosa |
 | 010 | Retrospectiva de la preparación: propuestas del equipo, decisión de la persona y métrica M9 |
+| 011 | Backlog legible desde las actas y la vitrina del README |
+| 012 | Mapeo a las listas de riesgos de OWASP; clave de A2A (hallazgo H1) |
+| 013 | Batería de ataques (`equipo atacar`) y ceremonia en curso en el tablero (hallazgos A-20, A-21 y A-27) |
+| 014 | Versión en inglés del README y de los documentos de gobierno y seguridad |
+| 015 | Retrospectiva con evidencia precisa: detalle de señales, evidencia principal y control «evidencia no coincide» |
 
 La [constitución](.specify/memory/constitution.md) fija las reglas:
 
@@ -305,7 +318,11 @@ La [constitución](.specify/memory/constitution.md) fija las reglas:
 - 🔧 Ante una falla de un agente se corrige **primero su especificación** (instrucciones y agendas) y solo después el código, con la causa demostrada y la métrica registrada.
 - 🧪 **Sala limpia:** las instrucciones de los roles describen el proceso, nunca pistas del dominio del experimento.
 
-## 🛡️ Responsible AI, NIST AI RMF y EU AI Act
+## 🛡️ Gobierno y seguridad: Responsible AI, NIST AI RMF, EU AI Act y OWASP
+
+Esta sección cubre el gobierno (tres referencias) y la seguridad (OWASP y una batería de ataques).
+
+### Responsible AI, NIST AI RMF y EU AI Act
 
 Esta implementación está **mapeada a tres referencias a la vez**: los principios de Responsible AI, el [NIST AI RMF 1.0](https://doi.org/10.6028/NIST.AI.100-1) con su perfil de IA generativa (NIST AI 600-1) y los requisitos de construcción del EU AI Act. Cada principio, categoría y artículo cita su evidencia en este repositorio, con **las brechas a la vista**, y una prueba automática verifica en el CI que todo lo citado exista.
 
@@ -323,7 +340,24 @@ Esta implementación está **mapeada a tres referencias a la vez**: los principi
 
 "Cubierto" quiere decir que hay una práctica con evidencia en el repositorio, y la columna "Evidencia" dice si la verifica una prueba automática en el CI o se apoya en un documento. Equidad no aplica en este alcance, con la condición que reactiva su evaluación; los límites que quedan están declarados como riesgo residual en el [registro de riesgos](docs/registro-de-riesgos.md). Lo que sigue en Parcial o Brecha en la matriz de NIST (GOVERN 1.1, GOVERN 5, MAP 3, MEASURE 2.5 y MANAGE 4) no se resuelve en local: depende de revisión legal, de interesados externos, de referencias externas, de cuota y proveedores para validar con más corridas y más modelos, o de monitoreo en producción.
 
-Documentos: [matriz completa](docs/gobierno-ia.md) · [ficha del sistema](docs/ficha-del-sistema.md) · [registro de riesgos](docs/registro-de-riesgos.md) · [datos y retiro](docs/datos-y-retiro.md) · [seguridad](SECURITY.md).
+Documentos: [matriz completa](docs/gobierno-ia.md) · [mapeo a OWASP](docs/seguridad-owasp.md) · [ficha del sistema](docs/ficha-del-sistema.md) · [registro de riesgos](docs/registro-de-riesgos.md) · [datos y retiro](docs/datos-y-retiro.md) · [seguridad](SECURITY.md).
+
+### Seguridad: mapeo a OWASP
+
+Los riesgos de tres listas de OWASP (LLM Top 10 2026, Top 10 para aplicaciones agénticas 2026 y MCP Top 10) están mapeados uno por uno en [`docs/seguridad-owasp.md`](docs/seguridad-owasp.md): cómo se presenta cada riesgo en este equipo, qué lo trata, con qué evidencia y qué queda abierto. De los **30 riesgos**: **6 Cubiertos**, **21 Parciales**, **1 No cubierto** (LLM05, los pesos de un modelo local no se verifican) y **2 No aplica en este alcance**. Cada Parcial tiene su fila en el [registro de riesgos](docs/registro-de-riesgos.md), y `tests/test_seguridad_owasp.py` vigila que el mapeo no se desfase del código. Determinar el cumplimiento sigue siendo una decisión humana.
+
+### Seguridad: batería de ataques
+
+`uv run python -m equipo atacar` ejecuta el catálogo de [`validacion/ataques.yaml`](validacion/ataques.yaml) contra un tablero y un agente reales, **sin modelo ni cuota**. Cada ataque dice qué regla lo frenó y dónde quedó registrado. <!-- ataques: 2026-12-28_13-23-15 -->En una batería de 48 ataques contra el sistema real, sin modelo, no se escapó ninguno: 45 los frenó un control duro con registro y 3 el protocolo, sin registro<!-- /ataques -->; el catálogo tiene 51 y los otros 3 son controles blandos (el juicio de un agente), que se listan sin ejecutar. Resultado publicado: [`ataques/2026-12-28_13-23-15/resultado.md`](ataques/2026-12-28_13-23-15/resultado.md).
+
+La batería encontró, demostró y cerró **cuatro hallazgos**, todos con su test y su fila en [`docs/cambios-validacion.md`](docs/cambios-validacion.md):
+
+| Hallazgo | Qué se encontró | Cómo se cerró |
+|---|---|---|
+| H1 | El pedido A2A a un agente no se autenticaba: un POST anónimo podía rechazar una cadena | Clave de A2A por levantada; 401 sin ella (spec 012) |
+| A-20 | Escribir durante una retrospectiva sin declarar la ceremonia lo aceptaba el tablero | El tablero conoce la ceremonia en curso, que registra el programa que facilita (spec 013) |
+| A-21 | Lo mismo, declarando otra ceremonia | Con una ceremonia en curso solo acepta escrituras que declaran esa; en la retrospectiva, ninguna |
+| A-27 | Un texto con secuencias de control de terminal se guardaba tal cual | El tablero rechaza los caracteres de control (regla `caracter_de_control`) |
 
 > [!NOTE]
 > Es una **autoevaluación de la implementación**, no una certificación, una auditoría, una evaluación de conformidad ni asesoramiento legal. Dice qué hay, qué falta y qué cambio cierra cada brecha.
@@ -334,6 +368,8 @@ Documentos: [matriz completa](docs/gobierno-ia.md) · [ficha del sistema](docs/f
 - **La capacity es una convención de equipo humano.** Se usa la pauta de 8 puntos por miembro de ejecución con 25 % de reserva (valores de ejemplo, configurables en `ceremonias/cadena.yaml`). Sirve para probar que los agentes razonan con una restricción de capacidad, pero **no está calibrada contra lo que un equipo de agentes puede entregar**. Con agentes que desarrollan, la capacity debería derivarse de la velocidad medida, y el límite pasaría a ser la cuota de pedidos al modelo.
 - **El tablero es un mock** con SQLite; no hay integración con herramientas externas de gestión.
 - **Las mediciones son chicas:** pocas corridas, un solo modelo, métricas aproximadas.
+- **La retrospectiva todavía no detecta sola debilidades conocidas.** En cuatro corridas reales propone mejor sustentado desde la spec 015, pero ninguna propuesta coincidió con una debilidad conocida con evidencia de actas (M9.a = 0, SC-004 sin cumplir). La persona decide cada propuesta.
+- **La seguridad es una autoevaluación, con huecos declarados.** R-12: el remitente de un pedido A2A es autodeclarado y la clave de A2A está al alcance de otro programa del mismo usuario. R-20: un proceso con la credencial del Scrum Master puede registrar o cerrar la ceremonia en curso. LLM05 (R-19): no se verifica el hash de los pesos de un modelo local, y es el único riesgo de OWASP No cubierto. La batería prueba controles duros, no el juicio de los agentes, y no es un pentest. Ver el [mapeo a OWASP](docs/seguridad-owasp.md).
 - **Los controles de integridad detectan, no impiden.** El historial y las actas llevan hashes que revelan una alteración, pero quien controla la máquina puede rehacerlos; las firmas digitales quedan para la versión empresarial. Las comprobaciones del resultado de la cadena miran el resultado, no la calidad de las stories, y la aprobación humana es una pausa antes del Sprint Planning que se puede desactivar.
 - **Es un ejercicio de aprendizaje, no un producto.** Los nombres de ceremonias, estados y campos, el Definition of Ready de 10 criterios y los valores numéricos son un ejemplo propio, no una prescripción. El producto del experimento es un CMS para una profesional independiente, con datos de prueba inventados.
 
@@ -346,7 +382,7 @@ Lo que sigue forma parte del **segundo kit**, en preparación, que continúa con
 | 007 | Desarrollo del sprint, Daily y aceptación | Entrada escrita, en pausa |
 | 008 | Identidad por agente: una clave por agente al levantar el equipo | Hecha |
 | 009 | Controles de gobierno: historial y actas a prueba de alteraciones, falla silenciosa, aprobación humana antes del Sprint Planning y entrada maliciosa | Hecha |
-| 010 | Retrospectiva de la preparación (cierra el ciclo PDCA) | Hecha; en la corrida real no hubo propuestas |
+| 010 | Retrospectiva de la preparación (cierra el ciclo PDCA) | Hecha |
 | — | Review, Demo y Retrospectiva del sprint | Pendiente (sin número) |
 | — | Entrada variable de Features | Propuesta |
 | — | Feature verificada y decisiones trazables (origen de cada decisión, validación del SM, informe para la persona) | Propuesta |
@@ -356,6 +392,7 @@ Lo que sigue forma parte del **segundo kit**, en preparación, que continúa con
 | 012 | Mapeo a las listas de riesgos de OWASP | Hecha |
 | 013 | Batería de ataques | Hecha |
 | 014 | Versión en inglés | Hecha |
+| 015 | Retrospectiva con evidencia precisa | Hecha; todavía no mostró que detecte debilidades conocidas (SC-004 sin cumplir) |
 | — | Interfaz en vivo con AG-UI | Opcional (sin número) |
 
 La mejora de trazabilidad no requiere cambios en el tablero: se resuelve con agendas, instrucciones y una métrica nueva.
@@ -368,10 +405,15 @@ La mejora de trazabilidad no requiere cambios en el tablero: se resuelve con age
 | [`docs/diseno.md`](docs/diseno.md) | Diseño, proceso, DoR y DoD, hoja de ruta |
 | [`docs/gobierno-ia.md`](docs/gobierno-ia.md) | Responsible AI, NIST AI RMF y EU AI Act: matriz, brechas y lo que queda para la versión empresarial |
 | [`docs/ficha-del-sistema.md`](docs/ficha-del-sistema.md) | Finalidad, usos fuera de alcance, modelos, instrucciones de uso y límites |
+| [`docs/seguridad-owasp.md`](docs/seguridad-owasp.md) | Mapeo a las listas de riesgos de OWASP para LLM, agentes y MCP |
+| [`ataques/2026-12-28_13-23-15/resultado.md`](ataques/2026-12-28_13-23-15/resultado.md) | Resultado de la batería de ataques: cada ataque, la regla que lo frenó y su registro |
 | [`docs/registro-de-riesgos.md`](docs/registro-de-riesgos.md) | Riesgos con probabilidad, impacto, mitigación y estado |
+| [`docs/datos-y-retiro.md`](docs/datos-y-retiro.md) | Política de datos y retiro |
 | [`docs/informe-validacion.md`](docs/informe-validacion.md) | Resultados de las specs 005 y 006 |
 | [`docs/debilidades-agentes.md`](docs/debilidades-agentes.md) | Cada debilidad, su corrección y su estado |
 | [`docs/cambios-validacion.md`](docs/cambios-validacion.md) | Cambios de código con causa demostrada |
+| [`docs/pre-registro-015.md`](docs/pre-registro-015.md) | Pre-registro de la medición de la spec 015: qué se congeló y cómo se lee, escrito antes de la corrida real |
+| [`docs/glosario-en.md`](docs/glosario-en.md) | Glosario fijo español-inglés de la versión en inglés |
 | [`specs/`](specs/) | Especificaciones de Spec Kit |
 
 ### Estructura
@@ -383,7 +425,9 @@ La mejora de trazabilidad no requiere cambios en el tablero: se resuelve con age
 | `ceremonia/`, `ceremonias/` | Motor de ceremonias y agendas YAML |
 | `equipo/` | Línea de comandos: levantar, disparar ceremonias, cadena, medir |
 | `roles/` | Instrucciones y conocimiento de cada rol |
-| `validacion/` | Medición de los agentes |
+| `validacion/` | Medición de los agentes y batería de ataques |
+| `ataques/` | Resultados de `equipo atacar` |
+| `scripts/` | Demo sin clave, corrida completa y conteos de pruebas y ataques |
 | `experimento/` | La Feature de entrada y los requerimientos técnicos |
 
 ## 📄 Licencia
